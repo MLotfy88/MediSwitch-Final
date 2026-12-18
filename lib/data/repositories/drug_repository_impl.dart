@@ -199,6 +199,9 @@ class DrugRepositoryImpl implements DrugRepository {
       const limit = 2000;
       int totalSynced = 0;
       bool hasMore = true;
+      int? serverTimestamp;
+      bool completedAllBatches = false;
+      Failure? syncFailure;
 
       while (hasMore) {
         _logger.d(
@@ -213,6 +216,7 @@ class DrugRepositoryImpl implements DrugRepository {
 
         final shouldContinue = await result.fold(
           (failure) async {
+            syncFailure = failure;
             _logger.w('DrugRepository: Delta sync batch failed - $failure');
             return false; // Stop on error
           },
@@ -266,13 +270,11 @@ class DrugRepositoryImpl implements DrugRepository {
               }
             }
 
-            // Update local timestamp (update on every successful batch or just once?
-            // Better to update purely at the end, but getting partial data is better than none.
-            // For now, only update if successful batch)
-            final newTimestamp = data['currentTimestamp'] as int?;
-            if (newTimestamp != null) {
-              final prefs = await SharedPreferences.getInstance();
-              await prefs.setInt('drugs_last_sync_timestamp', newTimestamp);
+            // Advance the checkpoint only after every batch succeeds. Otherwise a
+            // later retry must re-fetch the partial batch instead of skipping it.
+            serverTimestamp = data['currentTimestamp'] as int?;
+            if (count < limit) {
+              completedAllBatches = true;
             }
 
             totalSynced += count;
@@ -284,6 +286,15 @@ class DrugRepositoryImpl implements DrugRepository {
         if (!shouldContinue) {
           hasMore = false;
         }
+      }
+
+      if (syncFailure != null) {
+        return Left(syncFailure!);
+      }
+
+      if (completedAllBatches && serverTimestamp != null) {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setInt('drugs_last_sync_timestamp', serverTimestamp!);
       }
 
       return Right(totalSynced);

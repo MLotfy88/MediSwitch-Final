@@ -458,7 +458,10 @@ class MedicineProvider extends ChangeNotifier {
 
   /// Runs in background without blocking UI
   Future<void> _backgroundSync() async {
+    if (_isSyncing) return;
     _logger.i("MedicineProvider: Starting background sync...");
+    _isSyncing = true;
+    notifyListeners();
     try {
       // 1. Check current DB timestamp (Remote Call)
       final result = await _getLastUpdateTimestampUseCase(NoParams());
@@ -515,7 +518,17 @@ class MedicineProvider extends ChangeNotifier {
             // Or maybe it's lazy?
             // If I look at `_loadAndUpdateTimestamp`, it just gets the timestamp.
 
-            _lastUpdateTimestamp = newTimestamp;
+            final syncResult = await locator<UnifiedSyncService>().syncAllData();
+            await syncResult.fold(
+              (failure) async {
+                _logger.w("Background Sync: Delta sync failed. $failure");
+              },
+              (_) async {
+                await _loadLocalDataOnly();
+                _lastUpdateTimestamp = newTimestamp;
+                _logger.i("Background Sync: Local SQLite updated successfully.");
+              },
+            );
             // If we want to update the data, we usually assume the repository handles the "fetch if outdated".
             // If the repository handles it transparency, then calling `_loadCategories` or others *might* trigger the update if the cache is invalid.
 
@@ -536,8 +549,11 @@ class MedicineProvider extends ChangeNotifier {
           }
         },
       );
-    } catch (e) {
-      _logger.w("Background Sync error: $e");
+    } catch (e, s) {
+      _logger.w("Background Sync error: $e", e, s);
+    } finally {
+      _isSyncing = false;
+      notifyListeners();
     }
   }
 

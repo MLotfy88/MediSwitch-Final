@@ -273,9 +273,14 @@ export default {
 async function handleSyncVersion(DB) {
     if (!DB) return errorResponse('Database not configured', 500);
     try {
-        const result = await DB.prepare('SELECT MAX(updated_at) as last_update FROM drugs').first();
+        const result = await DB.prepare(`
+            SELECT 
+                MAX(updated_at) as last_update,
+                MAX(CAST(strftime('%s', updated_at, 'unixepoch') AS INTEGER)) as version_timestamp
+            FROM drugs
+        `).first();
         const lastUpdate = result.last_update || '2024-06-01 00:00:00';
-        const timestamp = Math.floor(new Date(lastUpdate).getTime() / 1000);
+        const timestamp = Number(result.version_timestamp) || 0;
 
         return jsonResponse({
             version: timestamp, // Flutter expects this as the version/timestamp
@@ -812,7 +817,7 @@ async function handleSyncDrugs(request, DB) {
         const params = [];
         if (since > 0) {
             // Compare using unix epoch to match App's integer timestamp
-            query += " WHERE CAST(strftime('%s', updated_at) AS INTEGER) > ?";
+            query += " WHERE CAST(strftime('%s', updated_at, 'unixepoch') AS INTEGER) > ?";
             params.push(since);
         }
         query += ' ORDER BY id';
@@ -826,7 +831,7 @@ async function handleSyncDrugs(request, DB) {
         let countQuery = 'SELECT COUNT(*) as total FROM drugs';
         const countParams = [];
         if (since > 0) {
-            countQuery += " WHERE CAST(strftime('%s', updated_at) AS INTEGER) > ?";
+            countQuery += " WHERE CAST(strftime('%s', updated_at, 'unixepoch') AS INTEGER) > ?";
             countParams.push(since);
         }
         const countResult = await DB.prepare(countQuery).bind(...countParams).first();
@@ -854,7 +859,7 @@ async function handleSyncInteractions(request, DB) {
         let query = 'SELECT * FROM drug_interactions';
         const params = [];
         if (since > 0) {
-            query += " WHERE CAST(strftime('%s', updated_at) AS INTEGER) > ?";
+            query += " WHERE CAST(strftime('%s', updated_at, 'unixepoch') AS INTEGER) > ?";
             params.push(since);
         }
         query += ' ORDER BY id';
@@ -868,7 +873,7 @@ async function handleSyncInteractions(request, DB) {
         let countQuery = 'SELECT COUNT(*) as total FROM drug_interactions';
         const countParams = [];
         if (since > 0) {
-            countQuery += " WHERE CAST(strftime('%s', updated_at) AS INTEGER) > ?";
+            countQuery += " WHERE CAST(strftime('%s', updated_at, 'unixepoch') AS INTEGER) > ?";
             countParams.push(since);
         }
         const countResult = await DB.prepare(countQuery).bind(...countParams).first();
@@ -940,7 +945,7 @@ async function handleSyncMedIngredients(request, DB) {
         if (since > 0) {
             // med_ingredients might not have updated_at in all schemas, 
             // but we add the check for consistency if it exists.
-            query += " WHERE CAST(strftime('%s', updated_at) AS INTEGER) > ?";
+            query += " WHERE CAST(strftime('%s', updated_at, 'unixepoch') AS INTEGER) > ?";
             params.push(since);
         }
         query += ' ORDER BY med_id';
@@ -954,7 +959,7 @@ async function handleSyncMedIngredients(request, DB) {
         let countQuery = 'SELECT COUNT(*) as total FROM med_ingredients';
         const countParams = [];
         if (since > 0) {
-            countQuery += " WHERE CAST(strftime('%s', updated_at) AS INTEGER) > ?";
+            countQuery += " WHERE CAST(strftime('%s', updated_at, 'unixepoch') AS INTEGER) > ?";
             countParams.push(since);
         }
         const countResult = await DB.prepare(countQuery).bind(...countParams).first();

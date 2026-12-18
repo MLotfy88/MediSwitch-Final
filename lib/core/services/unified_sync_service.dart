@@ -44,8 +44,13 @@ class UnifiedSyncService {
       final lastDrugSync = prefs.getInt('drugs_last_sync_timestamp') ?? 0;
       final drugResult = await drugRepository.getDeltaSyncDrugs(lastDrugSync);
 
-      if (drugResult.isLeft()) {
-        drugResult.fold((f) => logger.e('Drug sync failed', f), (_) {});
+      final drugFailure = drugResult.fold<Failure?>(
+        (failure) => failure,
+        (_) => null,
+      );
+      if (drugFailure != null) {
+        logger.e('Drug sync failed', drugFailure);
+        return Left(drugFailure);
       }
 
       /*
