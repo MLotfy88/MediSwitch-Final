@@ -27,9 +27,10 @@ class UnifiedSyncService {
   /// Logger service for debugging and tracking.
   final FileLoggerService logger;
 
-  /// Performs a full synchronization of all data types from D1.
-  /// Returns Right(true) if successful, Left(Failure) otherwise.
-  Future<Either<Failure, bool>> syncAllData() async {
+  /// Performs synchronization from D1.
+  /// Set [forceFullDrugs] to true for the manual sync button so it repairs any
+  /// missed update instead of trusting a potentially stale device checkpoint.
+  Future<Either<Failure, bool>> syncAllData({bool forceFullDrugs = false}) async {
     logger.i('Starting Unified Synchronization process...');
     final stopwatch = Stopwatch()..start();
 
@@ -41,7 +42,10 @@ class UnifiedSyncService {
 
       // 1. Sync Drugs
       logger.i('Syncing Drugs...');
-      final lastDrugSync = prefs.getInt('drugs_last_sync_timestamp') ?? 0;
+      final lastDrugSync =
+          forceFullDrugs
+              ? 0
+              : prefs.getInt('drugs_last_sync_timestamp') ?? 0;
       final drugResult = await drugRepository.getDeltaSyncDrugs(lastDrugSync);
 
       final drugFailure = drugResult.fold<Failure?>(

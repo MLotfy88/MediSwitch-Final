@@ -113,6 +113,10 @@ python scripts/dwaprices_public_sync.py --apply --sync-sqlite
 
 This performs an atomic, backup-first upsert into `assets/meds.csv`, then mirrors its enriched rows into `assets/database/mediswitch_core.db` and `assets/database/mediswitch.db` without deleting interactions or dosage tables. Empty source fields never erase useful existing metadata.
 
+The app's manual sync button now uses `forceFullDrugs: true`. It requests the drugs table from `since=0`, so it repairs stale checkpoints and missed rows. Background sync remains incremental.
+
+When `assets/database/mediswitch_core.db` changes materially, update the marker name in `DatabaseHelper` (for example `db_core_v28_26364_20261220.txt`). This forces an app upgrade to copy the new bundled database instead of keeping the old local database.
+
 D1 is optional and requires `CF_API_TOKEN` or `CLOUDFLARE_API_TOKEN` in the environment:
 
 ```powershell

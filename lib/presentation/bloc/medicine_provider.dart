@@ -578,7 +578,8 @@ class MedicineProvider extends ChangeNotifier {
 
     try {
       final syncService = locator<UnifiedSyncService>();
-      final result = await syncService.syncAllData();
+      // Manual sync repairs stale checkpoints by fetching the full drugs table.
+      final result = await syncService.syncAllData(forceFullDrugs: true);
 
       await result.fold(
         (Failure failure) async {

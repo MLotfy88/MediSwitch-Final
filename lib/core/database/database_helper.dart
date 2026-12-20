@@ -20,7 +20,7 @@ class DatabaseHelper {
 
   // --- Database Constants ---
   static const String dbName = 'mediswitch.db';
-  static const int _dbVersion = 27; // Updated for Dosage Table Fix
+  static const int _dbVersion = 28; // Updated bundled drug data + dosage schema
   static const String medicinesTable = 'drugs';
   static const String interactionsTable = 'drug_interactions';
   static const String foodInteractionsTable = 'food_interactions';
@@ -84,26 +84,34 @@ class DatabaseHelper {
     _logger.i('DatabaseHelper: Initializing database at $path');
 
     // --- PRE-PACKAGED DATABASE LOGIC ---
-    // v26 marker for the final split fix - UPDATED to v26 for complete 15-part assembly
-    final markerFilePath = join(documentsDirectory.path, 'db_v26_complete.txt');
+    // This marker changes whenever the bundled core database is materially updated.
+    // Never keep the old v26 marker: it prevented app upgrades from receiving new data.
+    const bundledCoreMarkerName = 'db_core_v28_26364_20261220.txt';
+    final markerFilePath = join(documentsDirectory.path, bundledCoreMarkerName);
     final markerFile = File(markerFilePath);
+    final legacyMarkerFile = File(
+      join(documentsDirectory.path, 'db_v26_complete.txt'),
+    );
 
     final dbFile = File(path);
     bool needsCopy = !await dbFile.exists() || !await markerFile.exists();
 
     if (needsCopy) {
       _logger.i(
-        'DatabaseHelper: Database marker missing (v26) or DB not found. Copying Core DB...',
+        'DatabaseHelper: Core marker missing or bundled DB updated. Copying Core DB...',
       );
       try {
         await Directory(dirname(path)).create(recursive: true);
 
-        // Explicitly delete old DB and any old markers to ensure clean state
+        // Explicitly delete old DB and stale markers to ensure a clean upgrade.
         if (await dbFile.exists()) {
           _logger.i(
             'DatabaseHelper: Deleting existing database for fresh copy.',
           );
           await dbFile.delete();
+        }
+        if (await legacyMarkerFile.exists()) {
+          await legacyMarkerFile.delete();
         }
 
         // Copy Core DB directly (no assembly needed)
@@ -141,7 +149,7 @@ class DatabaseHelper {
       }
     } else {
       _logger.i(
-        'DatabaseHelper: Existing database found with v19 marker. Skipping copy.',
+        'DatabaseHelper: Current bundled database marker found. Skipping copy.',
       );
     }
 
