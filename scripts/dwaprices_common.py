@@ -41,7 +41,9 @@ def clean_text(value: str | None) -> str:
     value = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", value)
     value = re.sub(r"(?i)<br\s*/?>", " ", value)
     value = re.sub(r"(?s)<[^>]+>", " ", value)
-    return " ".join(html_lib.unescape(value).split())
+    cleaned = " ".join(html_lib.unescape(value).split())
+    # DwaPrices renders empty cells as '', "", or a lone quote.
+    return "" if cleaned in {"''", '""', "'", '"', "\\'\\'"} else cleaned
 
 
 def normalize_name(value: str | None) -> str:
