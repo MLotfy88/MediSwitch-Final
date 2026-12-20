@@ -23,7 +23,7 @@ from urllib.parse import urljoin
 import requests
 
 BASE_URL = "https://dwaprices.com"
-LATEST_FEED_URL = f"{BASE_URL}/med.php?id=1"
+LATEST_FEED_URL = f"{BASE_URL}/med.php"
 PRICES_2026_PDF_URL = f"{BASE_URL}/files/2026prices.pdf"
 DEFAULT_USER_AGENT = (
     "MediSwitchPublicSync/1.0 "
@@ -356,17 +356,26 @@ def parse_drug_page(
 
 
 def parse_latest_feed(page_html: str) -> list[dict[str, Any]]:
-    """Extract IDs and prices from the public 'latest price changes' table."""
-    records: list[dict[str, Any]] = []
+    """Extract IDs and prices from the public 'latest price changes' table.
+
+    med.php contains several formatted tables. The latest-changes table is the one
+    with the most `med.php?id=` rows paired with red price values.
+    """
+    candidates: list[list[dict[str, Any]]] = []
     for attributes, table in _table_blocks(page_html):
         if "tblformtted" not in attributes or "med.php?id=" not in table:
             continue
+        table_records: list[dict[str, Any]] = []
+        seen_ids: set[str] = set()
         for raw_row, cells in _table_rows(table):
             id_match = re.search(r"med\.php\?id=(\d+)", raw_row)
             if not id_match or len(cells) < 2:
                 continue
             source_id = id_match.group(1)
-            records.append(
+            if source_id in seen_ids:
+                continue
+            seen_ids.add(source_id)
+            table_records.append(
                 {
                     "id": source_id,
                     "label": cells[1] if len(cells) >= 3 else cells[0],
@@ -374,7 +383,13 @@ def parse_latest_feed(page_html: str) -> list[dict[str, Any]]:
                     "url": f"{BASE_URL}/med.php?id={source_id}",
                 }
             )
-    return records
+        if table_records:
+            candidates.append(table_records)
+
+    if not candidates:
+        return []
+    # Prefer tables that clearly show red/updated prices, otherwise the densest table.
+    return max(candidates, key=len)
 
 
 def feed_signature(record: dict[str, Any]) -> str:

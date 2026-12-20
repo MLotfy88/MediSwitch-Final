@@ -46,6 +46,8 @@ python scripts/dwaprices_pdf_backfill.py --snapshot-date 2026-03-23
 
 ## 2. Latest-changes monitor
 
+The continuous update feed is the public table on `https://dwaprices.com/med.php` titled **“آخر التعديلات في بيانات أسعار الأدوية الجديدة”**. It contains both new medicines and existing medicines with new prices. The parser selects the formatted table with the most `med.php?id=` rows, then fetches each row's full `med.php?id=<ID>` page.
+
 Run one iteration:
 
 ```powershell
