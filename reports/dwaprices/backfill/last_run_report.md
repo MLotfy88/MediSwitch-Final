@@ -1,36 +1,36 @@
-## Full Catalog Backfill Report — 2026-12-21T14:41:40+00:00
+## Full Catalog Backfill Report — 2026-12-21T15:09:05+00:00
 
 - **Mode:** `production`
-- **Swept IDs this run:** 400 (2001 → 2400 priority)
+- **Swept IDs this run:** 400 (2401 → 2800 priority)
 - **Fetched OK:** 400
 - **Not found (404, skipped permanently):** 0
 - **Failed (will retry):** 0
-- **Inserted into meds.csv:** 111
-- **Updated in meds.csv:** 289
+- **Inserted into meds.csv:** 102
+- **Updated in meds.csv:** 298
 - **Unchanged:** 0
-- **Captured total (Excel rows):** 2400
-- **Next cursor:** 2401 of 50000 | **Remaining to visit:** 47600 | **Generation:** 1
-- **CSV rows:** 27647 | **Core DB:** 27647 | **D1:** 27647
+- **Captured total (Excel rows):** 2800
+- **Next cursor:** 2801 of 50000 | **Remaining to visit:** 47200 | **Generation:** 1
+- **CSV rows:** 27749 | **Core DB:** 27749 | **D1:** 27749
 - **CSV round-trip verify:** `ok` (400 rows)
 - **D1 round-trip verify:** `ok` (400 rows)
-- **Excel catalog:** written (2400 rows)
+- **Excel catalog:** written (2800 rows)
 
 ### Sample of this run (15 of 400)
 
 | Status | ID | Name | Price before | Price after | Old price | Last update |
 |---|---:|---|---:|---:|---:|---|
-| updated | 2001 | Bioworld 500 mg 10 f.c. tabs / بيوورلد 500 مجم 10 اقراص | 133 | 133 | 0 | 2026-04-09 |
-| new | 2002 | Propolis c mouth spray 25 ml / بروبوليس سي سبراي للفم 25 مل |  | 160 | 19 | 2026-12-21 |
-| updated | 2003 | Canesten 3 2% vaginal cream 20 gm / كانستن 3 - 2% كريم مهبلي 20 جم | 51 | 51 | 16 | 2024-12-07 |
-| updated | 2004 | Ferblod 30 ml oral drops / فيربلود نقط بالفم 30 مل | 45 | 75 | 45 | 2026-12-21 |
-| updated | 2005 | Anasyllium 14 sachets / انا سيليوم 14 كيس | 390 | 390 | 0 | 2025-01-02 |
-| updated | 2006 | Canyon oral gel 30 gm / كانيون جل للفم 30 جم | 17 | 17 | 9.75 | 2024-03-29 |
-| new | 2007 | Eva body lotion 240 ml / ايفا بودي لوشن |  | 100 | 0 | 2026-12-21 |
-| updated | 2008 | Ferblod advance 120 ml syrup / فيرب لود ادفانس شراب 120 مللي | 45 | 45 | 0 | 2025-01-02 |
-| updated | 2009 | Capoten 25mg 20 tab / كابوتين 25مجم 20 قرص | 32 | 32 | 18 | 2024-10-23 |
-| new | 2010 | Max muscle citruline malate / ماكس ماسل سيترولين ماليات |  | 525 | 0 | 2026-12-21 |
-| updated | 2011 | Capoten 50 mg 10 tab / كابوتين 50 مجم 10 قرص | 24 | 24 | 14.75 | 2024-11-11 |
-| updated | 2012 | Capotril 25mg 20 tab / كابوتريل 25مجم 20 قرص | 20 | 20 | 12 | 2024-11-11 |
-| updated | 2013 | Capotril 50mg 20 tab / كابوتريل 50مجم 20 قرص | 28 | 28 | 19 | 2024-11-11 |
-| updated | 2014 | Centravita ashwagandha plus 20 h.g. caps / سنترافيتا اشواجندا بلس 20 كبسولة | 137 | 137 | 0 | 2026-04-10 |
-| updated | 2015 | Centravita amylase syrup 100 ml / سنترافيتا اميليز شراب 100 مل | 90 | 90 | 0 | 2026-04-10 |
+| updated | 2401 | Hanzagink 30 tabs / هانزاجينك 30 قرص | 140 | 140 | 90 | 2024-12-08 |
+| updated | 2402 | Cerebrolysin 215.2mg/ml i.m./i.v. 5 amps (10ml) / سيربرولايسين 215.2مجم/مل 5 امب | 1,260 | 1260 | 220 | 2024-08-11 |
+| updated | 2403 | Cerebrolysin 215.2mg/ml i.m./i.v. 5 amps (5ml) / سيربرولايسين 215.2مجم/مل 5 امبو | 890 | 890 | 740 | 2025-09-09 |
+| new | 2404 | Myvi focus 60 pieces / مايفي فوكاس 60 قطعة |  | 425 | 0 | 2026-12-21 |
+| updated | 2405 | Cerebromap 200 mg 30 caps / سيربروماب 200مجم 30 قرص | 225 | 225 | 156 | 2024-07-15 |
+| updated | 2406 | Shitogarcenia 30 cap / شيتوجارسينيا 30 كبسولة | 250 | 250 | 0 | 2025-01-15 |
+| updated | 2407 | Keiadin d3 15 ml oral drops / كيادين د3 15 مل نقط بالفم | 70 | 70 | 55 | 2026-03-04 |
+| updated | 2408 | Semglee 100 units/ ml 3ml 5 pre filled pens / سيمجلي 100 وحدة / مل 3 مل 5 أقلام  | 972 | 972 | 0 | 2025-01-15 |
+| updated | 2409 | Ajar padova 10 sachets / اجار بادوفا 10 اكياس | 24 | 110 | 45 | 2026-12-21 |
+| updated | 2410 | Fine derm plus cream 50 gm / فاين ديرم بلس كريم 50 جم | 75 | 135 | 75 | 2026-12-21 |
+| new | 2411 | Cystola d 30 capslues / سيستولا دي 30 كبسولة |  | 320 | 25 | 2026-12-21 |
+| updated | 2412 | Ferrozila 120 ml syrup / فيروزيلا 120 مل شراب | 75 | 75 | 0 | 2025-01-16 |
+| updated | 2413 | Lungocort 1mg/2ml 20 ampoule / لنجوكورت 1مجم/2مل 20 امبول | 408 | 408 | 364 | 2025-10-13 |
+| updated | 2414 | Ceromix 10 film coated tabs / سيرومكس 10 اقراص | 33 | 33 | 0 | 2023-06-29 |
+| new | 2415 | Blepharitto eye contour gel 20 ml / بليفاريتو جل لمحيط العين 20 مل |  | 215 | 0 | 2026-12-21 |
