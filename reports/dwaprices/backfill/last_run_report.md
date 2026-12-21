@@ -1,36 +1,36 @@
-## Full Catalog Backfill Report — 2026-12-21T14:14:43+00:00
+## Full Catalog Backfill Report — 2026-12-21T14:41:40+00:00
 
 - **Mode:** `production`
-- **Swept IDs this run:** 400 (1601 → 2000 priority)
+- **Swept IDs this run:** 400 (2001 → 2400 priority)
 - **Fetched OK:** 400
 - **Not found (404, skipped permanently):** 0
 - **Failed (will retry):** 0
-- **Inserted into meds.csv:** 31
-- **Updated in meds.csv:** 369
+- **Inserted into meds.csv:** 111
+- **Updated in meds.csv:** 289
 - **Unchanged:** 0
-- **Captured total (Excel rows):** 2000
-- **Next cursor:** 2001 of 50000 | **Remaining to visit:** 48000 | **Generation:** 1
-- **CSV rows:** 27536 | **Core DB:** 27536 | **D1:** 27536
+- **Captured total (Excel rows):** 2400
+- **Next cursor:** 2401 of 50000 | **Remaining to visit:** 47600 | **Generation:** 1
+- **CSV rows:** 27647 | **Core DB:** 27647 | **D1:** 27647
 - **CSV round-trip verify:** `ok` (400 rows)
 - **D1 round-trip verify:** `ok` (400 rows)
-- **Excel catalog:** written (2000 rows)
+- **Excel catalog:** written (2400 rows)
 
 ### Sample of this run (15 of 400)
 
 | Status | ID | Name | Price before | Price after | Old price | Last update |
 |---|---:|---|---:|---:|---:|---|
-| updated | 1601 | Rangier line 20 tabs / رانجير لاين 20 قرص | 105 | 195 | 105 | 2026-12-21 |
-| updated | 1602 | Diosmez 120 ml syrup / ديزوميز 120 مل شراب | 80 | 80 | 0 | 2022-09-07 |
-| updated | 1603 | Bisolvon 4mg/2ml 5 amps / بيسولفون 5 امبولات | 50 | 50 | 0 | 2022-12-03 |
-| updated | 1604 | Bisolvon 8 mg 20 tab / بيسلفون 8 مجم 20 قرص | 25 | 25 | 14 | 2024-11-08 |
-| updated | 1605 | Bisolvon 4mg/5ml syrup 115 ml / بيسلفون اكسير 115مل شراب | 35 | 35 | 20 | 2025-02-17 |
-| updated | 1606 | Bistol 10mg 20 f.c. tab / بيستول 10مجم 20 قرص | 42 | 42 | 17 | 2024-12-10 |
-| updated | 1607 | Bistol 2.5mg 20 f.c. tab / بيستول 2.5مجم 20 قرص | 28 | 28 | 18 | 2024-12-10 |
-| new | 1608 | Follicet anti hair loss lotion 120 ml / فوليسيت لوشن معالج تساقط الشعر 120 مل |  | 249 | 10.5 | 2026-12-21 |
-| updated | 1609 | Bistol 5mg 20 f.c.tab / بيستول 5مجم 20 قرص | 34 | 34 | 22 | 2025-07-08 |
-| updated | 1610 | Bistol plus 5/12.5 mg 20 f.c.tab / بيستول بلس 5/12.5 مجم 20 قرص | 36 | 36 | 34 | 2025-05-08 |
-| updated | 1611 | Meropenem-eva pharma 500 mg i.v. vial / ميروبينيم - ايفا فارما 500 مجم فيال وريد | 242 | 242 | 169 | 2024-07-16 |
-| new | 1612 | Entrada syrup 120 ml / انترادا شراب 120 مل |  | 105 | 0 | 2026-12-21 |
-| updated | 1613 | Bivacyn 150 gm powder spray / بيفاسين 150 جم بخاخ بودرة | 29 | 28.8 | 29 | 2026-12-21 |
-| updated | 1614 | Bivatracin 150mg powder spray / بيفاتراسين 150مجم باودر سبراي بخاخ | 83 | 83 | 58 | 2024-06-02 |
-| updated | 1615 | Black seed oil 1000 mg 30 capsules / بلاك سيد اويل 1000 مجم 30 كبسولة | 150 | 150 | 0 | 2024-09-05 |
+| updated | 2001 | Bioworld 500 mg 10 f.c. tabs / بيوورلد 500 مجم 10 اقراص | 133 | 133 | 0 | 2026-04-09 |
+| new | 2002 | Propolis c mouth spray 25 ml / بروبوليس سي سبراي للفم 25 مل |  | 160 | 19 | 2026-12-21 |
+| updated | 2003 | Canesten 3 2% vaginal cream 20 gm / كانستن 3 - 2% كريم مهبلي 20 جم | 51 | 51 | 16 | 2024-12-07 |
+| updated | 2004 | Ferblod 30 ml oral drops / فيربلود نقط بالفم 30 مل | 45 | 75 | 45 | 2026-12-21 |
+| updated | 2005 | Anasyllium 14 sachets / انا سيليوم 14 كيس | 390 | 390 | 0 | 2025-01-02 |
+| updated | 2006 | Canyon oral gel 30 gm / كانيون جل للفم 30 جم | 17 | 17 | 9.75 | 2024-03-29 |
+| new | 2007 | Eva body lotion 240 ml / ايفا بودي لوشن |  | 100 | 0 | 2026-12-21 |
+| updated | 2008 | Ferblod advance 120 ml syrup / فيرب لود ادفانس شراب 120 مللي | 45 | 45 | 0 | 2025-01-02 |
+| updated | 2009 | Capoten 25mg 20 tab / كابوتين 25مجم 20 قرص | 32 | 32 | 18 | 2024-10-23 |
+| new | 2010 | Max muscle citruline malate / ماكس ماسل سيترولين ماليات |  | 525 | 0 | 2026-12-21 |
+| updated | 2011 | Capoten 50 mg 10 tab / كابوتين 50 مجم 10 قرص | 24 | 24 | 14.75 | 2024-11-11 |
+| updated | 2012 | Capotril 25mg 20 tab / كابوتريل 25مجم 20 قرص | 20 | 20 | 12 | 2024-11-11 |
+| updated | 2013 | Capotril 50mg 20 tab / كابوتريل 50مجم 20 قرص | 28 | 28 | 19 | 2024-11-11 |
+| updated | 2014 | Centravita ashwagandha plus 20 h.g. caps / سنترافيتا اشواجندا بلس 20 كبسولة | 137 | 137 | 0 | 2026-04-10 |
+| updated | 2015 | Centravita amylase syrup 100 ml / سنترافيتا اميليز شراب 100 مل | 90 | 90 | 0 | 2026-04-10 |
