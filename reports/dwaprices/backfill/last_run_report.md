@@ -1,36 +1,36 @@
-## Full Catalog Backfill Report — 2026-12-21T15:36:04+00:00
+## Full Catalog Backfill Report — 2026-12-21T16:03:24+00:00
 
 - **Mode:** `production`
-- **Swept IDs this run:** 400 (2801 → 3200 priority)
+- **Swept IDs this run:** 400 (3201 → 3600 priority)
 - **Fetched OK:** 400
 - **Not found (404, skipped permanently):** 0
 - **Failed (will retry):** 0
-- **Inserted into meds.csv:** 96
-- **Updated in meds.csv:** 304
+- **Inserted into meds.csv:** 117
+- **Updated in meds.csv:** 283
 - **Unchanged:** 0
-- **Captured total (Excel rows):** 3200
-- **Next cursor:** 3201 of 50000 | **Remaining to visit:** 46800 | **Generation:** 1
-- **CSV rows:** 27845 | **Core DB:** 27845 | **D1:** 27845
+- **Captured total (Excel rows):** 3600
+- **Next cursor:** 3601 of 50000 | **Remaining to visit:** 46400 | **Generation:** 1
+- **CSV rows:** 27962 | **Core DB:** 27962 | **D1:** 27962
 - **CSV round-trip verify:** `ok` (400 rows)
 - **D1 round-trip verify:** `ok` (400 rows)
-- **Excel catalog:** written (3200 rows)
+- **Excel catalog:** written (3600 rows)
 
 ### Sample of this run (15 of 400)
 
 | Status | ID | Name | Price before | Price after | Old price | Last update |
 |---|---:|---|---:|---:|---:|---|
-| updated | 2801 | Pelembap calamine 100 ml lotion / بيليمباب كالامين 100 مل لوشن | 49 | 49 | 0 | 2025-02-01 |
-| updated | 2802 | Ocyt advanced formula 10 sachets / اوسيت ادفانسد فورميلا 10 اكياس | 110 | 110 | 95 | 2025-10-15 |
-| updated | 2803 | Gypravastin 10 mg 28 f.c. tabs / جيبرافاستين 10 مجم 28 قرص | 108 | 108 | 0 | 2025-02-04 |
-| updated | 2804 | Gypravastin 20 mg 28 f.c. tabs / جيبرافاستين 20 مجم 28 قرص | 128 | 128 | 0 | 2025-02-04 |
-| updated | 2805 | Senova intimate feminine wash 250 gm / سينوفا غسول للعناية الشخصية للسيدات 250 ج | 65 | 65 | 0 | 2025-02-05 |
-| updated | 2806 | Dinonosis 2mg 28 tabs / دينونوسيس 2مجم 28 قرص | 187 | 187 | 0 | 2025-02-06 |
-| new | 2807 | Cryoverd joints sachets 70 ml / كريوفيرد جوينتس اكياس 70 مل |  | 320 | 0 | 2026-12-21 |
-| updated | 2808 | Potarino ors solution / بوتارينو محلول جفاف | 75 | 75 | 60 | 2026-12-20 |
-| updated | 2809 | Clotrisone cream 15 gm / كلوتريزون كريم 15 جرام | 20 | 20 | 10 | 2025-06-18 |
-| new | 2810 | Hepta carbamide twenty cream 50 gm / هيبتا كارباميد توينتي كريم 50 جم |  | 140 | 120 | 2026-12-21 |
-| updated | 2811 | Volvsag massage gel 60 gm / فولفساج مساج جل 60 جم | 85 | 85 | 70 | 2026-03-28 |
-| new | 2812 | Ollavi 10 sachets / اولافي 10 اكياس |  | 280 | 0 | 2026-12-21 |
-| updated | 2813 | Novadova prand spray 70 ml / نوفادوفا براند بخاخ 70 مل | 88 | 88 | 0 | 2025-02-06 |
-| updated | 2814 | Orogeng 125 ml mouth wash / اوروجينج 125 مل غسول للفم | 45 | 45 | 0 | 2025-02-06 |
-| updated | 2815 | Orogeng-h mouth wash 125 ml / اوروجينج-إتش غسول للفم 125 مل | 79 | 79 | 59 | 2026-03-14 |
+| updated | 3201 | Cutivate 0.05% top. cream 15 gm / كيوتيفيت 15جرام كريم | 24 | 23.5 | 17.25 | 2026-12-21 |
+| updated | 3202 | Cutivate 0.05% w/w ointment 15 gm / كيوتيفيت 15 جرام مرهم | 17 | 17.25 | 17 | 2026-12-21 |
+| new | 3203 | Muscle add cre add 300 gm / ماسل اد كري 300 جم |  | 975 | 0 | 2026-12-21 |
+| updated | 3204 | C-viton 500 mg 20 tab / سي فيتون 500مجم 20 قرص | 15 | 15 | 0 | 2022-10-27 |
+| updated | 3205 | C-viton 500 mg 24*10 tab / سي فيتون 500مجم 24 شريط * 10 اقراص | 54 | 54 | 0 | 2022-10-27 |
+| new | 3206 | Theravex plus 2 vial 10 ml / ثيرافيكس بلس 2 فيال 10 مل |  | 18000 | 12000 | 2026-12-21 |
+| new | 3207 | Soralone urea 5% hand cream 60 ml / سورالون يوريا 5% كريم مرطب لليدين 60 مل |  | 180 | 0 | 2026-12-21 |
+| updated | 3208 | Cyclogest 200mg 15 rectal or vag. pessaries / سيكلوجست 200مجم 15 اقماع لبوس مهبل | 285 | 285 | 150 | 2024-12-10 |
+| updated | 3209 | Cyclogest 400mg 15 rectal or vag. pessaries / سيكلوجست 400مجم 15 اقماع لبوس مهبل | 406 | 406 | 280 | 2024-12-10 |
+| updated | 3210 | Cyclomocond 0.05% ophthalmic emulsion vials / سيكلوموكوند 0.05% مستحلب للعين فيا | 100 | 100 | 0 | 2022-08-07 |
+| new | 3211 | Cyclona 250mg/2ml 3 amp / سيكلونا 250 مجم /2 مل 3 امبولات |  | 6 | 0 | 2026-12-21 |
+| updated | 3212 | Cyclopentolate 1% eye drops 5 ml / سيكلوبنتولات 1% نقط للعين 5 مل | 8 | 8 | 0 | 2022-12-04 |
+| updated | 3213 | Plenamase 30 capsule / بلينميز 30 كبسولة | 150 | 150 | 0 | 2025-03-02 |
+| new | 3214 | Nebula whitening cream 100 ml / نبيولا كريم تفتيح البشرة 100 مل |  | 289 | 0 | 2026-12-21 |
+| new | 3215 | Cyclophosphamide 50 mg 150 tabs / سيكلوفوسفاميد 50مجم 150 قرص |  | 62 | 0 | 2026-12-21 |
