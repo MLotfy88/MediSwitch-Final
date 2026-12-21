@@ -725,34 +725,47 @@ def main() -> int:
         }
     )
 
-    # --- Excel catalog (committed to git as the durable archive) ---------
+    # --- Run history (always) + Excel catalog (bounded write policy) -----
+    run_history = read_json(args.history, [])
+    run_history = run_history if isinstance(run_history, list) else []
+    run_history.append(
+        {
+            "finished_at_utc": summary["finished_at"],
+            "selected": summary["selected_total"],
+            "fetched": summary["fetched"],
+            "failed": summary["failed"],
+            "not_found": summary["not_found"],
+            "inserted": summary["inserted"],
+            "updated": summary["updated"],
+            "unchanged": summary["unchanged"],
+            "records_before": summary["records_before"],
+            "records_after": summary["records_after"],
+            "missing_remaining": summary["missing_remaining"],
+            "csv_rows": csv_rows,
+            "d1_rows": d1_rows,
+            "d1_sync": d1_report.get("status"),
+            "csv_verify": csv_verify.get("status"),
+            "d1_verify": d1_verify.get("status"),
+        }
+    )
+    write_json_atomic(args.history, run_history[-RUN_HISTORY_LIMIT:])
+
     excel_status = "skipped_no_changes"
-    if applier is not None and (summary["inserted"] + summary["updated"] > 0 or args.force_excel):
-        run_history = read_json(args.history, [])
-        run_history = run_history if isinstance(run_history, list) else []
-        run_history.append(
-            {
-                "finished_at_utc": summary["finished_at"],
-                "selected": summary["selected_total"],
-                "fetched": summary["fetched"],
-                "failed": summary["failed"],
-                "not_found": summary["not_found"],
-                "inserted": summary["inserted"],
-                "updated": summary["updated"],
-                "unchanged": summary["unchanged"],
-                "records_before": summary["records_before"],
-                "records_after": summary["records_after"],
-                "missing_remaining": summary["missing_remaining"],
-                "csv_rows": csv_rows,
-                "d1_rows": d1_rows,
-                "d1_sync": d1_report.get("status"),
-                "csv_verify": csv_verify.get("status"),
-                "d1_verify": d1_verify.get("status"),
-            }
-        )
-        write_json_atomic(args.history, run_history[-RUN_HISTORY_LIMIT:])
-        write_excel(args.excel, applier.rows, run_history[-RUN_HISTORY_LIMIT:], summary["details"])
-        excel_status = f"written ({len(applier.rows)} catalog rows)"
+    changes = summary["inserted"] + summary["updated"]
+    if applier is not None and (changes > 0 or args.force_excel):
+        # New catalog rows always rewrite the shared Excel; updates-only runs
+        # defer to at most every 6th run to bound repository growth.
+        write_excel_due = summary["inserted"] > 0 or args.force_excel
+        if not write_excel_due:
+            state["excel_tick"] = int(state.get("excel_tick", 0)) + 1
+            if state["excel_tick"] >= 6:
+                state["excel_tick"] = 0
+                write_excel_due = True
+        if write_excel_due:
+            write_excel(args.excel, applier.rows, run_history[-RUN_HISTORY_LIMIT:], summary["details"])
+            excel_status = f"written ({len(applier.rows)} catalog rows)"
+        else:
+            excel_status = f"deferred (tick {state.get('excel_tick', 0)}/6, {changes} updates)"
 
     summary["excel_status"] = excel_status
     state["runs"] = int(state.get("runs", 0)) + 1

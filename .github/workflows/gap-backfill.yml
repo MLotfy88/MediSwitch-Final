@@ -1,13 +1,10 @@
 name: Gap Backfill (DwaPrices IDs)
 
-# Closes the gap between the live DwaPrices site and our databases by fetching
-# every ID missing from assets/meds.csv (newest first), in batches, until done.
-# State, the comprehensive Excel catalog, and reports are committed every run,
-# so the next run always resumes exactly where this one stopped.
+# Manual accelerator for closing the missing-ID gap fast. The scheduled
+# pipeline (daily-update.yml) already backfills every 30 minutes; use this
+# workflow only when you want an extra batch on demand.
 
 on:
-  schedule:
-    - cron: '18 * * * *' # hourly, offset from the 30-minute update runs
   workflow_dispatch:
     inputs:
       max_ids:

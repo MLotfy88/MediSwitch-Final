@@ -1,16 +1,36 @@
-name: Daily Drug Price Update
+name: Drug Data Pipeline (Prices + Gap + Refresh)
 
-# Continuously watches the rotating "latest changes" table on
-# https://dwaprices.com/med.php. The table changes on every refresh, so this
-# workflow runs at close intervals; each run reads the table, fetches every
-# listed medicine's full page, verifies table price == page price, and upserts
-# into meds.csv, the bundled SQLite DB, and Cloudflare D1.
+# One serialized pipeline every 30 minutes that keeps the whole database
+# current. A single workflow (instead of several competing ones) guarantees
+# scheduled runs are never dropped by concurrency contention and that only one
+# runner ever writes meds.csv / the core DB / D1 at a time.
+#
+#   1) Latest-table watch  — med.php rotates on every refresh; each run reads
+#      the table, fetches every listed page, verifies table==page price, upserts.
+#   2) Gap backfill        — fetches every sitemap ID missing from meds.csv
+#      (newest first) in batches until the gap reaches zero.
+#   3) Refresh sweep       — re-checks existing IDs whose data may be stale
+#      (oldest-checked first), catching price waves the rotating table misses.
+#   4) Reconciliation      — full CSV↔D1 ID-set comparison as a safety net.
+#   5) One commit          — meds.csv + core DB + checkpoints + Excel catalog.
 
 on:
   schedule:
-    # Every 20 minutes (72 runs/day) — the table rotates on each refresh.
-    - cron: '9,29,49 * * * *'
-  workflow_dispatch:  # Allow manual trigger
+    - cron: '7,37 * * * *' # every 30 minutes
+  workflow_dispatch:
+    inputs:
+      backfill_max:
+        description: 'Max missing IDs to backfill this run (0 = all)'
+        required: false
+        default: '250'
+      sweep_max:
+        description: 'Max existing IDs to re-check this run (0 = all)'
+        required: false
+        default: '150'
+      delay:
+        description: 'Seconds between HTTP requests'
+        required: false
+        default: '2.0'
 
 permissions:
   contents: write
@@ -20,9 +40,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  scrape-and-update:
+  pipeline:
     runs-on: ubuntu-latest
-
     steps:
       - name: Send Slack Notification - Start
         uses: rtCamp/action-slack-notify@v2
@@ -30,9 +49,9 @@ jobs:
         env:
           SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
           SLACK_USERNAME: MediSwitch Bot
-          SLACK_ICON_EMOJI: ':pill:'
+          SLACK_ICON_EMOJI: ':arrows_counterclockwise:'
           SLACK_COLOR: '#007ec6'
-          SLACK_MESSAGE: '🔄 بدء تحديث قاعدة بيانات الأدوية (Smart Mode)...\n*المستودع:* `${{ github.repository }}`'
+          SLACK_MESSAGE: '🔄 بدء دورة تحديث بيانات الأدوية (أسعار + فجوة + إعادة فحص)...'
 
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -45,101 +64,181 @@ jobs:
           python-version: '3.10'
 
       - name: Install dependencies
-        run: |
-          pip install requests pandas beautifulsoup4 aiohttp aiofiles brotli pypdf
+        run: pip install requests openpyxl
 
-      - name: Run Safe Smart Update (Bridge)
+      - name: "1) Latest-table watch (med.php)"
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: "9f7fd7dfef294f26d47d62df34726367"
+          CF_D1_DB_ID: "77da23cd-a8cc-40bf-9c0f-f0effe7eeaa0"
+        run: python3 scripts/bridge_daily_update.py
+
+      - name: "2) Gap backfill (missing IDs)"
+        continue-on-error: true
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT_ID: "9f7fd7dfef294f26d47d62df34726367"
           CF_D1_DB_ID: "77da23cd-a8cc-40bf-9c0f-f0effe7eeaa0"
         run: |
-          # Public incremental sync with guarded upserts to CSV, Core SQLite, and D1
-          python3 scripts/bridge_daily_update.py
+          python3 scripts/dwaprices_gap_backfill.py \
+            --apply --sync-sqlite --d1 \
+            --max "${{ github.event.inputs.backfill_max || '250' }}" \
+            --batch-size 50 \
+            --delay "${{ github.event.inputs.delay || '2.0' }}" \
+            --probe-ahead 10
 
-      - name: Commit updated database
-        id: commit_step
+      - name: "3) Refresh sweep (stale existing IDs)"
+        continue-on-error: true
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: "9f7fd7dfef294f26d47d62df34726367"
+          CF_D1_DB_ID: "77da23cd-a8cc-40bf-9c0f-f0effe7eeaa0"
+        run: |
+          # Once the gap reaches zero, redirect the freed time budget to the sweep.
+          REMAINING=$(python3 -c "import json;print(json.load(open('reports/dwaprices/backfill/last_run_summary.json')).get('missing_remaining',0))" 2>/dev/null || echo 0)
+          SWEEP_MAX="${{ github.event.inputs.sweep_max || '150' }}"
+          if [ "$REMAINING" = "0" ]; then SWEEP_MAX=400; fi
+          python3 scripts/dwaprices_refresh_sweep.py \
+            --apply --sync-sqlite --d1 \
+            --max "$SWEEP_MAX" \
+            --batch-size 50 \
+            --delay "${{ github.event.inputs.delay || '2.0' }}"
+
+      - name: "4) Reconcile D1 with meds.csv (safety net)"
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: "9f7fd7dfef294f26d47d62df34726367"
+          CF_D1_DB_ID: "77da23cd-a8cc-40bf-9c0f-f0effe7eeaa0"
+        run: |
+          python3 scripts/dwaprices_reconcile_d1.py --apply | tee reports/dwaprices/backfill/reconcile_last.txt
+
+      - name: "5) Commit and push (data + checkpoints + Excel)"
         run: |
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git config user.name "github-actions[bot]"
-
-          # Check if there are changes
-          if git diff --quiet assets/meds.csv assets/database/mediswitch_core.db; then
-            echo "No changes in drug data"
-            echo "has_git_changes=false" >> $GITHUB_OUTPUT
+          git add assets/meds.csv assets/database/mediswitch_core.db reports/dwaprices/backfill/ changes_report.txt || true
+          if git diff --cached --quiet; then
+            echo "No changes this run"
+            echo "has_changes=false" >> $GITHUB_OUTPUT
           else
-            git add assets/meds.csv assets/database/mediswitch_core.db
-            git commit -m "Auto-update: Daily drug database sync - $(date +'%Y-%m-%d')"
+            git commit -m "Data pipeline: prices + gap + refresh - $(date -u +'%Y-%m-%d %H:%M UTC')"
             for attempt in 1 2 3; do
               git pull --rebase origin main && git push && break
               echo "Push attempt $attempt failed; retrying..."
               sleep 5
             done
-            echo "✅ Pushed updated database to repository"
-            echo "has_git_changes=true" >> $GITHUB_OUTPUT
+            echo "has_changes=true" >> $GITHUB_OUTPUT
           fi
 
-      - name: Create summary and extract recent changes
-        id: summary
+      - name: Build summary (all stages + verification)
         if: always()
+        id: summary
         run: |
-          DATE=$(date +'%Y-%m-%d')
-          TIME=$(date +'%H:%M:%S UTC')
-          echo "DATE=$DATE" >> $GITHUB_ENV
-          echo "TIME=$TIME" >> $GITHUB_ENV
+          python3 - <<'PY'
+          import csv, json, os, pathlib
 
-          echo "## Daily Drug Price Update Summary" >> $GITHUB_STEP_SUMMARY
+          def load(p):
+              try:
+                  return json.loads(pathlib.Path(p).read_text(encoding="utf-8"))
+              except Exception:
+                  return {}
 
-          if [ -f assets/meds.csv ]; then
-            # Count actual CSV records (wc -l is wrong: fields contain newlines)
-            DRUG_COUNT=$(python3 -c "import csv;print(sum(1 for _ in csv.DictReader(open('assets/meds.csv', encoding='utf-8-sig'))))")
-            echo "- **Database:** $DRUG_COUNT drugs in assets/meds.csv" >> $GITHUB_STEP_SUMMARY
-            echo "total_drugs=$DRUG_COUNT" >> $GITHUB_OUTPUT
+          table = load("reports/dwaprices/public_sync/latest_iteration.json")
+          gap = load("reports/dwaprices/backfill/last_run_summary.json")
+          sweep = load("reports/dwaprices/backfill/last_sweep_summary.json")
 
-            if [ -f changes_report.txt ] && [ -s changes_report.txt ]; then
-              echo "✅ Changes detected in report"
-              echo "has_changes=true" >> $GITHUB_OUTPUT
+          def count_csv():
+              try:
+                  with open("assets/meds.csv", encoding="utf-8-sig", newline="") as f:
+                      return sum(1 for _ in csv.DictReader(f))
+              except Exception:
+                  return "N/A"
 
-              REPORT_CONTENT=$(head -c 2800 changes_report.txt)
-              echo "recent_drugs<<EOF" >> $GITHUB_OUTPUT
-              echo "$REPORT_CONTENT" >> $GITHUB_OUTPUT
-              echo "EOF" >> $GITHUB_OUTPUT
-            else
-              echo "ℹ️ No report or empty report found"
-              echo "has_changes=false" >> $GITHUB_OUTPUT
-            fi
-          fi
+          apply_t = table.get("apply") or {}
+          lines = []
+          lines.append("## 🔄 Drug Data Pipeline Summary")
+          lines.append("")
+          lines.append(f"- **Run finished:** {table.get('finished_at') or sweep.get('finished_at') or 'N/A'}")
+          lines.append("")
+          lines.append("### 1) Latest-table watch (med.php)")
+          lines.append(f"- Table rows: {table.get('feed_records', 'N/A')} | Fetched: {table.get('processed_records', 'N/A')} | Failed: {table.get('failed_records', 'N/A')}")
+          lines.append(f"- New: {apply_t.get('inserted', 'N/A')} | Updated: {apply_t.get('updated', 'N/A')} | Unchanged: {apply_t.get('unchanged', 'N/A')}")
+          lines.append("")
+          lines.append("### 2) Gap backfill (missing IDs)")
+          lines.append(f"- Fetched: {gap.get('fetched', 'N/A')} | New: {gap.get('inserted', 'N/A')} | Failed: {gap.get('failed', 'N/A')} | Remaining gap: {gap.get('missing_remaining', 'N/A')}")
+          lines.append(f"- Excel catalog: {gap.get('excel_status', 'N/A')}")
+          lines.append("")
+          lines.append("### 3) Refresh sweep (stale existing IDs)")
+          lines.append(f"- Re-checked: {sweep.get('fetched', 'N/A')} | Price/metadata changes: {sweep.get('price_changed', 'N/A')} | Verified current: {sweep.get('unchanged', 'N/A')} | Failed: {sweep.get('failed', 'N/A')}")
+          lines.append(f"- Oldest check date in catalog: {sweep.get('oldest_checked_date', 'N/A')} | Coverage: {sweep.get('checked_coverage_pct', 'N/A')}%")
+          lines.append("")
+          lines.append("### 4) Verification and D1 match")
+          lines.append(f"- CSV rows: {count_csv()} | Core DB: {gap.get('core_db_rows', sweep.get('csv_rows', 'N/A'))} | D1: {gap.get('d1_rows') or sweep.get('d1_rows') or 'N/A'}")
+          lines.append(f"- Backfill verify (CSV/D1): `{gap.get('csv_verify_status', 'N/A')}` / `{gap.get('d1_verify_status', 'N/A')}`")
+          lines.append(f"- Sweep verify (CSV/D1): `{sweep.get('csv_verify_status', 'N/A')}` / `{sweep.get('d1_verify_status', 'N/A')}`")
+          reconcile = pathlib.Path("reports/dwaprices/backfill/reconcile_last.txt")
+          if reconcile.exists():
+              keep = [l for l in reconcile.read_text(encoding="utf-8").splitlines()
+                      if l.startswith(("local_csv", "remote_d1", "missing_from", "extra_in"))]
+              if keep:
+                  lines.append("- **Reconcile:** " + " | ".join(keep))
+          lines.append("")
+          lines.append("### Changed medicines (latest table)")
+          report = pathlib.Path("changes_report.txt")
+          if report.exists():
+              text = report.read_text(encoding="utf-8")
+              idx = text.find("### New and updated medicines")
+              if idx >= 0:
+                  lines.append(text[idx:idx + 3500])
+              else:
+                  lines.append(text[:1500])
 
-      - name: Send Slack Notification - Updates Found
+          sweep_report = pathlib.Path("reports/dwaprices/backfill/last_sweep_report.md")
+          if sweep_report.exists():
+              stext = sweep_report.read_text(encoding="utf-8")
+              sidx = stext.find("### Changed medicines this run")
+              if sidx >= 0:
+                  lines.append("")
+                  lines.append("### Changed medicines (refresh sweep)")
+                  lines.append(stext[sidx:sidx + 2500])
+
+          summary = "\n".join(lines)
+          path = pathlib.Path(os.environ.get("GITHUB_STEP_SUMMARY", "pipeline_summary.md"))
+          path.write_text(summary + "\n", encoding="utf-8")
+
+          outputs = {
+              "table_new": apply_t.get("inserted", 0),
+              "table_updated": apply_t.get("updated", 0),
+              "gap_new": gap.get("inserted", 0),
+              "gap_failed": gap.get("failed", 0),
+              "remaining": gap.get("missing_remaining", "N/A"),
+              "sweep_checked": sweep.get("fetched", 0),
+              "sweep_changed": sweep.get("price_changed", 0),
+              "csv": count_csv(),
+              "d1": gap.get("d1_rows") or sweep.get("d1_rows") or "N/A",
+              "verify": f"{gap.get('csv_verify_status', 'N/A')}/{sweep.get('csv_verify_status', 'N/A')}",
+          }
+          out = os.environ.get("GITHUB_OUTPUT")
+          if out:
+              with open(out, "a", encoding="utf-8") as fh:
+                  for k, v in outputs.items():
+                      fh.write(f"{k}={v}\n")
+          print(summary)
+          PY
+
+      - name: Send Slack Notification - Result
         uses: rtCamp/action-slack-notify@v2
-        if: success() && steps.summary.outputs.has_changes == 'true'
+        if: always()
         continue-on-error: true
         env:
           SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
           SLACK_USERNAME: MediSwitch Bot
-          SLACK_ICON_EMOJI: ':white_check_mark:'
-          SLACK_COLOR: '#36a64f'
+          SLACK_ICON_EMOJI: ${{ job.status == 'success' && ':white_check_mark:' || ':x:' }}
+          SLACK_COLOR: ${{ job.status == 'success' && '#36a64f' || '#cc0000' }}
           SLACK_MESSAGE: |
-            ✅ *تم تحديث قاعدة بيانات الأدوية بنجاح!*
-
-            📅 *التاريخ:* ${{ env.DATE }}
-
-            📊 *الإحصائيات:*
-            • إجمالي الأدوية: ${{ steps.summary.outputs.total_drugs }}
-            • الحالة: ${{ steps.commit_step.outputs.has_git_changes == 'true' && '✅ تم الحفظ' || 'ℹ️ لا تغييرات' }}
-
-            🆕 *آخر التحديثات:*
-            ${{ steps.summary.outputs.recent_drugs }}
-
-      - name: Send Slack Notification - No Updates
-        uses: rtCamp/action-slack-notify@v2
-        if: success() && steps.summary.outputs.has_changes != 'true'
-        continue-on-error: true
-        env:
-          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
-          SLACK_USERNAME: MediSwitch Bot
-          SLACK_ICON_EMOJI: ':information_source:'
-          SLACK_COLOR: '#3498db'
-          SLACK_MESSAGE: |
-            ℹ️ *فحص التحديثات الدوري مكتمل* (Smart Mode)
-            ✅ لا توجد تغييرات جديدة.
+            🔄 *دورة تحديث بيانات الأدوية — ${{ job.status }}*
+            • جدول med.php: جديد ${{ steps.summary.outputs.table_new || '0' }} | محدّث ${{ steps.summary.outputs.table_updated || '0' }}
+            • سد الفجوة: جديد ${{ steps.summary.outputs.gap_new || '0' }} | فشل ${{ steps.summary.outputs.gap_failed || '0' }} | متبقي ${{ steps.summary.outputs.remaining || '?' }}
+            • إعادة فحص: ${{ steps.summary.outputs.sweep_checked || '0' }} دواء | تغييرات ${{ steps.summary.outputs.sweep_changed || '0' }}
+            • قاعدة البيانات: ${{ steps.summary.outputs.csv || '?' }} دواء | D1: ${{ steps.summary.outputs.d1 || '?' }}
+            • التحقق CSV/D1: `${{ steps.summary.outputs.verify || '?' }}`
