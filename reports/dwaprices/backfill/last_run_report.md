@@ -1,36 +1,36 @@
-## Full Catalog Backfill Report — 2026-12-21T22:54:43+00:00
+## Full Catalog Backfill Report — 2026-12-21T23:21:44+00:00
 
 - **Mode:** `production`
-- **Swept IDs this run:** 400 (9201 → 9600 priority)
+- **Swept IDs this run:** 400 (9601 → 10000 priority)
 - **Fetched OK:** 400
 - **Not found (404, skipped permanently):** 0
 - **Failed (will retry):** 0
-- **Inserted into meds.csv:** 162
-- **Updated in meds.csv:** 238 (real price changes: 110 | metadata enrichment only: 128)
+- **Inserted into meds.csv:** 165
+- **Updated in meds.csv:** 235 (real price changes: 124 | metadata enrichment only: 111)
 - **Unchanged:** 0
-- **Captured total (Excel rows):** 9600
-- **Next cursor:** 9601 of 50000 | **Remaining to visit:** 40400 | **Generation:** 1
-- **CSV rows:** 29707 | **Core DB:** 29707 | **D1:** 29715
+- **Captured total (Excel rows):** 10000
+- **Next cursor:** 10001 of 50000 | **Remaining to visit:** 40000 | **Generation:** 1
+- **CSV rows:** 29872 | **Core DB:** 29872 | **D1:** 29881
 - **CSV round-trip verify:** `ok` (400 rows)
 - **D1 round-trip verify:** `ok` (400 rows)
-- **Excel catalog:** written (9600 rows)
+- **Excel catalog:** written (10000 rows)
 
 ### Sample of this run (15 of 400)
 
 | Status | ID | Name | Price before | Price after | Old price | Last update |
 |---|---:|---|---:|---:|---:|---|
-| price-change | 9201 | Olohistine 0.1% eye drops 5 ml / اولوهيستين 0.1% قطرة عين 5 مل | 23 | 22.8 | 23 | 2026-12-21 |
-| price-change | 9202 | Olopatanol 0.1% eye drops 5 ml / اولوباتانول 1مجم/مل نقط للعين 5 مل | 17 | 16.5 | 17 | 2026-12-21 |
-| metadata-update | 9203 | Omega 3 complex 30 caps / اوميجا - 3 كومبلكس 30 كبسولة | 150 | 150 | 0 | 2022-06-18 |
-| metadata-update | 9204 | Omega 3-safe 1250 mg 60 caps / اوميجا 3 سيف 1250مجم 60 كبسولة | 250 | 250 | 400 | 2024-04-03 |
-| metadata-update | 9205 | Omega 3 napco syrup 100 ml / اوميجا 3 نابكو شراب 100 مل | 130 | 130 | 98 | 2024-11-18 |
-| metadata-update | 9206 | Omega-3 plus 30 caps / اوميجا-3 بلس 30 كبسولة | 135 | 135 | 135 | 2025-02-19 |
-| price-change | 9207 | Zincobrand syrup 125 ml / زنكوبراند شراب 125 مل | 65 | 75 | 65 | 2026-12-21 |
-| price-change | 9208 | Aaa-9208 / ششش-9208 | 60 | 1 | 60 | 2026-12-21 |
-| new | 9209 | Aaa-9209 / ششش-9209 |  | 1 | 0 | 2026-12-21 |
-| new | 9210 | Aaa-9210 / ششش-9210 |  | 1 | 0 | 2026-12-21 |
-| metadata-update | 9211 | Omegafit 1000 mg 14 sachets / اوميجافيت 1000مجم 14 كيس | 165 | 165 | 150 | 2024-08-10 |
-| price-change | 9212 | Aaa-9212 / ششش-9212 | 110 | 1 | 110 | 2026-12-21 |
-| price-change | 9213 | Aaa-9213 / ششش-9213 | 60 | 1 | 60 | 2026-12-21 |
-| price-change | 9214 | Aaa-9214 / ششش-9214 | 30 | 1 | 30 | 2026-12-21 |
-| metadata-update | 9215 | Omegapress 0.1 mg 30 tabs / اوميجابرس 0.1مجم 30 قرص | 288 | 288 | 219 | 2024-07-27 |
+| metadata-update | 9601 | Panthovera hair lotion spray 110 ml / بانثوفيرا لوشن سبراي للشعر 110 مل | 190 | 190 | 170 | 2026-03-28 |
+| metadata-update | 9602 | Panthovera hair shampoo 250 ml / بانثوفيرا شامبو للشعر 250 مل | 220 | 220 | 185 | 2026-03-28 |
+| price-change | 9603 | Aaa-9603 / ششش-9603 | 42 | 1 | 42 | 2026-12-21 |
+| new | 9604 | Batpsin 20 tabs / باتبسين 20 قرص |  | 150 | 0 | 2026-12-21 |
+| metadata-update | 9605 | Pantogar 60 caps / بانتوجار 60 كبسولة | 243 | 243 | 0 | 2023-05-14 |
+| price-change | 9606 | Pantogar 90 caps / بانتوجار 90 كبسولة | 365 | 364.5 | 189 | 2026-12-21 |
+| metadata-update | 9607 | Pantoloc 20mg 14 e.c. tab / بانتولوك 20مجم 14 قرص | 56 | 56 | 44 | 2024-11-04 |
+| metadata-update | 9608 | Pantoloc 40mg 14 tab / بانتولوك 40مجم 14 قرص | 102 | 102 | 68.5 | 2024-09-03 |
+| metadata-update | 9609 | Pantomix topical cream 50 gm / بانتوميكس كريم 50 جم | 70 | 70 | 65 | 2026-04-06 |
+| metadata-update | 9610 | Pantopi 20mg 20 enteric coated tabs / بانتوبي 20مجم 20 قرص | 94 | 94 | 63 | 2024-07-20 |
+| metadata-update | 9611 | Pantopi 40mg 14 tab / بانتوبي 40مجم 14 اقراص | 96 | 96 | 67 | 2024-07-20 |
+| metadata-update | 9612 | Pantoprazole 40mg 14 tab / بانتوبرازول 40مجم 14قرص | 90 | 90 | 60 | 2024-08-07 |
+| new | 9613 | Aaa-9613 / ششش-9613 |  | 1 | 0 | 2026-12-21 |
+| new | 9614 | Aaa-9614 / ششش-9614 |  | 1 | 0 | 2026-12-21 |
+| price-change | 9615 | Aaa-9615 / ششش-9615 | 35 | 1 | 35 | 2026-12-21 |
