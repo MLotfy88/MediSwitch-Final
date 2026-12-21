@@ -85,14 +85,14 @@ def write_changes_report(path: Path, stats: dict[str, Any]) -> None:
                 "### New and updated medicines",
                 "",
                 "| Status | ID | Name | Local old price | New price | "
-                "Local old previous price | New old price | Source |",
+                "Local old previous price | New old price | Last update |",
                 "|---|---:|---|---:|---:|---:|---:|---|",
             ]
         )
         for item in details:
             lines.append(
                 "| {status} | {id} | {name} | {previous_price} | {new_price} | "
-                "{previous_old_price} | {new_old_price} | `{source_url}` |".format(
+                "{previous_old_price} | {new_old_price} | {last_update} |".format(
                     status=item.get("status", ""),
                     id=item.get("id", ""),
                     name=(
@@ -104,7 +104,7 @@ def write_changes_report(path: Path, stats: dict[str, Any]) -> None:
                     new_price=item.get("new_price", ""),
                     previous_old_price=item.get("previous_old_price", ""),
                     new_old_price=item.get("new_old_price", ""),
-                    source_url=item.get("source_url", ""),
+                    last_update=item.get("new_last_price_update", ""),
                 )
             )
     else:

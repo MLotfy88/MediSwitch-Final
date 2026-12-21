@@ -195,6 +195,14 @@ export default {
                 if (method === 'POST' || method === 'PUT') return handleUpdateConfig(request, DB);
             }
 
+            // Public Web (SEO site) Read API
+            if (path === '/api/web/recent' && method === 'GET') return handleWebRecent(DB, url);
+            if (path === '/api/web/popular' && method === 'GET') return handleWebPopular(DB, url);
+            if (path.startsWith('/api/web/drug/') && method === 'GET') return handleWebDrug(DB, path);
+            if (path === '/api/web/search' && method === 'GET') return handleWebSearch(DB, url);
+            if (path === '/api/web/sitemap-ids' && method === 'GET') return handleWebSitemapIds(DB);
+            if (path === '/api/web/categories' && method === 'GET') return handleWebCategories(DB);
+
             // Generic Interaction Lookup (Public - Hybrid Split)
             if (path === '/api/interactions' && method === 'GET') return handleGetInteractions(request, INTERACTIONS_DB || DB);
             if (path === '/api/notifications' && method === 'GET') return handleGetUserNotifications(request, DB);
@@ -2275,6 +2283,115 @@ async function handleSyncDiseaseInteractions(request, DB) {
 
     } catch (e) {
         console.error('Sync disease interactions error:', e);
+        return errorResponse(e.message, 500);
+    }
+}
+
+// ==========================================
+// Public Web (SEO) Read API
+// ==========================================
+const WEB_DRUG_FIELDS = "id, trade_name, arabic_name, active, category, company, price, old_price, last_price_update, unit, barcode, visits, concentration, dosage_form, dosage_form_ar, description";
+
+function webJson(data, cacheSeconds) {
+    return new Response(JSON.stringify({ success: true, data, timestamp: new Date().toISOString() }), {
+        status: 200,
+        headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            ...corsHeaders,
+            'Cache-Control': `public, max-age=${cacheSeconds}, s-maxage=${cacheSeconds}`,
+        },
+    });
+}
+
+async function handleWebDrug(DB, path) {
+    if (!DB) return errorResponse('Database not configured', 500);
+    const id = path.split('/').pop();
+    if (!/^\d+$/.test(id)) return errorResponse('Invalid id', 400);
+    try {
+        const drug = await DB.prepare(`SELECT ${WEB_DRUG_FIELDS} FROM drugs WHERE id = ?`).bind(id).first();
+        if (!drug) return errorResponse('Drug not found', 404);
+        let alternatives = [];
+        if (drug.active) {
+            const alt = await DB.prepare(
+                'SELECT id, trade_name, arabic_name, price, old_price, company, active FROM drugs WHERE active = ? AND id != ? ORDER BY visits DESC LIMIT 12'
+            ).bind(drug.active, id).all();
+            alternatives = alt.results || [];
+        }
+        return webJson({ drug, alternatives }, 21600);
+    } catch (e) {
+        console.error('Web drug error:', e);
+        return errorResponse(e.message, 500);
+    }
+}
+
+async function handleWebSearch(DB, url) {
+    if (!DB) return errorResponse('Database not configured', 500);
+    const q = (url.searchParams.get('q') || '').trim();
+    const page = Math.max(1, parseInt(url.searchParams.get('page')) || 1);
+    const limit = Math.min(50, parseInt(url.searchParams.get('limit')) || 20);
+    if (!q) return webJson({ results: [], total: 0, page, limit }, 300);
+    const offset = (page - 1) * limit;
+    try {
+        const like = `%${q.replace(/[%_]/g, ' ')}%`;
+        const count = await DB.prepare('SELECT COUNT(*) AS n FROM drugs WHERE trade_name LIKE ? OR arabic_name LIKE ?').bind(like, like).first();
+        const res = await DB.prepare(
+            'SELECT id, trade_name, arabic_name, active, company, price, old_price, last_price_update FROM drugs WHERE trade_name LIKE ? OR arabic_name LIKE ? ORDER BY visits DESC LIMIT ? OFFSET ?'
+        ).bind(like, like, limit, offset).all();
+        return webJson({ results: res.results || [], total: count?.n || 0, page, limit }, 1800);
+    } catch (e) {
+        console.error('Web search error:', e);
+        return errorResponse(e.message, 500);
+    }
+}
+
+async function handleWebRecent(DB, url) {
+    if (!DB) return errorResponse('Database not configured', 500);
+    const limit = Math.min(50, parseInt(url.searchParams.get('limit')) || 12);
+    try {
+        const res = await DB.prepare(
+            "SELECT id, trade_name, arabic_name, active, company, price, old_price, last_price_update FROM drugs WHERE last_price_update != '' ORDER BY last_price_update DESC, id DESC LIMIT ?"
+        ).bind(limit).all();
+        return webJson(res.results || [], 3600);
+    } catch (e) {
+        console.error('Web recent error:', e);
+        return errorResponse(e.message, 500);
+    }
+}
+
+async function handleWebPopular(DB, url) {
+    if (!DB) return errorResponse('Database not configured', 500);
+    const limit = Math.min(50, parseInt(url.searchParams.get('limit')) || 12);
+    try {
+        const res = await DB.prepare(
+            'SELECT id, trade_name, arabic_name, active, company, price, old_price, last_price_update FROM drugs ORDER BY visits DESC LIMIT ?'
+        ).bind(limit).all();
+        return webJson(res.results || [], 21600);
+    } catch (e) {
+        console.error('Web popular error:', e);
+        return errorResponse(e.message, 500);
+    }
+}
+
+async function handleWebSitemapIds(DB) {
+    if (!DB) return errorResponse('Database not configured', 500);
+    try {
+        const res = await DB.prepare('SELECT id, last_price_update FROM drugs ORDER BY id').all();
+        return webJson(res.results || [], 21600);
+    } catch (e) {
+        console.error('Web sitemap ids error:', e);
+        return errorResponse(e.message, 500);
+    }
+}
+
+async function handleWebCategories(DB) {
+    if (!DB) return errorResponse('Database not configured', 500);
+    try {
+        const res = await DB.prepare(
+            "SELECT category, COUNT(*) AS n FROM drugs WHERE category != '' GROUP BY category ORDER BY n DESC LIMIT 60"
+        ).all();
+        return webJson(res.results || [], 21600);
+    } catch (e) {
+        console.error('Web categories error:', e);
         return errorResponse(e.message, 500);
     }
 }
