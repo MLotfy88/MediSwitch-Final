@@ -7,8 +7,6 @@ name: Daily Drug Price Update
 # Gap closing by ID happens in the separate Full Catalog Backfill workflow.
 
 on:
-  schedule:
-    - cron: '6,26,46 * * * *' # every 20 minutes
   workflow_dispatch:
     inputs:
       iterations:
@@ -18,9 +16,17 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
+# Self-perpetuating chain: this workflow schedules its own next run after the
+# job finishes, so the cadence never depends on GitHub's (unreliable) cron
+# scheduler. Any manual dispatch re-seeds the chain.
+
+# Own group: the 30-minute backfill must never cancel these frequent runs.
+# Shared files (meds.csv) are rebased with -X theirs, so overlap conflicts
+# resolve automatically instead of dropping either run.
 concurrency:
-  group: dwaprices-data-pipeline
+  group: daily-drug-update
   cancel-in-progress: false
 
 jobs:
@@ -65,21 +71,23 @@ jobs:
           CF_ACCOUNT_ID: "9f7fd7dfef294f26d47d62df34726367"
           CF_D1_DB_ID: "77da23cd-a8cc-40bf-9c0f-f0effe7eeaa0"
         run: |
-          python3 scripts/dwaprices_reconcile_d1.py --apply | tee reports/dwaprices/backfill/reconcile_last.txt
+          python3 scripts/dwaprices_reconcile_d1.py --apply | tee /tmp/reconcile_daily.txt
 
       - name: Commit updated database
         id: commit_step
         run: |
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git config user.name "github-actions[bot]"
-          git add assets/meds.csv assets/database/mediswitch_core.db reports/dwaprices/backfill/reconcile_last.txt changes_report.txt || true
+          # meds.csv only — the core DB is committed by the backfill workflow
+          # so the two runners never fight over a binary file.
+          git add assets/meds.csv changes_report.txt || true
           if git diff --cached --quiet; then
             echo "No changes in drug data"
             echo "has_git_changes=false" >> $GITHUB_OUTPUT
           else
             git commit -m "Auto-update: Daily drug database sync - $(date +'%Y-%m-%d')"
             for attempt in 1 2 3; do
-              git pull --rebase origin main && git push && break
+              git pull --rebase -X theirs origin main && git push && break
               echo "Push attempt $attempt failed; retrying..."
               sleep 5
             done
@@ -188,3 +196,22 @@ jobs:
             • جديد: ${{ steps.summary.outputs.new || '0' }} | محدّث: ${{ steps.summary.outputs.updated || '0' }}
             • meds.csv الآن: ${{ steps.summary.outputs.csv || '?' }} دواء
             • مطابقة D1 مع meds.csv: ${{ steps.summary.outputs.match || '?' }}
+
+      - name: Keep-alive — schedule the next cycle (~20 min cadence)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Pad the cadence: ~2-4 min of work + 16 min sleep ≈ a run every 20 min.
+          sleep 960
+          IN_FLIGHT=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow daily-update.yml \
+            --status in_progress --json databaseId \
+            --jq "[.[] | select(.databaseId != $GITHUB_RUN_ID)] | length")
+          QUEUED=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow daily-update.yml \
+            --status queued --json databaseId --jq 'length')
+          if [ "$IN_FLIGHT" = "0" ] && [ "$QUEUED" = "0" ]; then
+            gh workflow run daily-update.yml --repo "$GITHUB_REPOSITORY"
+            echo "Next cycle dispatched."
+          else
+            echo "Another run is already pending; chain continues there."
+          fi

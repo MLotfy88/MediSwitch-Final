@@ -15,8 +15,6 @@ name: Full Catalog Backfill (IDs 1 to 50000)
 #   regenerate the Excel at any time (scripts/dwaprices_gap_backfill.py --rebuild-excel).
 
 on:
-  schedule:
-    - cron: '17,47 * * * *' # every 30 minutes
   workflow_dispatch:
     inputs:
       max_ids:
@@ -38,9 +36,14 @@ on:
 
 permissions:
   contents: write
+  actions: write
+
+# Self-perpetuating chain: this workflow schedules its own next run after the
+# job finishes, so the ~30-minute cadence never depends on GitHub's (unreliable)
+# cron scheduler. Any manual dispatch re-seeds the chain.
 
 concurrency:
-  group: dwaprices-data-pipeline
+  group: full-catalog-backfill
   cancel-in-progress: false
 
 jobs:
@@ -86,6 +89,7 @@ jobs:
             --max "${{ github.event.inputs.max_ids || '400' }}" \
             --batch-size 50 \
             --delay "${{ github.event.inputs.delay || '2.0' }}" \
+            --excel-every 4 \
             $EXTRA
 
       - name: Reconcile D1 with meds.csv (safety net)
@@ -108,7 +112,7 @@ jobs:
           else
             git commit -m "Catalog sweep: IDs batch - $(date -u +'%Y-%m-%d %H:%M UTC')"
             for attempt in 1 2 3; do
-              git pull --rebase origin main && git push && break
+              git pull --rebase -X theirs origin main && git push && break
               echo "Push attempt $attempt failed; retrying..."
               sleep 5
             done
@@ -169,3 +173,22 @@ jobs:
             • سجلات الـExcel الشامل: ${{ steps.numbers.outputs.captured || '?' }}
             • قاعدة البيانات: ${{ steps.numbers.outputs.csv || '?' }} | D1: ${{ steps.numbers.outputs.d1 || '?' }}
             • التحقق CSV/D1: `${{ steps.numbers.outputs.verify || '?' }}`
+
+      - name: Keep-alive — schedule the next cycle (~30 min cadence)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Pad the cadence: ~14-17 min of work + 12 min sleep ≈ a run every 30 min.
+          sleep 720
+          IN_FLIGHT=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow gap-backfill.yml \
+            --status in_progress --json databaseId \
+            --jq "[.[] | select(.databaseId != $GITHUB_RUN_ID)] | length")
+          QUEUED=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow gap-backfill.yml \
+            --status queued --json databaseId --jq 'length')
+          if [ "$IN_FLIGHT" = "0" ] && [ "$QUEUED" = "0" ]; then
+            gh workflow run gap-backfill.yml --repo "$GITHUB_REPOSITORY"
+            echo "Next cycle dispatched."
+          else
+            echo "Another run is already pending; chain continues there."
+          fi
