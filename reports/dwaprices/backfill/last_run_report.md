@@ -1,36 +1,36 @@
-## Full Catalog Backfill Report — 2026-12-21T13:47:23+00:00
+## Full Catalog Backfill Report — 2026-12-21T14:14:43+00:00
 
 - **Mode:** `production`
-- **Swept IDs this run:** 400 (1201 → 1600 priority)
+- **Swept IDs this run:** 400 (1601 → 2000 priority)
 - **Fetched OK:** 400
 - **Not found (404, skipped permanently):** 0
 - **Failed (will retry):** 0
-- **Inserted into meds.csv:** 47
-- **Updated in meds.csv:** 353
+- **Inserted into meds.csv:** 31
+- **Updated in meds.csv:** 369
 - **Unchanged:** 0
-- **Captured total (Excel rows):** 1600
-- **Next cursor:** 1601 of 50000 | **Remaining to visit:** 48400 | **Generation:** 1
-- **CSV rows:** 27505 | **Core DB:** 27505 | **D1:** 27505
+- **Captured total (Excel rows):** 2000
+- **Next cursor:** 2001 of 50000 | **Remaining to visit:** 48000 | **Generation:** 1
+- **CSV rows:** 27536 | **Core DB:** 27536 | **D1:** 27536
 - **CSV round-trip verify:** `ok` (400 rows)
 - **D1 round-trip verify:** `ok` (400 rows)
-- **Excel catalog:** written (1600 rows)
+- **Excel catalog:** written (2000 rows)
 
 ### Sample of this run (15 of 400)
 
 | Status | ID | Name | Price before | Price after | Old price | Last update |
 |---|---:|---|---:|---:|---:|---|
-| updated | 1201 | Azindamon 500mg 3 f.c. tab / ازيندامون 500مجم 3 اقراص | 22 | 21.75 | 22 | 2026-12-21 |
-| updated | 1202 | Iroseed syrup 120 ml / ايروسيد شراب 120 مل | 79 | 79 | 0 | 2026-03-23 |
-| updated | 1203 | Azi-once 200mg/5ml susp. 30ml / ازي ونس 200مجم/5مل معلق 30 مل | 42 | 41.5 | 30 | 2026-12-21 |
-| updated | 1204 | Azi-once 200mg/5ml susp. 15 ml / ازي-ونس 200مجم/5 مل معلق 15 مل | 54 | 54 | 19.2 | 2024-11-13 |
-| updated | 1205 | Azi-once 250mg 6 caps / ازي-ونس 250مجم 6 كبسولات | 54 | 54 | 33 | 2025-07-08 |
-| updated | 1206 | Azirowa 1000 mg 2 f.c. tabs / ازيروا 1000مجم 2 قرص | 44 | 44 | 0 | 2022-09-01 |
-| updated | 1207 | Aziwok 200mg/5ml susp. 15ml / ازيووك 200مجم/5مل معلق 15 مل | 27 | 27 | 0 | 2022-12-03 |
-| updated | 1208 | Aziwok 250mg 6 caps / ازيووك 250مجم 6 كبسولات | 45 | 45 | 0 | 2022-09-01 |
-| new | 1209 | Vertesight 30 tablet / فيرتيسايت 30 قرص |  | 200 | 135 | 2026-12-21 |
-| new | 1210 | Alphaxide 30 tabs / الفاكسايد 30 قرص |  | 165 | 135 | 2026-12-21 |
-| updated | 1211 | Azo cream 30 gm / ازو كريم 30 جرام | 45 | 45 | 7.5 | 2025-06-03 |
-| updated | 1212 | Azo soap 80 gm / ازو صابونة 80 جم | 35 | 35 | 7.5 | 2025-06-03 |
-| updated | 1213 | Azomycin 200mg/5ml susp. 15ml / ازومايسين 200مجم/5مل معلق 15 مل | 16 | 15.6 | 16 | 2026-12-21 |
-| updated | 1214 | Azomycin 250mg 6 caps / ازومايسين 250مجم 6 كبسولات | 25 | 25.2 | 25 | 2026-12-21 |
-| updated | 1215 | Carnisight 30 capsule / كارنيسايت 30 كبسولة | 330 | 380 | 330 | 2026-12-21 |
+| updated | 1601 | Rangier line 20 tabs / رانجير لاين 20 قرص | 105 | 195 | 105 | 2026-12-21 |
+| updated | 1602 | Diosmez 120 ml syrup / ديزوميز 120 مل شراب | 80 | 80 | 0 | 2022-09-07 |
+| updated | 1603 | Bisolvon 4mg/2ml 5 amps / بيسولفون 5 امبولات | 50 | 50 | 0 | 2022-12-03 |
+| updated | 1604 | Bisolvon 8 mg 20 tab / بيسلفون 8 مجم 20 قرص | 25 | 25 | 14 | 2024-11-08 |
+| updated | 1605 | Bisolvon 4mg/5ml syrup 115 ml / بيسلفون اكسير 115مل شراب | 35 | 35 | 20 | 2025-02-17 |
+| updated | 1606 | Bistol 10mg 20 f.c. tab / بيستول 10مجم 20 قرص | 42 | 42 | 17 | 2024-12-10 |
+| updated | 1607 | Bistol 2.5mg 20 f.c. tab / بيستول 2.5مجم 20 قرص | 28 | 28 | 18 | 2024-12-10 |
+| new | 1608 | Follicet anti hair loss lotion 120 ml / فوليسيت لوشن معالج تساقط الشعر 120 مل |  | 249 | 10.5 | 2026-12-21 |
+| updated | 1609 | Bistol 5mg 20 f.c.tab / بيستول 5مجم 20 قرص | 34 | 34 | 22 | 2025-07-08 |
+| updated | 1610 | Bistol plus 5/12.5 mg 20 f.c.tab / بيستول بلس 5/12.5 مجم 20 قرص | 36 | 36 | 34 | 2025-05-08 |
+| updated | 1611 | Meropenem-eva pharma 500 mg i.v. vial / ميروبينيم - ايفا فارما 500 مجم فيال وريد | 242 | 242 | 169 | 2024-07-16 |
+| new | 1612 | Entrada syrup 120 ml / انترادا شراب 120 مل |  | 105 | 0 | 2026-12-21 |
+| updated | 1613 | Bivacyn 150 gm powder spray / بيفاسين 150 جم بخاخ بودرة | 29 | 28.8 | 29 | 2026-12-21 |
+| updated | 1614 | Bivatracin 150mg powder spray / بيفاتراسين 150مجم باودر سبراي بخاخ | 83 | 83 | 58 | 2024-06-02 |
+| updated | 1615 | Black seed oil 1000 mg 30 capsules / بلاك سيد اويل 1000 مجم 30 كبسولة | 150 | 150 | 0 | 2024-09-05 |
