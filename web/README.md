@@ -1,0 +1,36 @@
+# MediSwitch Web (SEO Site)
+
+نسخة ويب من MediSwitch بنفس هوية التصميم، مبنية للـSEO من الأساس:
+كل صفحة دواء Server-Rendered مع Meta/JSON-LD/Sitemap كاملة.
+
+## الصفحات
+- `/` الرئيسية (آخر تحديثات الأسعار + الأكثر استخدامًا + بحث)
+- `/drug/[id]` صفحة الدواء (السعر الحالي/القديم/تاريخ التحديث + البدائل + JSON-LD)
+- `/search?q=` نتائج البحث (noindex)
+- `/blog` + `/blog/[slug]` المدونة الطبية
+- `/sitemap.xml` (كل الأدوية) + `/robots.txt`
+
+## البيانات
+تُقرأ مباشرة من Cloudflare Worker API (`/api/web/*`) الذي يستعلم D1 —
+نفس قاعدة البيانات التي يعمل عليها التطبيق، فلا مزامنة يدوية.
+
+## التشغيل المحلي
+```bash
+cd web
+npm install
+npm run dev
+```
+
+## النشر على Cloudflare Pages
+```bash
+cd web
+npm install
+npm run build:pages          # ينتج .vercel/output/static
+npx wrangler pages project create mediswitch-web --production-branch main
+npx wrangler pages deploy .vercel/output/static --project-name mediswitch-web
+```
+
+## متغيرات البيئة (تُضبط في إعدادات Pages)
+- `NEXT_PUBLIC_API_BASE` = https://mediswitch-api.m-m-lotfy-88.workers.dev
+- `NEXT_PUBLIC_SITE_URL` = دومين الموقع النهائي
+- `NEXT_PUBLIC_ADSENSE_CLIENT` = ca-app-pub-XXXX (يُترك فارغًا حتى تفعيل AdSense)

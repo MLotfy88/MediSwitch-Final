@@ -143,3 +143,10 @@ scripts/wikem_scraper/*.sql
 reports/dwaprices/*
 !reports/dwaprices/backfill/
 assets/backups/
+
+# Web app build artifacts
+web/node_modules/
+web/.next/
+web/.vercel/
+web/.open-next/
+web/.wrangler/
