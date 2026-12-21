@@ -167,35 +167,38 @@ python -m py_compile scripts/dwaprices_common.py scripts/dwaprices_pdf_backfill.
 
 ## Automated workflows
 
-Two GitHub Actions workflows keep the databases current. Both share the
-`dwaprices-data-pipeline` concurrency group so they never commit over each other.
+Two GitHub Actions workflows, exactly one job each. Both share the
+`dwaprices-data-pipeline` concurrency group so only one runner ever writes the
+databases at a time.
+
+### Full Catalog Backfill (`.github/workflows/gap-backfill.yml`)
+
+The gap-closing workflow. It fetches EVERY DwaPrices ID sequentially — 1 up to
+50,000 — one medicine at a time, and archives the complete result in ONE Excel
+file with exactly the same columns as `assets/meds.csv`:
+
+- `reports/dwaprices/backfill/dwaprices_full_catalog.xlsx` — one `Drugs` sheet,
+  28 columns identical to meds.csv, one row per fetched ID, id-sorted.
+- `reports/dwaprices/backfill/captured_records.jsonl` — append-only patch log of
+  every captured record, committed every run (this is the durable archive).
+- A committed cursor (`catalog_state.json`) resumes the sweep after any stop;
+  404 IDs are remembered and never re-requested; transient errors retry on
+  later runs and an ID is skipped only after 3 failed attempts.
+- Every fetched record is also upserted into `meds.csv`, the core SQLite DB and
+  D1, so the databases close their gap (and stale prices get corrected) while
+  the Excel archive grows.
+- The Excel snapshot is committed every 12th run and at completion; regenerate
+  it anytime: `python scripts/dwaprices_gap_backfill.py --rebuild-excel`.
+- Full sweep ≈ 50,000 requests; at 400 IDs per 30-minute run it completes in
+  roughly 2–3 days, then stops (`--restart` starts a fresh verification pass).
 
 ### Daily Drug Price Update (`.github/workflows/daily-update.yml`)
 
-Runs every 20 minutes because the "latest changes" table on `med.php` rotates on
-every refresh. Each run reads the table, fetches every listed medicine page,
-verifies table price == page price, and upserts into `meds.csv`, the core SQLite
-DB, and D1. Checkpoints and reports live in `reports/dwaprices/public_sync/`.
-
-### Gap Backfill (`.github/workflows/gap-backfill.yml`)
-
-Closes the gap between the live site and `meds.csv` by fetching every missing ID
-(newest first). It can run until the gap reaches zero without supervision:
-
-- `sitemap.php` defines the live ID range; `--probe-ahead` also checks a few IDs
-  beyond the sitemap maximum for brand-new entries.
-- Progress is checkpointed in `reports/dwaprices/backfill/state.json` (committed
-  every run): failed IDs auto-retry on later runs, genuine 404 IDs are never
-  refetched, and an ID is given up only after 3 failed attempts.
-- Every run rewrites `reports/dwaprices/backfill/dwaprices_catalog.xlsx` — one
-  comprehensive Excel with `Catalog`, `RunHistory`, and `LastRunChanges` sheets.
-- Verification is a real round trip: after writing, the script re-reads
-  `meds.csv`, core SQLite, and D1 and compares each changed row's price with the
-  value parsed from the live page; the workflow then runs
-  `dwaprices_reconcile_d1.py --apply` as a full ID-set safety net.
-
-Manual runs: `python scripts/dwaprices_gap_backfill.py --apply --sync-sqlite --d1
---max 350 --batch-size 50 --delay 2 --probe-ahead 10`.
+The continuous-update workflow. Runs every 20 minutes because the "latest
+changes" table on `med.php` rotates on every refresh. Each run reads the table,
+fetches every listed medicine page, verifies table price == page price, upserts
+into `meds.csv` + core SQLite + D1, reconciles D1 against meds.csv, and posts a
+report with records before/after, new/updated counts, and the D1↔CSV match.
 
 Note: the site returns 403 to non-browser User-Agents; `DwapricesHttpClient`
 sends a standard browser UA and stays a polite, rate-limited, read-only client.
