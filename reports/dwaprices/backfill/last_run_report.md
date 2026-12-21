@@ -1,36 +1,36 @@
-## Full Catalog Backfill Report — 2026-12-21T10:54:35+00:00
+## Full Catalog Backfill Report — 2026-12-21T12:53:11+00:00
 
 - **Mode:** `production`
-- **Swept IDs this run:** 400 (1 → 400 priority)
+- **Swept IDs this run:** 400 (401 → 800 priority)
 - **Fetched OK:** 400
 - **Not found (404, skipped permanently):** 0
 - **Failed (will retry):** 0
-- **Inserted into meds.csv:** 104
-- **Updated in meds.csv:** 296
+- **Inserted into meds.csv:** 42
+- **Updated in meds.csv:** 358
 - **Unchanged:** 0
-- **Captured total (Excel rows):** 400
-- **Next cursor:** 401 of 50000 | **Remaining to visit:** 49600 | **Generation:** 1
-- **CSV rows:** 27371 | **Core DB:** 27371 | **D1:** 27371
+- **Captured total (Excel rows):** 800
+- **Next cursor:** 801 of 50000 | **Remaining to visit:** 49200 | **Generation:** 1
+- **CSV rows:** 27413 | **Core DB:** 27413 | **D1:** 27413
 - **CSV round-trip verify:** `ok` (400 rows)
 - **D1 round-trip verify:** `ok` (400 rows)
-- **Excel catalog:** written (400 rows)
+- **Excel catalog:** written (800 rows)
 
 ### Sample of this run (15 of 400)
 
 | Status | ID | Name | Price before | Price after | Old price | Last update |
 |---|---:|---|---:|---:|---:|---|
-| updated | 1 | 1 2 3 (one two three) syrup 120 ml / ون تو ثري شراب 120 مل | 40 | 40 | 32 | 2026-12-18 |
-| updated | 2 | 1 2 3 (one two three) 20 f.c.tabs / ون تو ثري 20 قرص | 40 | 40 | 24 | 2024-09-18 |
-| updated | 3 | 5-fluorouracil-ebewe 250mg/5ml i.v. vial / فلورويوراسيل 250مجم/5مل فيال وريد | 84 | 84 | 50 | 2026-12-21 |
-| updated | 4 | Mooagar sachets / مو اجار 2جم اكياس | 75 | 75 | 0 | 2023-07-20 |
-| updated | 5 | Limitless lactoferrin 100 mg 30 sachets / ليمتلس لاكتوفيرين 100 مجم 30 كيس | 485 | 485 | 385 | 2025-11-28 |
-| updated | 6 | Plovimas mouth spray 60 ml / بلوفيماس سبراي للفم 60 مل | 79 | 79 | 0 | 2026-12-21 |
-| updated | 7 | A1 cream 100 gm / ايه وان بيبي كريم 100جم | 45 | 45 | 0 | 2022-11-30 |
-| updated | 8 | Limitless caffeine 80mg 20 oral dispersible films / ليميتلس كافيين 80مجم 20 فيلم | 145 | 145 | 128 | 2026-12-21 |
-| updated | 9 | No cal 300 packets / نو كال 300 باكت | 340 | 340 | 0 | 2026-01-27 |
-| updated | 10 | Canti colin syrup 100 ml / كانتي كولين شراب 100 مل | 200 | 200 | 0 | 2026-01-28 |
-| updated | 11 | Abevac 1mg/ml vial / ابيفاك 1مجم فيال 1 مل | 38 | 38 | 10 | 2024-12-27 |
-| updated | 12 | Abidec multivitamin drops 25ml / ابيديك فيتامين نقط للطفل 25مل | 60 | 60 | 0 | 2022-11-30 |
-| updated | 13 | Dansetron 4mg /2 ml 5 amp / دانسيترون 4مجم/2مل 5 امبولات | 78.65 | 78.65 | 0 | 2026-01-28 |
-| updated | 14 | Abilaxine 5 mg 20 coated tab / ابيلاكسين 5مجم 20 قرص | 4.5 | 4.5 | 5 | 2026-12-21 |
-| new | 15 | Abilaxine 10mg 5 adult supp / ابيلاكسين 10 مجم لبوس كبار 5 اقماع |  | 4 | 0 | 2026-12-21 |
+| updated | 401 | Mixo tetra 20 caps / ميكسو تيترا 20 كبسولة | 135 | 135 | 110 | 2026-01-22 |
+| new | 402 | Coq 10 200mg now 60 cap / كو كيو 10 - 200 مجم 60 كبسولة |  | 2350 | 0 | 2026-12-21 |
+| updated | 403 | Prostasolve plus 0.5/0.4 mg 30 h.g. caps / بروستاسولف بلس 0.5/0.4 مجم 30 كبسولة | 282 | 282 | 0 | 2026-04-19 |
+| updated | 404 | Estrozet phyto vaginal gel 50 gm / استروزيت فايتو جل مهبلي 50 جم | 375 | 375 | 0 | 2026-04-19 |
+| updated | 405 | Nervocitic 600mg 30 film coated tabs / نيرفوسيتيك 600 مجم 30 قرص | 246 | 246 | 0 | 2026-02-07 |
+| updated | 406 | Solisea 30 ml spray / سوليسي سبراي 30 مل | 43 | 42.5 | 43 | 2026-12-21 |
+| updated | 407 | Lipinopris 10 f.c tab / ليبينوبريس 10 اقراص | 350 | 400 | 350 | 2026-12-21 |
+| new | 408 | Attoveloce panthenol plus 50 gm cream / اتوفيلوس بانثينول بلس كريم 50 جم |  | 70 | 0 | 2026-12-21 |
+| updated | 409 | Hebtazim 30 enteric coated tablet / هيبتازيم 30 قرص | 198 | 198 | 0 | 2026-02-08 |
+| updated | 410 | Hebta neuro 30 capsules / هيبتانيورو 30 كبسولة | 255 | 255 | 0 | 2026-02-08 |
+| updated | 411 | Aloekita anti-dandruff shampoo 200ml / الوكيتا شامبو مضاد للقشرة 200 مل | 199 | 199 | 159 | 2026-02-05 |
+| updated | 412 | Aloekita hair conditioner 200ml / الوكيتا كونديشنر للشعر 200 مل | 275 | 275 | 249 | 2026-02-12 |
+| updated | 413 | Alomide 1mg/ml eye drops 5 ml / الوميد 5 مل قطرة عين | 23 | 22.8 | 23 | 2026-12-21 |
+| updated | 414 | Mentolena lozenges 200 lozenges / منتولينا اقراص استحلاب 200 قرص | 400 | 400 | 0 | 2023-05-02 |
+| updated | 415 | Mamy care cream 30 gm / مامي كير كريم 30 جم | 17 | 17 | 0 | 2023-05-02 |
