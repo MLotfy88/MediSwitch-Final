@@ -1,0 +1,15 @@
+[
+  {
+    "finished_at_utc": "2026-12-21T06:35:09+00:00",
+    "selected": 150,
+    "fetched": 150,
+    "failed": 0,
+    "not_found": 0,
+    "price_changed": 150,
+    "unchanged": 0,
+    "csv_rows": 27265,
+    "d1_rows": 27265,
+    "csv_verify": "ok",
+    "d1_verify": "ok"
+  }
+]

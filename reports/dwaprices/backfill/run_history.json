@@ -88,5 +88,23 @@
     "d1_sync": "synced",
     "csv_verify": "ok",
     "d1_verify": "ok"
+  },
+  {
+    "finished_at_utc": "2026-12-21T06:29:58+00:00",
+    "selected": 250,
+    "fetched": 250,
+    "failed": 0,
+    "not_found": 0,
+    "inserted": 250,
+    "updated": 0,
+    "unchanged": 0,
+    "records_before": 27015,
+    "records_after": 27265,
+    "missing_remaining": 6746,
+    "csv_rows": 27265,
+    "d1_rows": 27265,
+    "d1_sync": "synced",
+    "csv_verify": "ok",
+    "d1_verify": "ok"
   }
 ]

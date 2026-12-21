@@ -1,0 +1,31 @@
+## MediSwitch Drug Update Report
+
+- **Run time:** 2026-12-21T06:21:30+00:00
+- **Mode:** `production`
+- **Latest-table rows:** 10
+- **Changed rows in table:** 10
+- **Fetched detail pages:** 10
+- **Failed pages:** 0
+- **Records before:** 27013
+- **New records:** 2
+- **Updated records:** 8
+- **Unchanged source records:** 0
+- **Records after:** 27015
+- **CSV/SQLite/D1 pipeline:** `applied`
+- **SQLite:** `mediswitch_core.db=27015`, `mediswitch.db=N/A`
+- **D1 sync:** `synced` (records=10, batches=1)
+
+### New and updated medicines
+
+| Status | ID | Name | Local old price | New price | Local old previous price | New old price | Source |
+|---|---:|---|---:|---:|---:|---:|---|
+| updated | 31335 | Sensajoy acne facial cleanser 200 ml / سنساجوي منظف وجه لحب الشباب 200 مل | 270 | 270 | 250 | 250 | `https://dwaprices.com/med.php?id=31335` |
+| updated | 24088 | Omnipaque 300mg i/ml (100ml) intravascular/intrathecal vial / اومنيباك 300مجم/مل فيال 100 مل | 244 | 244 |  | 0 | `https://dwaprices.com/med.php?id=24088` |
+| updated | 22405 | Maxispect 100mg/5ml oral susp. 100 ml / ماكسيسبيكت 100مجم/5مل شراب معلق 100مل | 40 | 40 |  | 0 | `https://dwaprices.com/med.php?id=22405` |
+| new | 18299 | Git forte 20 capsules / جيت فورت 20 كبسولة |  | 170 |  | 10978 | `https://dwaprices.com/med.php?id=18299` |
+| updated | 4689 | Ropenem 1 gm i.v. vial / روبينيم 1 جم فيال | 261 | 261 |  | 0 | `https://dwaprices.com/med.php?id=4689` |
+| updated | 6719 | Fatroxim 200 mg 30 f.c. tab / فاتروكسيم 200مجم 30 قرص | 243 | 243 |  | 0 | `https://dwaprices.com/med.php?id=6719` |
+| new | 3160 | Injectafer 500mg/10ml 1 vial for i.v. inj./infusion / انجكتافير 500مجم/10مل فيال للتنقيط الوريدي |  | 1600 |  | 0 | `https://dwaprices.com/med.php?id=3160` |
+| updated | 3820 | Prisbrina 20 capsules / بريسبرينا 20 كبسولة | 175 | 275 |  | 175 | `https://dwaprices.com/med.php?id=3820` |
+| updated | 33575 | Salva fem vaginal doush 120 ml / سالفا فيم دوش مهبلي 120 مل | 65 | 65 | 45 | 45 | `https://dwaprices.com/med.php?id=33575` |
+| updated | 29334 | Villa borghini easy straight shampoo 200ml / فيلا بورجيني شامبو 200مل | 229 | 229 |  | 0 | `https://dwaprices.com/med.php?id=29334` |
