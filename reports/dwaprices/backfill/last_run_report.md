@@ -1,36 +1,36 @@
-## Full Catalog Backfill Report — 2026-12-21T13:20:24+00:00
+## Full Catalog Backfill Report — 2026-12-21T13:47:23+00:00
 
 - **Mode:** `production`
-- **Swept IDs this run:** 400 (801 → 1200 priority)
+- **Swept IDs this run:** 400 (1201 → 1600 priority)
 - **Fetched OK:** 400
 - **Not found (404, skipped permanently):** 0
 - **Failed (will retry):** 0
-- **Inserted into meds.csv:** 45
-- **Updated in meds.csv:** 355
+- **Inserted into meds.csv:** 47
+- **Updated in meds.csv:** 353
 - **Unchanged:** 0
-- **Captured total (Excel rows):** 1200
-- **Next cursor:** 1201 of 50000 | **Remaining to visit:** 48800 | **Generation:** 1
-- **CSV rows:** 27458 | **Core DB:** 27458 | **D1:** 27458
+- **Captured total (Excel rows):** 1600
+- **Next cursor:** 1601 of 50000 | **Remaining to visit:** 48400 | **Generation:** 1
+- **CSV rows:** 27505 | **Core DB:** 27505 | **D1:** 27505
 - **CSV round-trip verify:** `ok` (400 rows)
 - **D1 round-trip verify:** `ok` (400 rows)
-- **Excel catalog:** written (1200 rows)
+- **Excel catalog:** written (1600 rows)
 
 ### Sample of this run (15 of 400)
 
 | Status | ID | Name | Price before | Price after | Old price | Last update |
 |---|---:|---|---:|---:|---:|---|
-| updated | 801 | Lu ashwagandha 600mg 30 caps / لو اشواجاندا 600 مجم 30 كبسولة | 290 | 290 | 0 | 2026-03-04 |
-| updated | 802 | Lu b-complex 30 tabs / لو بي كومبلكس 30 قرص | 160 | 160 | 0 | 2026-03-04 |
-| updated | 803 | Antiseptol 1mg/ml mouth wash 120 ml / انتي سبتول 1مجم/مل مضمضة وغرغرة 120 مل | 9 | 9 | 0 | 2022-09-06 |
-| updated | 804 | Teca lactase enzyme oral drops 15 ml / تيكا انزيم اللاكتيز نقط فم 15 مل | 100 | 120 | 100 | 2026-12-21 |
-| updated | 805 | Antiver 100mg 20*6 tabs / انتيفير 100 مجم 6 اقراص | 200 | 200 | 140 | 2024-09-26 |
-| updated | 806 | Antiver 100mg/5ml susp. 30ml / انتيفير 100مجم/5مل معلق 30 مل | 25 | 25 | 17.5 | 2024-12-17 |
-| updated | 807 | Antizole 200mg 2 tab / انتيزول 2 قرص | 13 | 13 | 4 | 2024-10-07 |
-| updated | 808 | Moist -1 centella serum 30 ml / مويست 1 سنتيلا سيروم 30 مل | 250 | 250 | 0 | 2026-03-04 |
-| updated | 809 | Antizole 100mg/5ml susp. 30ml / انتيزول 100مجم/5مل معلق 30 مل | 19 | 19 | 5.75 | 2024-10-07 |
-| updated | 810 | Antodine 20 mg 10 effervescent tabs / انتودين 20مجم 10 اقراص فوارة للحموضة | 12 | 12 | 10.5 | 2023-09-19 |
-| updated | 811 | Moist-1 hand cream 60 gm / مويست 1 كريم لليدين 60 جم | 120 | 140 | 120 | 2026-12-21 |
-| updated | 812 | Antodine 40mg/5ml powder for oral suspension 60 ml / انتودين 40مجم/5مل بودرة لعم | 20 | 19.8 | 20 | 2026-12-21 |
-| updated | 813 | Ancavaz 10/5 mg 20 tabs / انكافاز 10/5مجم 20 قرص | 52 | 51.5 | 52 | 2026-12-21 |
-| updated | 814 | Antodine 20mg/2ml 3 i.m. or i.v. amps / انتودين 20مجم/2مل 3 امبولات حقن عضل / ور | 39 | 39 | 27 | 2023-11-11 |
-| updated | 815 | Moist-1 cica cream 50 ml / مويست 1 سيكا كريم 50 مل | 165 | 185 | 165 | 2026-12-21 |
+| updated | 1201 | Azindamon 500mg 3 f.c. tab / ازيندامون 500مجم 3 اقراص | 22 | 21.75 | 22 | 2026-12-21 |
+| updated | 1202 | Iroseed syrup 120 ml / ايروسيد شراب 120 مل | 79 | 79 | 0 | 2026-03-23 |
+| updated | 1203 | Azi-once 200mg/5ml susp. 30ml / ازي ونس 200مجم/5مل معلق 30 مل | 42 | 41.5 | 30 | 2026-12-21 |
+| updated | 1204 | Azi-once 200mg/5ml susp. 15 ml / ازي-ونس 200مجم/5 مل معلق 15 مل | 54 | 54 | 19.2 | 2024-11-13 |
+| updated | 1205 | Azi-once 250mg 6 caps / ازي-ونس 250مجم 6 كبسولات | 54 | 54 | 33 | 2025-07-08 |
+| updated | 1206 | Azirowa 1000 mg 2 f.c. tabs / ازيروا 1000مجم 2 قرص | 44 | 44 | 0 | 2022-09-01 |
+| updated | 1207 | Aziwok 200mg/5ml susp. 15ml / ازيووك 200مجم/5مل معلق 15 مل | 27 | 27 | 0 | 2022-12-03 |
+| updated | 1208 | Aziwok 250mg 6 caps / ازيووك 250مجم 6 كبسولات | 45 | 45 | 0 | 2022-09-01 |
+| new | 1209 | Vertesight 30 tablet / فيرتيسايت 30 قرص |  | 200 | 135 | 2026-12-21 |
+| new | 1210 | Alphaxide 30 tabs / الفاكسايد 30 قرص |  | 165 | 135 | 2026-12-21 |
+| updated | 1211 | Azo cream 30 gm / ازو كريم 30 جرام | 45 | 45 | 7.5 | 2025-06-03 |
+| updated | 1212 | Azo soap 80 gm / ازو صابونة 80 جم | 35 | 35 | 7.5 | 2025-06-03 |
+| updated | 1213 | Azomycin 200mg/5ml susp. 15ml / ازومايسين 200مجم/5مل معلق 15 مل | 16 | 15.6 | 16 | 2026-12-21 |
+| updated | 1214 | Azomycin 250mg 6 caps / ازومايسين 250مجم 6 كبسولات | 25 | 25.2 | 25 | 2026-12-21 |
+| updated | 1215 | Carnisight 30 capsule / كارنيسايت 30 كبسولة | 330 | 380 | 330 | 2026-12-21 |
