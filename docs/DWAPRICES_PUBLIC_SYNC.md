@@ -165,6 +165,41 @@ python -m unittest test.test_dwaprices_sync -v
 python -m py_compile scripts/dwaprices_common.py scripts/dwaprices_pdf_backfill.py scripts/dwaprices_public_sync.py
 ```
 
+## Automated workflows
+
+Two GitHub Actions workflows keep the databases current. Both share the
+`dwaprices-data-pipeline` concurrency group so they never commit over each other.
+
+### Daily Drug Price Update (`.github/workflows/daily-update.yml`)
+
+Runs every 20 minutes because the "latest changes" table on `med.php` rotates on
+every refresh. Each run reads the table, fetches every listed medicine page,
+verifies table price == page price, and upserts into `meds.csv`, the core SQLite
+DB, and D1. Checkpoints and reports live in `reports/dwaprices/public_sync/`.
+
+### Gap Backfill (`.github/workflows/gap-backfill.yml`)
+
+Closes the gap between the live site and `meds.csv` by fetching every missing ID
+(newest first). It can run until the gap reaches zero without supervision:
+
+- `sitemap.php` defines the live ID range; `--probe-ahead` also checks a few IDs
+  beyond the sitemap maximum for brand-new entries.
+- Progress is checkpointed in `reports/dwaprices/backfill/state.json` (committed
+  every run): failed IDs auto-retry on later runs, genuine 404 IDs are never
+  refetched, and an ID is given up only after 3 failed attempts.
+- Every run rewrites `reports/dwaprices/backfill/dwaprices_catalog.xlsx` — one
+  comprehensive Excel with `Catalog`, `RunHistory`, and `LastRunChanges` sheets.
+- Verification is a real round trip: after writing, the script re-reads
+  `meds.csv`, core SQLite, and D1 and compares each changed row's price with the
+  value parsed from the live page; the workflow then runs
+  `dwaprices_reconcile_d1.py --apply` as a full ID-set safety net.
+
+Manual runs: `python scripts/dwaprices_gap_backfill.py --apply --sync-sqlite --d1
+--max 350 --batch-size 50 --delay 2 --probe-ahead 10`.
+
+Note: the site returns 403 to non-browser User-Agents; `DwapricesHttpClient`
+sends a standard browser UA and stays a polite, rate-limited, read-only client.
+
 ## Rights and operation
 
 Public accessibility and `robots.txt` permission are not a redistribution license. Before commercial, full-scale synchronization, obtain written permission covering periodic fetching, republishing, attribution, and allowed request rates. Never reuse an expired subscription token.

@@ -21,16 +21,95 @@ from dwaprices_common import (
     parse_drug_page,
     parse_latest_feed,
     read_json,
+    same_number,
     utc_now_iso,
     write_json_atomic,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DIR = ROOT / "reports" / "dwaprices" / "public_sync"
+DEFAULT_REPORT_PATH = ROOT / "changes_report.txt"
 
 
 def initial_state() -> dict[str, Any]:
     return {"seen": {}, "quiet_iterations": 0}
+
+
+def write_changes_report(path: Path, stats: dict[str, Any]) -> None:
+    """Write a human-readable Markdown report consumed by GitHub Actions."""
+    apply_report = stats.get("apply") or {}
+    details = apply_report.get("details") or []
+    d1 = apply_report.get("d1") or {}
+    sqlite = apply_report.get("sqlite") or []
+    lines = [
+        "## MediSwitch Drug Update Report",
+        "",
+        f"- **Run time:** {stats.get('finished_at') or utc_now_iso()}",
+        f"- **Mode:** `{stats.get('mode')}`",
+        f"- **Latest-table rows:** {stats.get('feed_records', 0)}",
+        f"- **Changed rows in table:** {stats.get('changed_records', 0)}",
+        f"- **Fetched detail pages:** {stats.get('processed_records', 0)}",
+        f"- **Failed pages:** {stats.get('failed_records', 0)}",
+        f"- **Records before:** {apply_report.get('before_count', 'N/A')}",
+        f"- **New records:** {apply_report.get('inserted', 0)}",
+        f"- **Updated records:** {apply_report.get('updated', 0)}",
+        f"- **Unchanged source records:** {apply_report.get('unchanged', 0)}",
+        f"- **Records after:** {apply_report.get('after_count', 'N/A')}",
+        f"- **CSV/SQLite/D1 pipeline:** `{apply_report.get('status')}`",
+    ]
+    if sqlite:
+        lines.append("- **SQLite:** " + ", ".join(
+            f"`{Path(item.get('database', '')).name}={item.get('drugs', 'N/A')}`"
+            for item in sqlite
+        ))
+    if d1:
+        lines.append(
+            f"- **D1 sync:** `{d1.get('status')}` "
+            f"(records={d1.get('records', 0)}, batches={d1.get('batches', 0)})"
+        )
+    if stats.get("failed"):
+        lines.append("")
+        lines.append("### Failed pages")
+        lines.append("")
+        lines.append("| ID | Error |")
+        lines.append("|---:|---|")
+        for item in stats["failed"]:
+            lines.append(f"| {item.get('id', '')} | `{item.get('error', '')}` |")
+
+    if details:
+        lines.extend(
+            [
+                "",
+                "### New and updated medicines",
+                "",
+                "| Status | ID | Name | Local old price | New price | "
+                "Local old previous price | New old price | Source |",
+                "|---|---:|---|---:|---:|---:|---:|---|",
+            ]
+        )
+        for item in details:
+            lines.append(
+                "| {status} | {id} | {name} | {previous_price} | {new_price} | "
+                "{previous_old_price} | {new_old_price} | `{source_url}` |".format(
+                    status=item.get("status", ""),
+                    id=item.get("id", ""),
+                    name=(
+                        str(item.get("trade_name", "")).replace("|", "\\|")
+                        + " / "
+                        + str(item.get("arabic_name", "")).replace("|", "\\|")
+                    ).strip(" /"),
+                    previous_price=item.get("previous_price", ""),
+                    new_price=item.get("new_price", ""),
+                    previous_old_price=item.get("previous_old_price", ""),
+                    new_old_price=item.get("new_old_price", ""),
+                    source_url=item.get("source_url", ""),
+                )
+            )
+    else:
+        lines.extend(["", "No new or updated medicine records in this run."])
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def run_iteration(
@@ -51,7 +130,18 @@ def run_iteration(
     changed: list[dict[str, Any]] = []
     for feed_record in feed:
         signature = feed_signature(feed_record)
-        if seen.get(feed_record["id"], {}).get("signature") != signature:
+        signature_changed = seen.get(feed_record["id"], {}).get("signature") != signature
+        # The public table rotates, so signature alone is not enough. If the table
+        # price differs from our current local price, always repair that record.
+        local_price_changed = False
+        if applier is not None:
+            local_price = applier.index.get(feed_record["id"], {}).get("price")
+            feed_price = feed_record.get("price")
+            local_price_changed = (
+                feed_price is not None
+                and not same_number(feed_price, local_price)
+            )
+        if signature_changed or local_price_changed:
             changed.append(feed_record)
 
     pending = list(changed)
@@ -64,6 +154,15 @@ def run_iteration(
         try:
             detail_response = client.get(feed_record["url"])
             drug_record = parse_drug_page(detail_response.text, source_id)
+            feed_price = feed_record.get("price")
+            page_price = drug_record.get("price")
+            if feed_price is not None and page_price is not None and not same_number(
+                feed_price, page_price
+            ):
+                raise ValueError(
+                    f"Price mismatch between latest table ({feed_price}) "
+                    f"and medicine page ({page_price})"
+                )
             verified.append((feed_record, drug_record))
         except Exception as error:
             failure = {
@@ -88,10 +187,13 @@ def run_iteration(
     elif applier is not None:
         apply_report = {
             "status": "no_verified_records",
+            "before_count": len(applier.index),
+            "after_count": len(applier.index),
             "inserted": 0,
             "updated": 0,
             "unchanged": 0,
             "changed_ids": [],
+            "details": [],
         }
 
     processed: list[dict[str, Any]] = []
@@ -162,6 +264,12 @@ def main() -> int:
     parser.add_argument("--max-details", type=int, default=10)
     parser.add_argument("--state", type=Path, default=DEFAULT_DIR / "state.json")
     parser.add_argument("--history", type=Path, default=DEFAULT_DIR / "history.jsonl")
+    parser.add_argument(
+        "--report",
+        type=Path,
+        default=DEFAULT_REPORT_PATH,
+        help="Human-readable Markdown report path",
+    )
     parser.add_argument("--reset-state", action="store_true")
     parser.add_argument("--apply", action="store_true", help="Upsert verified records into meds.csv")
     parser.add_argument("--meds", type=Path, default=ROOT / "assets" / "meds.csv")
@@ -223,6 +331,7 @@ def main() -> int:
 
             write_json_atomic(args.state, state)
             write_json_atomic(args.state.with_name("latest_iteration.json"), stats)
+            write_changes_report(args.report, stats)
             for key, value in stats.items():
                 if key != "failed":
                     print(f"{key}: {value}")

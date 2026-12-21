@@ -1,0 +1,174 @@
+{
+  "started_at": "2026-12-21T01:36:55+00:00",
+  "mode": "production",
+  "sitemap_url": "https://dwaprices.com/sitemap.php",
+  "site_ids": 34001,
+  "records_before": 26617,
+  "missing_total": 7384,
+  "selected_total": 5,
+  "probed_ahead": 2,
+  "fetched": 5,
+  "failed": 0,
+  "not_found": 0,
+  "inserted": 7,
+  "updated": 0,
+  "unchanged": 0,
+  "failures": [],
+  "details": [
+    {
+      "status": "new",
+      "id": "33575",
+      "trade_name": "Salva fem vaginal doush 120 ml",
+      "arabic_name": "سالفا فيم دوش مهبلي 120 مل",
+      "previous_price": "",
+      "new_price": 65,
+      "previous_old_price": "",
+      "new_old_price": 45,
+      "previous_last_price_update": "",
+      "new_last_price_update": "2026-12-21",
+      "source_price": 65,
+      "source_old_price": 45,
+      "source_url": "https://dwaprices.com/med.php?id=33575"
+    },
+    {
+      "status": "new",
+      "id": "33572",
+      "trade_name": "Salitopic gel 75 ml",
+      "arabic_name": "ساليتوبيك جل 75 مل",
+      "previous_price": "",
+      "new_price": 325,
+      "previous_old_price": "",
+      "new_old_price": 0,
+      "previous_last_price_update": "",
+      "new_last_price_update": "2026-12-21",
+      "source_price": 325,
+      "source_old_price": 0,
+      "source_url": "https://dwaprices.com/med.php?id=33572"
+    },
+    {
+      "status": "new",
+      "id": "33571",
+      "trade_name": "Salino prof spray",
+      "arabic_name": "سالينو بروف سبراى",
+      "previous_price": "",
+      "new_price": 50,
+      "previous_old_price": "",
+      "new_old_price": 0,
+      "previous_last_price_update": "",
+      "new_last_price_update": "2026-12-21",
+      "source_price": 50,
+      "source_old_price": 0,
+      "source_url": "https://dwaprices.com/med.php?id=33571"
+    },
+    {
+      "status": "new",
+      "id": "33569",
+      "trade_name": "Aaa-33569",
+      "arabic_name": "ششش-33569",
+      "previous_price": "",
+      "new_price": 1,
+      "previous_old_price": "",
+      "new_old_price": 0,
+      "previous_last_price_update": "",
+      "new_last_price_update": "2026-12-21",
+      "source_price": 1,
+      "source_old_price": 0,
+      "source_url": "https://dwaprices.com/med.php?id=33569"
+    },
+    {
+      "status": "new",
+      "id": "33568",
+      "trade_name": "Runsage spray 50 ml",
+      "arabic_name": "رنساج سبراى 50 مل",
+      "previous_price": "",
+      "new_price": 97,
+      "previous_old_price": "",
+      "new_old_price": 85,
+      "previous_last_price_update": "",
+      "new_last_price_update": "2026-12-21",
+      "source_price": 97,
+      "source_old_price": 85,
+      "source_url": "https://dwaprices.com/med.php?id=33568"
+    },
+    {
+      "status": "new",
+      "id": "34002",
+      "trade_name": "متابعة تحديثات اسعار الادوية يوميا",
+      "arabic_name": "دليل دواء مصر",
+      "previous_price": "",
+      "new_price": "",
+      "previous_old_price": "",
+      "new_old_price": "",
+      "previous_last_price_update": "",
+      "new_last_price_update": "",
+      "source_price": null,
+      "source_old_price": null,
+      "source_url": "https://dwaprices.com/med.php?id=34002"
+    },
+    {
+      "status": "new",
+      "id": "34003",
+      "trade_name": "متابعة تحديثات اسعار الادوية يوميا",
+      "arabic_name": "دليل دواء مصر",
+      "previous_price": "",
+      "new_price": "",
+      "previous_old_price": "",
+      "new_old_price": "",
+      "previous_last_price_update": "",
+      "new_last_price_update": "",
+      "source_price": null,
+      "source_old_price": null,
+      "source_url": "https://dwaprices.com/med.php?id=34003"
+    }
+  ],
+  "finished_at": "2026-12-21T01:37:09+00:00",
+  "records_after": 26624,
+  "missing_remaining": 7379,
+  "csv_rows": 26624,
+  "core_db_rows": 26624,
+  "d1_rows": null,
+  "sqlite": [
+    {
+      "database": "F:\\App-Projects\\mediswitch\\assets\\database\\mediswitch_core.db",
+      "status": "synced",
+      "drugs": 26624
+    },
+    {
+      "database": "F:\\App-Projects\\mediswitch\\assets\\database\\mediswitch.db",
+      "status": "synced",
+      "drugs": 26624
+    }
+  ],
+  "d1_sync": {
+    "status": "skipped"
+  },
+  "csv_verify": {
+    "status": "ok",
+    "checked": 7,
+    "mismatched": [],
+    "mismatched_count": 0,
+    "missing": [],
+    "missing_count": 0
+  },
+  "sqlite_verify": [
+    {
+      "database": "mediswitch_core.db",
+      "status": "ok",
+      "checked": 7,
+      "mismatched_count": 0,
+      "missing_count": 0,
+      "mismatched": []
+    }
+  ],
+  "d1_verify": {
+    "status": "skipped",
+    "checked": 0,
+    "mismatched": [],
+    "missing": []
+  },
+  "csv_verify_status": "ok",
+  "csv_verify_checked": 7,
+  "d1_verify_status": "skipped",
+  "d1_verify_checked": 0,
+  "excel_status": "written (26624 catalog rows)"
+}

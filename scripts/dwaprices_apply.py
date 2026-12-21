@@ -209,11 +209,21 @@ class ProductionApplier:
         self._backup_done = True
 
     def apply_records(self, records: list[dict[str, Any]]) -> dict[str, Any]:
+        before_count = len(self.index)
         if not records:
-            return {"inserted": 0, "updated": 0, "unchanged": 0, "changed_ids": []}
+            return {
+                "before_count": before_count,
+                "after_count": before_count,
+                "inserted": 0,
+                "updated": 0,
+                "unchanged": 0,
+                "changed_ids": [],
+                "details": [],
+            }
         self._backup()
         inserted = updated = unchanged = 0
         changed_ids: list[str] = []
+        details: list[dict[str, Any]] = []
         now = datetime.now(timezone.utc)
 
         for record in records:
@@ -221,9 +231,11 @@ class ProductionApplier:
             if not source_id:
                 continue
             existing = self.index.get(source_id)
+            previous = dict(existing) if existing is not None else None
             mapped = map_record_to_csv_row(record, existing, now)
             if existing is None:
                 inserted += 1
+                status = "new"
             else:
                 # updated_at is a change marker, not a reason to mark every row changed.
                 mapped["updated_at"] = existing.get("updated_at", 0)
@@ -232,17 +244,40 @@ class ProductionApplier:
                     continue
                 mapped["updated_at"] = int(now.timestamp())
                 updated += 1
+                status = "updated"
             self.index[source_id] = mapped
             changed_ids.append(source_id)
+            details.append(
+                {
+                    "status": status,
+                    "id": source_id,
+                    "trade_name": mapped.get("trade_name", ""),
+                    "arabic_name": mapped.get("arabic_name", ""),
+                    "previous_price": (previous or {}).get("price", ""),
+                    "new_price": mapped.get("price", ""),
+                    "previous_old_price": (previous or {}).get("old_price", ""),
+                    "new_old_price": mapped.get("old_price", ""),
+                    "previous_last_price_update": (previous or {}).get(
+                        "last_price_update", ""
+                    ),
+                    "new_last_price_update": mapped.get("last_price_update", ""),
+                    "source_price": record.get("price"),
+                    "source_old_price": record.get("old_price"),
+                    "source_url": record.get("source_url", ""),
+                }
+            )
 
         self.rows = list(self.index.values())
         self.rows.sort(key=lambda row: int(row["id"]) if str(row["id"]).isdigit() else str(row["id"]))
         self._write_csv_atomic()
         return {
+            "before_count": before_count,
+            "after_count": len(self.index),
             "inserted": inserted,
             "updated": updated,
             "unchanged": unchanged,
             "changed_ids": changed_ids,
+            "details": details,
         }
 
     def _write_csv_atomic(self) -> None:
@@ -327,7 +362,12 @@ def sync_rows_to_d1(
             raise RuntimeError(f"D1 batch {batches + 1} failed: HTTP {response.status_code} {str(payload)[:800]}")
         batches += 1
         time.sleep(0.2)
-    return {"status": "synced", "batches": batches, "records": len(rows)}
+    return {
+        "status": "synced",
+        "batches": batches,
+        "records": len(rows),
+        "ids": [str(row.get("id")) for row in rows],
+    }
 
 
 def write_apply_report(path: str | Path, report: dict[str, Any]) -> None:

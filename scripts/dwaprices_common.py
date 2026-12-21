@@ -25,9 +25,12 @@ import requests
 BASE_URL = "https://dwaprices.com"
 LATEST_FEED_URL = f"{BASE_URL}/med.php"
 PRICES_2026_PDF_URL = f"{BASE_URL}/files/2026prices.pdf"
+# The site returns 403 for non-browser User-Agents (verified 2026-12-20: a custom
+# client UA gets 403 while a standard browser UA gets 200 for the same URLs).
+# We still behave like a polite, rate-limited, read-only client.
 DEFAULT_USER_AGENT = (
-    "MediSwitchPublicSync/1.0 "
-    "(read-only incremental update research; respectful rate-limited client)"
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
 
 

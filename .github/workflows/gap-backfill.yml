@@ -1,0 +1,154 @@
+name: Gap Backfill (DwaPrices IDs)
+
+# Closes the gap between the live DwaPrices site and our databases by fetching
+# every ID missing from assets/meds.csv (newest first), in batches, until done.
+# State, the comprehensive Excel catalog, and reports are committed every run,
+# so the next run always resumes exactly where this one stopped.
+
+on:
+  schedule:
+    - cron: '18 * * * *' # hourly, offset from the 30-minute update runs
+  workflow_dispatch:
+    inputs:
+      max_ids:
+        description: 'Max missing IDs to fetch this run (0 = all)'
+        required: false
+        default: '350'
+      delay:
+        description: 'Seconds between HTTP requests'
+        required: false
+        default: '2.0'
+      probe_ahead:
+        description: 'Probe N IDs beyond the sitemap maximum'
+        required: false
+        default: '10'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dwaprices-data-pipeline
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Slack Notification - Start
+        uses: rtCamp/action-slack-notify@v2
+        continue-on-error: true
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SLACK_USERNAME: MediSwitch Bot
+          SLACK_ICON_EMOJI: ':arrow_forward:'
+          SLACK_COLOR: '#808080'
+          SLACK_MESSAGE: '⏩ بدء سد فجوة IDs الأدوية (Gap Backfill)...'
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: pip install requests openpyxl
+
+      - name: Run gap backfill
+        id: backfill
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: "9f7fd7dfef294f26d47d62df34726367"
+          CF_D1_DB_ID: "77da23cd-a8cc-40bf-9c0f-f0effe7eeaa0"
+        run: |
+          python3 scripts/dwaprices_gap_backfill.py \
+            --apply \
+            --sync-sqlite \
+            --d1 \
+            --max "${{ github.event.inputs.max_ids || '350' }}" \
+            --batch-size 50 \
+            --delay "${{ github.event.inputs.delay || '2.0' }}" \
+            --probe-ahead "${{ github.event.inputs.probe_ahead || '10' }}"
+
+      - name: Commit and push progress (patches + checkpoint + Excel)
+        if: always()
+        run: |
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add assets/meds.csv assets/database/mediswitch_core.db reports/dwaprices/backfill/ || true
+          if git diff --cached --quiet; then
+            echo "No changes to commit this run"
+          else
+            git commit -m "Backfill: gap-fill batch - $(date -u +'%Y-%m-%d %H:%M UTC')"
+            for attempt in 1 2 3; do
+              git pull --rebase origin main && git push && break
+              echo "Push attempt $attempt failed; retrying..."
+              sleep 5
+            done
+          fi
+
+      - name: Reconcile D1 with meds.csv (full ID-set safety net)
+        if: always()
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: "9f7fd7dfef294f26d47d62df34726367"
+          CF_D1_DB_ID: "77da23cd-a8cc-40bf-9c0f-f0effe7eeaa0"
+        run: |
+          python3 scripts/dwaprices_reconcile_d1.py --apply
+
+      - name: Write job summary
+        if: always()
+        run: |
+          if [ -f reports/dwaprices/backfill/last_run_report.md ]; then
+            cat reports/dwaprices/backfill/last_run_report.md >> $GITHUB_STEP_SUMMARY
+          else
+            echo "Gap backfill did not produce a report (see logs)." >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Extract summary numbers for Slack
+        if: always()
+        id: numbers
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib
+          path = pathlib.Path('reports/dwaprices/backfill/last_run_summary.json')
+          out = pathlib.Path(os.environ['GITHUB_OUTPUT']) if 'GITHUB_OUTPUT' in os.environ else None
+          data = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
+          lines = [
+              f"fetched={data.get('fetched', 0)}",
+              f"failed={data.get('failed', 0)}",
+              f"inserted={data.get('inserted', 0)}",
+              f"updated={data.get('updated', 0)}",
+              f"before={data.get('records_before', 'N/A')}",
+              f"after={data.get('records_after', 'N/A')}",
+              f"remaining={data.get('missing_remaining', 'N/A')}",
+              f"csv={data.get('csv_rows', 'N/A')}",
+              f"d1={data.get('d1_rows', 'N/A')}",
+              f"csv_verify={data.get('csv_verify_status', 'N/A')}",
+              f"d1_verify={data.get('d1_verify_status', 'N/A')}",
+          ]
+          if out:
+              out.write_text("\n".join(lines) + "\n")
+          print("\n".join(lines))
+          PY
+
+      - name: Send Slack Notification - Result
+        uses: rtCamp/action-slack-notify@v2
+        if: always()
+        continue-on-error: true
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SLACK_USERNAME: MediSwitch Bot
+          SLACK_ICON_EMOJI: ${{ job.status == 'success' && ':white_check_mark:' || ':x:' }}
+          SLACK_COLOR: ${{ job.status == 'success' && '#36a64f' || '#cc0000' }}
+          SLACK_MESSAGE: |
+            ⏩ *Gap Backfill — ${{ job.status }}*
+            • تم جلب: ${{ steps.numbers.outputs.fetched || '0' }} | فشل: ${{ steps.numbers.outputs.failed || '0' }}
+            • جديد: ${{ steps.numbers.outputs.inserted || '0' }} | محدّث: ${{ steps.numbers.outputs.updated || '0' }}
+            • قاعدة البيانات: ${{ steps.numbers.outputs.before || '?' }} → ${{ steps.numbers.outputs.after || '?' }}
+            • المتبقي من الفجوة: ${{ steps.numbers.outputs.remaining || '?' }}
+            • CSV: ${{ steps.numbers.outputs.csv || '?' }} | D1: ${{ steps.numbers.outputs.d1 || '?' }}
+            • تحقق CSV: `${{ steps.numbers.outputs.csv_verify || '?' }}` | تحقق D1: `${{ steps.numbers.outputs.d1_verify || '?' }}`

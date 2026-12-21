@@ -139,5 +139,7 @@ scripts/wikem_scraper/*.sql
 *.bak.*
 
 # Generated DwaPrices public-sync reports, downloaded PDFs, and checkpoints
-reports/dwaprices/
+# (the gap-backfill state/catalog folder IS tracked so runs can resume)
+reports/dwaprices/*
+!reports/dwaprices/backfill/
 assets/backups/
