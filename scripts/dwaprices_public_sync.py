@@ -52,7 +52,9 @@ def write_changes_report(path: Path, stats: dict[str, Any]) -> None:
         f"- **Failed pages:** {stats.get('failed_records', 0)}",
         f"- **Records before:** {apply_report.get('before_count', 'N/A')}",
         f"- **New records:** {apply_report.get('inserted', 0)}",
-        f"- **Updated records:** {apply_report.get('updated', 0)}",
+        f"- **Updated records:** {apply_report.get('updated', 0)} "
+        f"(real price changes: {apply_report.get('updated_price', 0)} | "
+        f"metadata enrichment only: {apply_report.get('updated_metadata', 0)})",
         f"- **Unchanged source records:** {apply_report.get('unchanged', 0)}",
         f"- **Records after:** {apply_report.get('after_count', 'N/A')}",
         f"- **CSV/SQLite/D1 pipeline:** `{apply_report.get('status')}`",
@@ -191,6 +193,8 @@ def run_iteration(
             "after_count": len(applier.index),
             "inserted": 0,
             "updated": 0,
+            "updated_price": 0,
+            "updated_metadata": 0,
             "unchanged": 0,
             "changed_ids": [],
             "details": [],

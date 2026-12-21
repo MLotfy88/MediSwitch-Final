@@ -346,7 +346,9 @@ def write_report(path: Path, summary: dict[str, Any]) -> None:
         f"- **Not found (404, skipped permanently):** {summary.get('not_found', 0)}",
         f"- **Failed (will retry):** {summary.get('failed', 0)}",
         f"- **Inserted into meds.csv:** {summary.get('inserted', 0)}",
-        f"- **Updated in meds.csv:** {summary.get('updated', 0)}",
+        f"- **Updated in meds.csv:** {summary.get('updated', 0)} "
+        f"(real price changes: {summary.get('updated_price', 0)} | "
+        f"metadata enrichment only: {summary.get('updated_metadata', 0)})",
         f"- **Unchanged:** {summary.get('unchanged', 0)}",
         f"- **Captured total (Excel rows):** {summary.get('captured_total', 'N/A')}",
         f"- **Next cursor:** {summary.get('cursor', 'N/A')} of {summary.get('end_id', 'N/A')}"
@@ -483,6 +485,8 @@ def main() -> int:
         "not_found": 0,
         "inserted": 0,
         "updated": 0,
+        "updated_price": 0,
+        "updated_metadata": 0,
         "unchanged": 0,
         "failures": [],
         "sample": [],
@@ -578,6 +582,8 @@ def main() -> int:
             result = applier.apply_records(batch_records)
             summary["inserted"] += result["inserted"]
             summary["updated"] += result["updated"]
+            summary["updated_price"] += result.get("updated_price", 0)
+            summary["updated_metadata"] += result.get("updated_metadata", 0)
             summary["unchanged"] += result["unchanged"]
             all_changed.extend(result["changed_ids"])
             summary["sample"] = (summary["sample"] + result["details"])[:15]

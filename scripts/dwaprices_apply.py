@@ -216,12 +216,15 @@ class ProductionApplier:
                 "after_count": before_count,
                 "inserted": 0,
                 "updated": 0,
+                "updated_price": 0,
+                "updated_metadata": 0,
                 "unchanged": 0,
                 "changed_ids": [],
                 "details": [],
             }
         self._backup()
         inserted = updated = unchanged = 0
+        updated_price = updated_metadata = 0
         changed_ids: list[str] = []
         details: list[dict[str, Any]] = []
         now = datetime.now(timezone.utc)
@@ -244,7 +247,17 @@ class ProductionApplier:
                     continue
                 mapped["updated_at"] = int(now.timestamp())
                 updated += 1
-                status = "updated"
+                # Distinguish a real price change from metadata-only enrichment
+                # (filling previously-empty fields like old_price/unit/barcode).
+                price_moved = not same_number(
+                    str(previous.get("price", "") or ""),
+                    str(mapped.get("price", "") or ""),
+                )
+                status = "price-change" if price_moved else "metadata-update"
+                if price_moved:
+                    updated_price += 1
+                else:
+                    updated_metadata += 1
             self.index[source_id] = mapped
             changed_ids.append(source_id)
             details.append(
@@ -275,6 +288,8 @@ class ProductionApplier:
             "after_count": len(self.index),
             "inserted": inserted,
             "updated": updated,
+            "updated_price": updated_price,
+            "updated_metadata": updated_metadata,
             "unchanged": unchanged,
             "changed_ids": changed_ids,
             "details": details,

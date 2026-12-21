@@ -130,6 +130,9 @@ jobs:
           for line in reconcile_lines:
               if line.startswith(("missing_from_d1: ", "extra_in_d1")) and not line.endswith(": 0"):
                   match = "❌ غير متطابقين (تم الإصلاح)"
+          import re as _re
+          m = _re.search(r"remote_d1_drugs:\s*(\d+)", "\n".join(reconcile_lines))
+          d1_total = m.group(1) if m else d1_sync.get("records", "N/A")
 
           lines = [
               "## 🔄 تقرير تحديث قاعدة بيانات الأدوية",
@@ -137,12 +140,13 @@ jobs:
               f"- **وقت التشغيل:** {stats.get('finished_at', 'N/A')}",
               f"- **قاعدة البيانات قبل التحديث:** {apply_t.get('before_count', 'N/A')} دواء",
               f"- **قاعدة البيانات بعد التحديث:** {apply_t.get('after_count', 'N/A')} دواء",
-              f"- **عدد التحديثات (أدوية محدثة):** {apply_t.get('updated', 0)}",
+              f"- **عدد التحديثات (أدوية محدثة):** {apply_t.get('updated', 0)} "
+              f"— منها تغيير سعر فعلي: **{apply_t.get('updated_price', 0)}** | إثراء بيانات فقط: {apply_t.get('updated_metadata', 0)}",
               f"- **عدد الأدوية الجديدة:** {apply_t.get('inserted', 0)}",
               f"- **بدون تغيير:** {apply_t.get('unchanged', 0)}",
               f"- **صفوف جدول med.php المقروءة:** {stats.get('feed_records', 'N/A')} | فشل: {stats.get('failed_records', 0)}",
               f"- **عدد أدوية meds.csv الحالي:** {count_csv()}",
-              f"- **عدد أدوية D1 الحالي:** {d1_sync.get('records', 'N/A')} مُزامن | حالة: `{d1_sync.get('status', 'N/A')}`",
+              f"- **إجمالي أدوية D1:** {d1_total} | سجلات مُزامنة هذا التشغيل: {d1_sync.get('records', 0)} | حالة: `{d1_sync.get('status', 'N/A')}`",
               f"- **مطابقة D1 مع meds.csv:** {match}",
           ]
           if reconcile_lines:
@@ -204,14 +208,27 @@ jobs:
         run: |
           # Pad the cadence: ~2-4 min of work + 16 min sleep ≈ a run every 20 min.
           sleep 960
-          IN_FLIGHT=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow daily-update.yml \
-            --status in_progress --json databaseId \
-            --jq "[.[] | select(.databaseId != $GITHUB_RUN_ID)] | length")
-          QUEUED=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow daily-update.yml \
-            --status queued --json databaseId --jq 'length')
-          if [ "$IN_FLIGHT" = "0" ] && [ "$QUEUED" = "0" ]; then
-            gh workflow run daily-update.yml --repo "$GITHUB_REPOSITORY"
-            echo "Next cycle dispatched."
+
+          # Own chain: dispatch unless a FRESH (<24h) run is already pending.
+          # Old queued zombies (seen live: a 7-month-old phantom) are ignored,
+          # and any query failure fails OPEN so the chain never dies silently.
+          PENDING=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow daily-update.yml \
+            --json databaseId,status,createdAt \
+            --jq "[.[] | select(.databaseId != $GITHUB_RUN_ID and (.status == \"queued\" or .status == \"in_progress\") and ((now - (.createdAt | fromdateiso8601)) < 86400))] | length" 2>/dev/null || echo 0)
+          if [ "${PENDING:-0}" -eq 0 ]; then
+            gh workflow run daily-update.yml --repo "$GITHUB_REPOSITORY" && echo "Next cycle dispatched." || {
+              sleep 10
+              gh workflow run daily-update.yml --repo "$GITHUB_REPOSITORY" || echo "WARN: dispatch failed twice; re-seed manually"
+            }
           else
-            echo "Another run is already pending; chain continues there."
+            echo "Another fresh run is pending ($PENDING); chain continues there."
+          fi
+
+          # Watchdog: revive the backfill chain if it went quiet (>60 min).
+          LAST=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow gap-backfill.yml --limit 1 --json createdAt --jq '.[0].createdAt' 2>/dev/null)
+          if [ -n "$LAST" ]; then
+            AGE=$(( ($(date -u +%s) - $(date -u -d "$LAST" +%s)) / 60 ))
+            if [ "$AGE" -ge 60 ]; then
+              gh workflow run gap-backfill.yml --repo "$GITHUB_REPOSITORY" && echo "Backfill chain was stale (${AGE} min); re-seeded."
+            fi
           fi

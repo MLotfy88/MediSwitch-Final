@@ -181,14 +181,26 @@ jobs:
         run: |
           # Pad the cadence: ~14-17 min of work + 12 min sleep ≈ a run every 30 min.
           sleep 720
-          IN_FLIGHT=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow gap-backfill.yml \
-            --status in_progress --json databaseId \
-            --jq "[.[] | select(.databaseId != $GITHUB_RUN_ID)] | length")
-          QUEUED=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow gap-backfill.yml \
-            --status queued --json databaseId --jq 'length')
-          if [ "$IN_FLIGHT" = "0" ] && [ "$QUEUED" = "0" ]; then
-            gh workflow run gap-backfill.yml --repo "$GITHUB_REPOSITORY"
-            echo "Next cycle dispatched."
+
+          # Own chain: dispatch unless a FRESH (<24h) run is already pending.
+          # Old queued zombies are ignored and query failures fail OPEN.
+          PENDING=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow gap-backfill.yml \
+            --json databaseId,status,createdAt \
+            --jq "[.[] | select(.databaseId != $GITHUB_RUN_ID and (.status == \"queued\" or .status == \"in_progress\") and ((now - (.createdAt | fromdateiso8601)) < 86400))] | length" 2>/dev/null || echo 0)
+          if [ "${PENDING:-0}" -eq 0 ]; then
+            gh workflow run gap-backfill.yml --repo "$GITHUB_REPOSITORY" && echo "Next cycle dispatched." || {
+              sleep 10
+              gh workflow run gap-backfill.yml --repo "$GITHUB_REPOSITORY" || echo "WARN: dispatch failed twice; re-seed manually"
+            }
           else
-            echo "Another run is already pending; chain continues there."
+            echo "Another fresh run is pending ($PENDING); chain continues there."
+          fi
+
+          # Watchdog: revive the daily-watch chain if it went quiet (>40 min).
+          LAST=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow daily-update.yml --limit 1 --json createdAt --jq '.[0].createdAt' 2>/dev/null)
+          if [ -n "$LAST" ]; then
+            AGE=$(( ($(date -u +%s) - $(date -u -d "$LAST" +%s)) / 60 ))
+            if [ "$AGE" -ge 40 ]; then
+              gh workflow run daily-update.yml --repo "$GITHUB_REPOSITORY" && echo "Daily chain was stale (${AGE} min); re-seeded."
+            fi
           fi
