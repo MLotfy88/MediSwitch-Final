@@ -64,15 +64,6 @@ jobs:
           DWAPRICES_ITERATIONS: ${{ github.event.inputs.iterations || '1' }}
         run: python3 scripts/bridge_daily_update.py
 
-      - name: Verify D1 matches meds.csv (and fix if not)
-        if: always()
-        env:
-          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CF_ACCOUNT_ID: "9f7fd7dfef294f26d47d62df34726367"
-          CF_D1_DB_ID: "77da23cd-a8cc-40bf-9c0f-f0effe7eeaa0"
-        run: |
-          python3 scripts/dwaprices_reconcile_d1.py --apply | tee /tmp/reconcile_daily.txt
-
       - name: Commit updated database
         id: commit_step
         run: |
@@ -94,6 +85,19 @@ jobs:
             echo "✅ Pushed updated database to repository"
             echo "has_git_changes=true" >> $GITHUB_OUTPUT
           fi
+
+      # Reconcile AFTER the commit/rebase so it compares the freshest merged
+      # meds.csv (the concurrent backfill workflow may have pushed newer rows
+      # while this run was executing - comparing a stale snapshot used to
+      # raise false "extra_in_d1" alarms).
+      - name: Verify D1 matches meds.csv (and fix if not)
+        if: always()
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: "9f7fd7dfef294f26d47d62df34726367"
+          CF_D1_DB_ID: "77da23cd-a8cc-40bf-9c0f-f0effe7eeaa0"
+        run: |
+          python3 scripts/dwaprices_reconcile_d1.py --apply | tee /tmp/reconcile_daily.txt
 
       - name: Build summary report
         id: summary
@@ -120,17 +124,23 @@ jobs:
           d1_sync = apply_t.get("d1") or {}
 
           reconcile_lines = []
-          reconcile = pathlib.Path("reports/dwaprices/backfill/reconcile_last.txt")
+          reconcile = pathlib.Path("/tmp/reconcile_daily.txt")
           if reconcile.exists():
               reconcile_lines = [
                   l for l in reconcile.read_text(encoding="utf-8").splitlines()
                   if l.startswith(("local_csv", "remote_d1", "missing_from", "extra_in"))
               ]
+          # Real mismatch = rows in our CSV that D1 lacks. Extra rows in D1 are
+          # normal (the concurrent backfill inserts ahead of this snapshot).
           match = "✅ متطابقين"
           for line in reconcile_lines:
-              if line.startswith(("missing_from_d1: ", "extra_in_d1")) and not line.endswith(": 0"):
-                  match = "❌ غير متطابقين (تم الإصلاح)"
+              if line.startswith("missing_from_d1:") and not line.endswith(": 0"):
+                  match = "❌ ناقص في D1 (تم الإصلاح)"
+          extras = "0"
           import re as _re
+          m = _re.search(r"extra_in_d1_not_deleted:\s*(\d+)", "\n".join(reconcile_lines))
+          if m:
+              extras = m.group(1)
           m = _re.search(r"remote_d1_drugs:\s*(\d+)", "\n".join(reconcile_lines))
           d1_total = m.group(1) if m else d1_sync.get("records", "N/A")
 
@@ -149,6 +159,11 @@ jobs:
               f"- **إجمالي أدوية D1:** {d1_total} | سجلات مُزامنة هذا التشغيل: {d1_sync.get('records', 0)} | حالة: `{d1_sync.get('status', 'N/A')}`",
               f"- **مطابقة D1 مع meds.csv:** {match}",
           ]
+          if extras != "0":
+              lines.append(
+                  f"- **ملاحظة:** D1 فيها {extras} سجل إضافي مؤقت — أدرجتهم دورة سد الفجوة "
+                  "بالتوازي قبل لقطة هذا التشغيل، وسيظهرون في meds.csv مع التحديث القادم. طبيعي."
+              )
           if reconcile_lines:
               lines.append("- **تفاصيل المطابقة:** " + " | ".join(reconcile_lines))
 
