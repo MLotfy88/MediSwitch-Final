@@ -1,36 +1,36 @@
-## Full Catalog Backfill Report — 2026-12-21T23:21:44+00:00
+## Full Catalog Backfill Report — 2026-12-21T23:48:57+00:00
 
 - **Mode:** `production`
-- **Swept IDs this run:** 400 (9601 → 10000 priority)
+- **Swept IDs this run:** 400 (10001 → 10400 priority)
 - **Fetched OK:** 400
 - **Not found (404, skipped permanently):** 0
 - **Failed (will retry):** 0
-- **Inserted into meds.csv:** 165
-- **Updated in meds.csv:** 235 (real price changes: 124 | metadata enrichment only: 111)
+- **Inserted into meds.csv:** 170
+- **Updated in meds.csv:** 230 (real price changes: 110 | metadata enrichment only: 120)
 - **Unchanged:** 0
-- **Captured total (Excel rows):** 10000
-- **Next cursor:** 10001 of 50000 | **Remaining to visit:** 40000 | **Generation:** 1
-- **CSV rows:** 29872 | **Core DB:** 29872 | **D1:** 29881
+- **Captured total (Excel rows):** 10400
+- **Next cursor:** 10401 of 50000 | **Remaining to visit:** 39600 | **Generation:** 1
+- **CSV rows:** 30042 | **Core DB:** 30042 | **D1:** 30051
 - **CSV round-trip verify:** `ok` (400 rows)
 - **D1 round-trip verify:** `ok` (400 rows)
-- **Excel catalog:** written (10000 rows)
+- **Excel catalog:** written (10400 rows)
 
 ### Sample of this run (15 of 400)
 
 | Status | ID | Name | Price before | Price after | Old price | Last update |
 |---|---:|---|---:|---:|---:|---|
-| metadata-update | 9601 | Panthovera hair lotion spray 110 ml / بانثوفيرا لوشن سبراي للشعر 110 مل | 190 | 190 | 170 | 2026-03-28 |
-| metadata-update | 9602 | Panthovera hair shampoo 250 ml / بانثوفيرا شامبو للشعر 250 مل | 220 | 220 | 185 | 2026-03-28 |
-| price-change | 9603 | Aaa-9603 / ششش-9603 | 42 | 1 | 42 | 2026-12-21 |
-| new | 9604 | Batpsin 20 tabs / باتبسين 20 قرص |  | 150 | 0 | 2026-12-21 |
-| metadata-update | 9605 | Pantogar 60 caps / بانتوجار 60 كبسولة | 243 | 243 | 0 | 2023-05-14 |
-| price-change | 9606 | Pantogar 90 caps / بانتوجار 90 كبسولة | 365 | 364.5 | 189 | 2026-12-21 |
-| metadata-update | 9607 | Pantoloc 20mg 14 e.c. tab / بانتولوك 20مجم 14 قرص | 56 | 56 | 44 | 2024-11-04 |
-| metadata-update | 9608 | Pantoloc 40mg 14 tab / بانتولوك 40مجم 14 قرص | 102 | 102 | 68.5 | 2024-09-03 |
-| metadata-update | 9609 | Pantomix topical cream 50 gm / بانتوميكس كريم 50 جم | 70 | 70 | 65 | 2026-04-06 |
-| metadata-update | 9610 | Pantopi 20mg 20 enteric coated tabs / بانتوبي 20مجم 20 قرص | 94 | 94 | 63 | 2024-07-20 |
-| metadata-update | 9611 | Pantopi 40mg 14 tab / بانتوبي 40مجم 14 اقراص | 96 | 96 | 67 | 2024-07-20 |
-| metadata-update | 9612 | Pantoprazole 40mg 14 tab / بانتوبرازول 40مجم 14قرص | 90 | 90 | 60 | 2024-08-07 |
-| new | 9613 | Aaa-9613 / ششش-9613 |  | 1 | 0 | 2026-12-21 |
-| new | 9614 | Aaa-9614 / ششش-9614 |  | 1 | 0 | 2026-12-21 |
-| price-change | 9615 | Aaa-9615 / ششش-9615 | 35 | 1 | 35 | 2026-12-21 |
+| price-change | 10001 | Rosa clean skin wash soln. 250 ml / روزا كلين سكين ووش 250 مل | 65 | 69 | 65 | 2026-12-21 |
+| new | 10002 | Hollest hair shampoo 250 ml / هوليست شامبو للشعر 250 مل |  | 239 | 0 | 2026-12-21 |
+| new | 10003 | Aaa-10003 / ششش-10003 |  | 1 | 0 | 2026-12-21 |
+| new | 10004 | Aaa-10004 / ششش-10004 |  | 1 | 0 | 2026-12-21 |
+| price-change | 10005 | Aaa-10005 / ششش-10005 | 22 | 1 | 22 | 2026-12-21 |
+| price-change | 10006 | Aaa-10006 / ششش-10006 | 32 | 1 | 32 | 2026-12-21 |
+| price-change | 10007 | Aaa-10007 / ششش-10007 | 40 | 1 | 40 | 2026-12-21 |
+| price-change | 10008 | Aaa-10008 / ششش-10008 | 9 | 1 | 9 | 2026-12-21 |
+| new | 10009 | Aaa-10009 / ششش-10009 |  | 1 | 0 | 2026-12-21 |
+| price-change | 10010 | Aaa-10010 / ششش-10010 | 14 | 1 | 14 | 2026-12-21 |
+| price-change | 10011 | Aaa-10011 / ششش-10011 | 42 | 1 | 42 | 2026-12-21 |
+| new | 10012 | Aaa-10012 / ششش-10012 |  | 1 | 0 | 2026-12-21 |
+| price-change | 10013 | Aaa-10013 / ششش-10013 | 60 | 1 | 60 | 2026-12-21 |
+| metadata-update | 10014 | Rosizone 4mg 30 tab / روزيزون 4 مجم 30 قرص | 96 | 96 | 0 | 2022-12-08 |
+| new | 10015 | Aaa-10015 / ششش-10015 |  | 1 | 0 | 2026-12-21 |
