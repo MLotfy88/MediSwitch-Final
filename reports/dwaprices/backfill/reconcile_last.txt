@@ -1,7 +1,7 @@
-local_csv_drugs: 28377
-remote_d1_drugs: 28378
+local_csv_drugs: 28530
+remote_d1_drugs: 28533
 missing_from_d1: 0
-extra_in_d1_not_deleted: 1
+extra_in_d1_not_deleted: 3
 missing_ids: []
-extra_ids: ['10207']
+extra_ids: ['10207', '19575', '30472']
 D1 apply: {'status': 'no_changes', 'batches': 0}
