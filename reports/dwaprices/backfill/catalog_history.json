@@ -1,0 +1,19 @@
+[
+  {
+    "finished_at_utc": "2026-12-21T10:54:35+00:00",
+    "selected": 400,
+    "fetched": 400,
+    "failed": 0,
+    "not_found": 0,
+    "inserted": 104,
+    "updated": 296,
+    "unchanged": 0,
+    "captured_total": 400,
+    "cursor": 401,
+    "remaining": 49600,
+    "csv_rows": 27371,
+    "d1_rows": 27371,
+    "csv_verify": "ok",
+    "d1_verify": "ok"
+  }
+]
