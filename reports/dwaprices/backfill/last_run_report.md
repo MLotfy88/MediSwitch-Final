@@ -1,36 +1,36 @@
-## Full Catalog Backfill Report — 2026-12-21T16:58:06+00:00
+## Full Catalog Backfill Report — 2026-12-21T17:25:42+00:00
 
 - **Mode:** `production`
-- **Swept IDs this run:** 400 (4001 → 4400 priority)
+- **Swept IDs this run:** 400 (4401 → 4800 priority)
 - **Fetched OK:** 400
 - **Not found (404, skipped permanently):** 0
 - **Failed (will retry):** 0
-- **Inserted into meds.csv:** 103
-- **Updated in meds.csv:** 297
+- **Inserted into meds.csv:** 98
+- **Updated in meds.csv:** 302
 - **Unchanged:** 0
-- **Captured total (Excel rows):** 4400
-- **Next cursor:** 4401 of 50000 | **Remaining to visit:** 45600 | **Generation:** 1
-- **CSV rows:** 28159 | **Core DB:** 28159 | **D1:** 28159
+- **Captured total (Excel rows):** 4800
+- **Next cursor:** 4801 of 50000 | **Remaining to visit:** 45200 | **Generation:** 1
+- **CSV rows:** 28257 | **Core DB:** 28257 | **D1:** 28257
 - **CSV round-trip verify:** `ok` (400 rows)
 - **D1 round-trip verify:** `ok` (400 rows)
-- **Excel catalog:** written (4400 rows)
+- **Excel catalog:** written (4800 rows)
 
 ### Sample of this run (15 of 400)
 
 | Status | ID | Name | Price before | Price after | Old price | Last update |
 |---|---:|---|---:|---:|---:|---|
-| updated | 4001 | Efalex syrup 120 ml / ايفالكس شراب 120 مل | 275 | 275 | 95 | 2025-09-08 |
-| updated | 4002 | Efanol 10 tab / ايفانول 10 اقراص | 2 | 2.25 | 2 | 2026-12-21 |
-| updated | 4003 | Vitab blast b tabs / فيتابلاست بي اقراص | 145 | 145 | 0 | 2022-12-04 |
-| new | 4004 | Downbetes 25/1000 mg xr 20 film coated tablets / داونبيتس 25/1000 مجم اكس ار 20  |  | 258 | 0 | 2026-12-21 |
-| updated | 4005 | Efexor xr 75mg 14 caps / ايفكسور اكس ار 75مجم 14 كبسولة | 158 | 158 | 122 | 2024-09-19 |
-| updated | 4006 | Efexor xr 150mg 14 caps / ايفكسور اكس ار 150مجم 14 كبسولة | 230 | 230 | 175 | 2024-10-17 |
-| updated | 4007 | Mindvigora tabs / مايندفيجورا اقراص | 199 | 199 | 0 | 2025-06-02 |
-| updated | 4008 | Hipolixavast 10 mg 30 chew. tabs / هيبوليكسافاست 10مجم 30 قرص مضغ | 114 | 114 | 61.5 | 2025-06-03 |
-| updated | 4009 | Hipolixavast 20 mg 30 chew. tabs / هيبوليكسافاست 20مجم 30 قرص مضغ | 128 | 127.5 | 128 | 2026-12-21 |
-| updated | 4010 | Effegad 75 mg 30 e.r. caps / ايفيجاد 75مجم 30 كبسولة | 90 | 90 | 0 | 2022-11-10 |
-| new | 4011 | Aminospirit 20 sachets / امينوسبيريت 20 كيس |  | 630 | 0 | 2026-12-21 |
-| updated | 4012 | Prixafert 30 sachets / بريكسافيرت 30 كيس | 320 | 375 | 320 | 2026-12-21 |
-| updated | 4013 | Effortil 7.5mg/ml oral drops 15 ml / ايفورتيل 7.5مجم/مل نقط 15 مل | 14 | 13.5 | 14 | 2026-12-21 |
-| new | 4014 | Downbetes trio 10/5/1000 mg 30 extended release tablets / داونبيتس تريو 10/5/100 |  | 489 | 0 | 2026-12-21 |
-| updated | 4015 | Trypsin 30 tabs / تريبسين 30 قرص | 210 | 210 | 180 | 2026-03-03 |
+| new | 4401 | Pediamil grow 3 milk 400 gm / بيدياميل جرو 3 لبن اطفال 400 جم |  | 399 | 385 | 2026-12-21 |
+| new | 4402 | Gapho trypsin 30 tablets / جافو تريبسين 30 قرص |  | 192 | 0 | 2026-12-21 |
+| updated | 4403 | Esomelodan 20mg 20 enteric coated tab / ايزوميلودان 20مجم 20 قرص | 63 | 63 | 0 | 2022-12-05 |
+| updated | 4404 | Esomelodan 40mg 20 enteric coated tab / ايزوميلودان 40مجم 20 قرص | 114 | 113.5 | 69 | 2026-12-21 |
+| new | 4405 | Omega 3 fish oil 1000 mg 30 caps. (stada) / اوميجا 3 زيت السمك 1000 مجم 30 كبسول |  | 349 | 285 | 2026-12-21 |
+| new | 4406 | Uricalm 30 pills / يوريكالم 30 حبة / قرص |  | 0 | 0 | 2026-12-21 |
+| new | 4407 | Nutrex hair cream 150 gm / نوتريكس كريم شعر 150 جم |  | 219 | 0 | 2026-12-21 |
+| updated | 4408 | Eso-protocol 40mg 10 caps / ايزو-بروتوكول 40مجم 10 كبسولات | 52 | 52 | 0 | 2023-04-10 |
+| new | 4409 | Self ripped burn 30 capsules / سيلف ريبد بيرن 30 كبسولة |  | 1000 | 0 | 2026-12-21 |
+| new | 4410 | Rovacalcitrate 30 tabs / روفاكالسيتريت 30 قرص |  | 125 | 95 | 2026-12-21 |
+| updated | 4411 | Orchicarpine 2% eye drops 10 x 0.5 ml sdu / اوركيكاربين 2% قطرات للعين 10 × 0.5  | 119 | 119 | 0 | 2025-06-17 |
+| updated | 4412 | Orex toothpaste gel 50 gm / اوريكس معجون أسنان جل 50 جم | 60 | 65 | 59.5 | 2026-12-21 |
+| updated | 4413 | Estero-map 10mg 20 f.c. tab / استيرو-ماب 10مجم 20 قرص | 88 | 88 | 62 | 2025-03-03 |
+| updated | 4414 | Estero-map 20mg 20 f.c. tab / استيروماب 20مجم 20 قرص | 94 | 94 | 70 | 2025-03-23 |
+| new | 4415 | Lanoco 10 sachets 10 gram / لانوكو 10 اكياس 10 جم |  | 295 | 60 | 2026-12-21 |
