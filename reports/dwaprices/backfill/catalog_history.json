@@ -270,5 +270,22 @@
     "d1_rows": 28769,
     "csv_verify": "ok",
     "d1_verify": "ok"
+  },
+  {
+    "finished_at_utc": "2026-12-21T19:43:07+00:00",
+    "selected": 400,
+    "fetched": 400,
+    "failed": 0,
+    "not_found": 0,
+    "inserted": 107,
+    "updated": 293,
+    "unchanged": 0,
+    "captured_total": 6800,
+    "cursor": 6801,
+    "remaining": 43200,
+    "csv_rows": 28872,
+    "d1_rows": 28877,
+    "csv_verify": "ok",
+    "d1_verify": "ok"
   }
 ]
