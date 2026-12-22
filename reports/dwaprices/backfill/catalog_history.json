@@ -610,5 +610,22 @@
     "d1_rows": null,
     "csv_verify": "ok",
     "d1_verify": "error: D1 query failed: HTTP 400 {'messages': [], 'result': [], 'success': False, 'errors': [{'code': 7500, 'message': \"Your account has exceeded D1's free tier daily row read limit. Upgrade to a paid plan or wait until tomorrow (midnight UTC) to continue. See https://developers.cloudflare.com/d1/platform/limits/ for more details.\"}]}"
+  },
+  {
+    "finished_at_utc": "2026-12-22T22:54:14+00:00",
+    "selected": 400,
+    "fetched": 400,
+    "failed": 0,
+    "not_found": 0,
+    "inserted": 186,
+    "updated": 214,
+    "unchanged": 0,
+    "captured_total": 30800,
+    "cursor": 30801,
+    "remaining": 19200,
+    "csv_rows": 33572,
+    "d1_rows": null,
+    "csv_verify": "ok",
+    "d1_verify": "error: D1 query failed: HTTP 400 {'messages': [], 'result': [], 'success': False, 'errors': [{'code': 7500, 'message': \"Your account has exceeded D1's free tier daily row read limit. Upgrade to a paid plan or wait until tomorrow (midnight UTC) to continue. See https://developers.cloudflare.com/d1/platform/limits/ for more details.\"}]}"
   }
 ]
