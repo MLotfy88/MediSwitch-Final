@@ -1,0 +1,75 @@
+name: Deploy Web Site (Cloudflare Pages)
+
+# Builds the SEO web site on Linux (next-on-pages is unreliable on Windows)
+# and deploys it directly to Cloudflare Pages using the existing
+# CLOUDFLARE_API_TOKEN secret. Triggered on web/worker changes or manually.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "cloudflare-worker/**"
+      - ".github/workflows/deploy-web.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        working-directory: web
+        run: npm install --legacy-peer-deps --no-audit --no-fund
+
+      - name: Build for Cloudflare Pages
+        working-directory: web
+        run: npm run build:pages
+
+      - name: Ensure Pages project exists
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: "9f7fd7dfef294f26d47d62df34726367"
+        run: |
+          npx wrangler pages project create mediswitch-web --production-branch main || echo "project already exists"
+
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: "9f7fd7dfef294f26d47d62df34726367"
+        run: |
+          npx wrangler pages deploy web/.vercel/output/static \
+            --project-name mediswitch-web \
+            --branch main \
+            --commit-dirty=true
+
+      - name: Verify deployment
+        run: |
+          sleep 20
+          URL="https://mediswitch-web.pages.dev"
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$URL" || echo 000)
+          echo "Homepage status: $STATUS"
+          DRUG_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$URL/drug/1" || echo 000)
+          echo "Drug page status: $DRUG_STATUS"
+          SITEMAP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$URL/sitemap.xml" || echo 000)
+          echo "Sitemap status: $SITEMAP_STATUS"
+          if [ "$STATUS" = "200" ] && [ "$DRUG_STATUS" = "200" ]; then
+            echo "✅ Site is live" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "⚠️ Deployment verification failed" >> $GITHUB_STEP_SUMMARY
+            exit 1
+          fi
