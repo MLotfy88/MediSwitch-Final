@@ -10,7 +10,9 @@ export const runtime = "edge";
 export async function generateMetadata({ params }) {
   const { id } = params;
   try {
-    const { drug } = await api(`/api/web/drug/${id}`, 21600);
+    const payload = await api(`/api/web/drug/${id}`);
+    if (!payload) return { title: "الدواء غير موجود" };
+    const { drug } = payload;
     const price = formatPrice(drug.price);
     const title = `سعر ${drug.trade_name} في مصر ${new Date().getFullYear()} — ${price} جنيه`;
     const description = `سعر ${drug.trade_name} (${drug.arabic_name || drug.trade_name}) الحالي ${price} جنيه. المادة الفعالة: ${drug.active || "غير محددة"}. الشركة: ${drug.company || "غير محددة"}. البدائل والأسعار على MediSwitch.`;
@@ -27,21 +29,20 @@ export async function generateMetadata({ params }) {
 
 export default async function DrugPage({ params }) {
   const { id } = params;
-  let payload;
+  let payload = null;
+  let loadError = null;
   try {
-    payload = await api(`/api/web/drug/${id}`, 21600);
-  } catch {
-    notFound();
+    payload = await api(`/api/web/drug/${id}`);
+  } catch (e) {
+    loadError = String(e);
   }
+  if (!payload) notFound();
   const { drug, alternatives } = payload;
 
   let interactions = [];
   if (drug.active) {
     try {
-      interactions = await api(
-        `/api/interactions?med_id=${encodeURIComponent(id)}&limit=50`,
-        21600,
-      );
+      interactions = (await api(`/api/interactions?med_id=${encodeURIComponent(id)}&limit=50`)) || [];
     } catch {}
   }
 

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPost, posts } from "../../../lib/posts";
-import { Header, Footer } from "../../../components/chrome";
-import AdSlot, { AdSenseLoader } from "../../../components/AdSlot";
+import AppHeader from "../../../components/AppHeader";
+import { PageFooter } from "../../../components/chrome";
+import AdSlot from "../../../components/AdSlot";
 import { SITE_URL } from "../../../lib/site";
 
 export const runtime = "edge";
@@ -36,12 +37,11 @@ export default async function BlogPostPage({ params }) {
 
   return (
     <>
-      <AdSenseLoader />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <Header />
+      <AppHeader />
       <main className="container" style={{ padding: "26px 16px", maxWidth: 760 }}>
         <div style={{ fontSize: 12, color: "var(--muted-foreground)", marginBottom: 6 }}>
           <Link href="/blog">المدونة الطبية</Link> / {post.date}
@@ -62,7 +62,7 @@ export default async function BlogPostPage({ params }) {
           </Link>
         </div>
       </main>
-      <Footer />
+      <PageFooter />
     </>
   );
 }

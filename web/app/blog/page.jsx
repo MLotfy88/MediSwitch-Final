@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { posts } from "../../lib/posts";
-import { Header, Footer } from "../../components/chrome";
+import AppHeader from "../../components/AppHeader";
+import { PageFooter } from "../../components/chrome";
 import { SITE_URL } from "../../lib/site";
 
 export const runtime = "edge";
@@ -15,7 +16,7 @@ export const metadata = {
 export default function BlogPage() {
   return (
     <>
-      <Header />
+      <AppHeader />
       <main className="container" style={{ padding: "26px 16px" }}>
         <h1 style={{ fontSize: 26, marginBottom: 4 }}>المدونة الطبية</h1>
         <p style={{ color: "var(--muted-foreground)", marginBottom: 20 }}>
@@ -33,7 +34,7 @@ export default function BlogPage() {
           ))}
         </div>
       </main>
-      <Footer />
+      <PageFooter />
     </>
   );
 }
