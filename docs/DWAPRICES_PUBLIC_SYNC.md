@@ -203,6 +203,26 @@ report with records before/after, new/updated counts, and the D1↔CSV match.
 Note: the site returns 403 to non-browser User-Agents; `DwapricesHttpClient`
 sends a standard browser UA and stays a polite, rate-limited, read-only client.
 
+## Source survey (2026-12-22) — no public "latest updates" feed exists
+
+Exhaustive probing of dwaprices.com for a dependable latest-changes source:
+
+- `med.php` rotating table: random 10 drugs per refresh, many with stale
+  `last_price_update` dates — useful only as a cheap opportunistic catcher.
+- `lastprices.php` / `lastprices_api.php`: their PAID product (phone + admin
+  token login; CSRF endpoint returns empty for the public; client JS is
+  commented out). Serves 1000 latest changes with unix-timestamp dates —
+  unavailable without a subscription; we do not use paid credentials.
+- `database.php`: sells the full database as an Excel file via WhatsApp
+  (+201028102056); the free `sample.xlsx` is a static 2026-10-01 snapshot of
+  the top-100 popular drugs (structure confirms our field set, plus a
+  local/imported flag we could derive).
+- `ause.php?id=N` (active-substance listings): ~100 drug links each, no prices
+  or dates. `phsearch.php`: pharmacy directory. Guessed update endpoints: 404.
+
+Conclusion: the ID sweep (this repo's gap-backfill) is the only legitimate
+freshness mechanism; there is no public feed to replace it.
+
 ## Rights and operation
 
 Public accessibility and `robots.txt` permission are not a redistribution license. Before commercial, full-scale synchronization, obtain written permission covering periodic fetching, republishing, attribution, and allowed request rates. Never reuse an expired subscription token.
