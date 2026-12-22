@@ -10,12 +10,35 @@ export const SITE_NAME = "MediSwitch - ميدي سويتش";
  * Cache-Control headers, and edge fetch options have been flaky).
  */
 export async function api(path) {
-  const res = await fetch(`${API_BASE}${path}`, {
+  const url = `${API_BASE}${path}`;
+
+  // Edge cache (Cloudflare Pages runtime): shields D1 from repeated and
+  // crawler traffic. The API sets per-endpoint Cache-Control headers, which
+  // the Cache API honors. Silently skipped in local dev.
+  try {
+    if (typeof caches !== "undefined" && caches.default) {
+      const key = new Request(url);
+      const cached = await caches.default.match(key);
+      if (cached) {
+        const payload = await cached.json();
+        return payload.data;
+      }
+    }
+  } catch {}
+
+  const res = await fetch(url, {
     headers: { Accept: "application/json" },
-    cache: "no-store",
+    cf: { cacheEverything: false },
   });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`API ${path} failed: ${res.status}`);
+
+  try {
+    if (typeof caches !== "undefined" && caches.default) {
+      await caches.default.put(new Request(url), res.clone());
+    }
+  } catch {}
+
   const payload = await res.json();
   return payload.data;
 }

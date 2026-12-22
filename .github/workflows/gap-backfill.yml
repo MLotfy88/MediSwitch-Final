@@ -119,7 +119,9 @@ jobs:
           CF_ACCOUNT_ID: "9f7fd7dfef294f26d47d62df34726367"
           CF_D1_DB_ID: "77da23cd-a8cc-40bf-9c0f-f0effe7eeaa0"
         run: |
-          python3 scripts/dwaprices_reconcile_d1.py --apply | tee reports/dwaprices/backfill/reconcile_last.txt
+          # Full reconcile reads every D1 id (~30k row reads) — throttled to
+          # twice daily to stay inside the D1 free tier.
+          python3 scripts/dwaprices_reconcile_d1.py --apply --throttle-hours 12 | tee reports/dwaprices/backfill/reconcile_last.txt
 
       - name: Write job summary
         if: always()
