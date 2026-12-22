@@ -40,6 +40,13 @@ jobs:
         working-directory: web
         run: npm run build:pages
 
+      - name: Upload build output (deployable from anywhere)
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-static-output
+          path: web/.vercel/output/static/
+          retention-days: 7
+
       - name: Ensure Pages project exists
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
