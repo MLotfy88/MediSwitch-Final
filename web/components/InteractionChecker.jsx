@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { api } from "../lib/site";
+import { SearchIcon, XIcon, PlusIcon } from "./Icons";
 
 /**
  * Web port of InteractionCheckerScreen: pick several medicines, then list the
@@ -31,11 +32,11 @@ export default function InteractionChecker() {
 
   function addDrug(drug) {
     if (selected.some((d) => String(d.id) === String(drug.id))) return;
-    setSelected((prev) => [...prev, drug]);
+    const next = [...selected, drug];
+    setSelected(next);
     setOptions([]);
     setQuery("");
-    setSearched(false);
-    check([...selected, drug]);
+    check(next);
   }
 
   function removeDrug(id) {
@@ -58,8 +59,6 @@ export default function InteractionChecker() {
           api(`/api/interactions?med_id=${encodeURIComponent(d.id)}&limit=100`, 0).catch(() => []),
         ),
       );
-      // Interactions whose BOTH ingredients match two of the selected drugs'
-      // actives are the direct pair hits; the rest are informational.
       const actives = new Set(
         drugs.map((d) => (d.active || "").toLowerCase().trim()).filter(Boolean),
       );
@@ -90,39 +89,32 @@ export default function InteractionChecker() {
     return "unknown";
   }
 
+  const pairHits = interactions.filter((i) => i.bothSelected);
+  const relatedHits = interactions.filter((i) => !i.bothSelected);
+
   return (
     <div>
-      <form onSubmit={searchDrugs} className="search-bar" style={{ padding: "4px 16px 10px" }}>
+      <form onSubmit={searchDrugs} className="search-card" style={{ margin: "0 16px 12px" }}>
+        <SearchIcon size={21} />
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="ابحث وأضف دواء (كرر لعدة أدوية)…"
+          placeholder="Search and add a medicine..."
+          aria-label="Search and add a medicine"
+          autoComplete="off"
         />
-        <button type="submit">إضافة</button>
+        <button type="submit" className="search-filter-btn" aria-label="Add medicine" title="Add medicine">
+          <PlusIcon size={21} />
+        </button>
       </form>
 
       {selected.length ? (
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, padding: "0 16px 8px" }}>
+        <div className="chips-row">
           {selected.map((d) => (
-            <span
-              key={d.id}
-              className="drug-card"
-              style={{ padding: "6px 10px", display: "inline-flex", alignItems: "center", gap: 8 }}
-            >
-              <span style={{ fontSize: 12.5, fontWeight: 700 }}>{d.trade_name}</span>
-              <button
-                onClick={() => removeDrug(d.id)}
-                style={{
-                  background: "none",
-                  border: "none",
-                  color: "var(--danger)",
-                  cursor: "pointer",
-                  fontWeight: 800,
-                  fontSize: 14,
-                }}
-                aria-label="إزالة"
-              >
-                ✕
+            <span key={d.id} className="chip">
+              {d.trade_name}
+              <button onClick={() => removeDrug(d.id)} aria-label={`Remove ${d.trade_name}`}>
+                <XIcon size={14} />
               </button>
             </span>
           ))}
@@ -130,80 +122,83 @@ export default function InteractionChecker() {
       ) : null}
 
       {options.length ? (
-        <div style={{ padding: "0 16px 10px" }}>
+        <div className="picker-list">
           {options.map((d) => (
-            <button
-              key={d.id}
-              onClick={() => addDrug(d)}
-              className="drug-card"
-              style={{ width: "100%", marginBottom: 8, textAlign: "right", cursor: "pointer", fontFamily: "inherit" }}
-            >
+            <button key={d.id} onClick={() => addDrug(d)} className="picker-item">
               <div className="name">{d.trade_name}</div>
-              <div className="ar-name">
-                {d.arabic_name} {d.active ? `— ${d.active}` : ""}
+              <div className="sub">
+                {d.arabic_name}
+                {d.active ? ` — ${d.active}` : ""}
               </div>
             </button>
           ))}
         </div>
       ) : null}
 
-      {loading ? <div className="empty-state">جاري الفحص…</div> : null}
+      {loading ? <div className="empty-state">Checking...</div> : null}
 
       {!loading && searched && selected.length >= 2 ? (
         interactions.length ? (
-          <section className="section">
-            {interactions
-              .filter((i) => i.bothSelected)
-              .map((item) => (
-                <div
-                  key={`pair-${item.id}`}
-                  className="drug-card"
-                  style={{ borderLeft: "4px solid var(--danger)", marginBottom: 10 }}
-                >
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                    <div className="name" style={{ fontSize: 13.5 }}>
-                      {item.ingredient1} + {item.ingredient2}
-                    </div>
-                    <span className={`badge ${severityClass(item.severity)}`}>{item.severity}</span>
+          <>
+            {pairHits.length ? (
+              <section className="cards-col">
+                <div className="section-head" style={{ padding: 0, marginBottom: 2 }}>
+                  <div className="titles">
+                    <h2 style={{ fontSize: 15 }}>Interactions between selected medicines</h2>
                   </div>
-                  {item.arabic_effect && item.arabic_effect !== "None" ? (
-                    <div style={{ fontSize: 13, marginTop: 4, color: "var(--muted-foreground)" }}>
-                      {item.arabic_effect}
-                    </div>
-                  ) : null}
                 </div>
-              ))}
-            {interactions.filter((i) => !i.bothSelected).length ? (
-              <>
-                <h2 className="section-title" style={{ marginTop: 14 }}>
-                  تفاعلات مرتبطة بالأدوية المختارة
-                </h2>
-                {interactions
-                  .filter((i) => !i.bothSelected)
-                  .slice(0, 20)
-                  .map((item) => (
-                    <div key={`info-${item.id}`} className="drug-card" style={{ marginBottom: 8 }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
-                        <div className="name" style={{ fontSize: 13 }}>
-                          {item.ingredient1} + {item.ingredient2}
-                        </div>
-                        <span className={`badge ${severityClass(item.severity)}`}>{item.severity}</span>
+                {pairHits.map((item) => (
+                  <div key={`pair-${item.id}`} className="ix-card pair" style={{ marginBottom: 0 }}>
+                    <div className="ix-top">
+                      <div className="ix-name">
+                        {item.ingredient1} + {item.ingredient2}
                       </div>
+                      <span className={`badge ${severityClass(item.severity)}`}>{item.severity}</span>
                     </div>
-                  ))}
-              </>
+                    {item.arabic_effect && item.arabic_effect !== "None" ? (
+                      <div className="ix-body">{item.arabic_effect}</div>
+                    ) : null}
+                  </div>
+                ))}
+              </section>
             ) : null}
-          </section>
+
+            {relatedHits.length ? (
+              <section className="cards-col" style={{ marginTop: 16 }}>
+                <div className="section-head" style={{ padding: 0, marginBottom: 2 }}>
+                  <div className="titles">
+                    <h2 style={{ fontSize: 15 }}>Related interactions</h2>
+                  </div>
+                </div>
+                {relatedHits.slice(0, 20).map((item) => (
+                  <div key={`info-${item.id}`} className="ix-card" style={{ marginBottom: 0 }}>
+                    <div className="ix-top">
+                      <div className="ix-name">
+                        {item.ingredient1} + {item.ingredient2}
+                      </div>
+                      <span className={`badge ${severityClass(item.severity)}`}>{item.severity}</span>
+                    </div>
+                  </div>
+                ))}
+              </section>
+            ) : null}
+
+            {!pairHits.length && !relatedHits.length ? (
+              <div className="empty-state">
+                No recorded interactions between the selected medicines.
+              </div>
+            ) : null}
+          </>
         ) : (
           <div className="empty-state">
-            ✅ لا توجد تفاعلات مسجلة بين الأدوية المختارة في قاعدة البيانات.
+            No recorded interactions between the selected medicines.
           </div>
         )
       ) : null}
 
       {!searched && selected.length < 2 ? (
         <div className="empty-state">
-          أضف دواءين على الأقل لبدء فحص التفاعلات بينهما.
+          Add at least two medicines to check interactions between them.
         </div>
       ) : null}
     </div>

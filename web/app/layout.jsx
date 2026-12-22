@@ -9,18 +9,38 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://mediswitch-web.pag
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "MediSwitch | أسعار الأدوية في مصر - قاعدة بيانات تتجدد يوميًا",
+    default: "MediSwitch | أسعار الأدوية في مصر — قاعدة بيانات تتجدد يوميًا",
     template: "%s | MediSwitch",
   },
   description:
-    "ابحث عن سعر أي دواء في مصر، البدائل الأرخص، المادة الفعالة، حاسبة الجرعات، والتفاعلات الدوائية. قاعدة بيانات تتجدد يوميًا بأكثر من 29,000 دواء.",
-  openGraph: { type: "website", locale: "ar_EG", siteName: "MediSwitch" },
+    "ابحث عن سعر أي دواء في مصر، البدائل الأرخص، المادة الفعالة، حاسبة الجرعات، والتفاعلات الدوائية. قاعدة بيانات تتجدد يوميًا بأكثر من 32,000 دواء.",
+  applicationName: "MediSwitch",
+  openGraph: {
+    type: "website",
+    locale: "ar_EG",
+    siteName: "MediSwitch",
+    title: "MediSwitch | أسعار الأدوية في مصر",
+    description:
+      "أسعار الأدوية في مصر، البدائل الأرخص، حاسبة الجرعات، وفاحص التفاعلات الدوائية.",
+  },
+  icons: {
+    icon: "/icon-512.png",
+    apple: "/icon-192.png",
+  },
+};
+
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0f131b",
 };
 
 const themeInitScript = `
 try {
   var t = localStorage.getItem('mediswitch_theme');
-  if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+  if (t === 'light') {
+    document.documentElement.classList.remove('dark');
+  } else {
     document.documentElement.classList.add('dark');
   }
 } catch (e) {}
@@ -28,12 +48,12 @@ try {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="ar" dir="rtl" suppressHydrationWarning>
+    <html lang="en" dir="ltr" className="dark" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"
           rel="stylesheet"
         />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />

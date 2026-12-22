@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { api, formatPrice, SITE_URL } from "../../../lib/site";
 import AppHeader from "../../../components/AppHeader";
 import DrugTabs from "../../../components/DrugTabs";
-import { ChevronLeftIcon } from "../../../components/Icons";
+import { ChevronLeftIcon, SearchIcon } from "../../../components/Icons";
 
 export const runtime = "edge";
 
@@ -44,15 +44,15 @@ export default async function DrugPage({ params }) {
     return (
       <>
         <AppHeader />
-        <main style={{ padding: "24px 16px" }}>
+        <main style={{ padding: "24px 0" }}>
           <div className="error-box">
-            <strong>تعذر تحميل بيانات الدواء الآن.</strong>
-            <div style={{ fontSize: 12.5, marginTop: 6 }}>
-              السبب المؤقت: حدود قاعدة البيانات المجانية أو صيانة المصدر. جرّب تحديث الصفحة
-              بعد قليل. ({loadError})
+            <strong>Could not load this medicine right now.</strong>
+            <div style={{ fontSize: 12, marginTop: 6 }}>
+              Temporary cause: free database limits or source maintenance. Try refreshing the
+              page in a moment. ({loadError})
             </div>
             <div style={{ marginTop: 10 }}>
-              <Link href="/">← العودة للرئيسية</Link>
+              <Link href="/">← Back to home</Link>
             </div>
           </div>
         </main>
@@ -93,19 +93,20 @@ export default async function DrugPage({ params }) {
       <AppHeader />
 
       <div className="details-header">
-        <Link href="/" className="back" aria-label="رجوع">
-          <ChevronLeftIcon size={18} />
+        <Link href="/" className="back" aria-label="Back">
+          <ChevronLeftIcon size={19} />
         </Link>
         <div className="titles">
           <div className="name">{drug.trade_name}</div>
-          <div className="sub">{drug.arabic_name}</div>
+          {drug.arabic_name ? <div className="sub">{drug.arabic_name}</div> : null}
         </div>
-        <Link href={`/search?q=${encodeURIComponent(drug.active || drug.trade_name)}`} className="back">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.3-4.3" />
-          </svg>
+        <Link
+          href={`/search?q=${encodeURIComponent(drug.active || drug.trade_name)}`}
+          className="back"
+          aria-label="Search by active ingredient"
+          title="Search by active ingredient"
+        >
+          <SearchIcon size={18} />
         </Link>
       </div>
 

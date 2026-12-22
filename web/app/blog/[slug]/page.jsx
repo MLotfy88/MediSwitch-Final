@@ -42,26 +42,28 @@ export default async function BlogPostPage({ params }) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <AppHeader />
-      <main className="container" style={{ padding: "26px 16px", maxWidth: 760 }}>
-        <div style={{ fontSize: 12, color: "var(--muted-foreground)", marginBottom: 6 }}>
+      <article className="article">
+        <div className="crumb">
           <Link href="/blog">المدونة الطبية</Link> / {post.date}
         </div>
-        <h1 style={{ fontSize: 26, marginBottom: 12 }}>{post.title}</h1>
+        <h1>{post.title}</h1>
         {post.body.map((paragraph, index) => (
-          <p key={index} style={{ marginBottom: 14, fontSize: 16 }}>
-            {paragraph}
-          </p>
+          <p key={index}>{paragraph}</p>
         ))}
-        <AdSlot slot="5678901234" />
-        <div className="disclaimer">
+        <div className="disclaimer" style={{ margin: "14px 0" }}>
           ⚕️ المحتوى تعليمي معلوماتي ولا يُغني عن استشارة الطبيب أو الصيدلي.
         </div>
-        <div style={{ marginTop: 18 }}>
-          <Link href="/" className="card" style={{ display: "block" }}>
-            <div className="name">ابحث عن سعر أي دواء أو بدائله ←</div>
-          </Link>
-        </div>
-      </main>
+        <Link
+          href="/search"
+          className="drug-card-modern"
+          style={{ display: "block", marginBottom: 8 }}
+        >
+          <div className="title" style={{ fontFamily: "Cairo, sans-serif" }}>
+            ابحث عن سعر أي دواء أو بدائله ←
+          </div>
+        </Link>
+      </article>
+      <AdSlot placement="drugDetailsBottom" />
       <PageFooter />
     </>
   );

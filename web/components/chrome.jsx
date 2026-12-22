@@ -1,63 +1,71 @@
 import Link from "next/link";
 import AppHeader from "./AppHeader";
-import { ClockIcon, FireIcon } from "./Icons";
+import { SearchIcon, SlidersIcon, GridIcon, ChevronRightIcon } from "./Icons";
 
 export { AppHeader };
 
-export function HomeHeader() {
-  return <AppHeader />;
-}
-
 export function SearchBar({ defaultValue = "", autoFocus = false }) {
   return (
-    <div className="search-bar">
-      <form action="/search" role="search">
-        <input
-          type="search"
-          name="q"
-          defaultValue={defaultValue}
-          placeholder="ابحث باسم الدواء بالعربي أو الإنجليزي…"
-          aria-label="ابحث عن دواء"
-          autoFocus={autoFocus}
-        />
-        <button type="submit">بحث</button>
-      </form>
+    <form className="search-card" action="/search" role="search">
+      <SearchIcon size={23} />
+      <input
+        type="search"
+        name="q"
+        defaultValue={defaultValue}
+        placeholder="Search for a medicine..."
+        aria-label="Search for a medicine"
+        autoComplete="off"
+        enterKeyHint="search"
+        autoFocus={autoFocus}
+      />
+      <Link href="/search" className="search-filter-btn" aria-label="Browse categories" title="Browse categories">
+        <SlidersIcon size={20} />
+      </Link>
+    </form>
+  );
+}
+
+export function SectionHeader({ icon, tone = "blue", title, subtitle, actionHref, actionLabel = "See all" }) {
+  return (
+    <div className="section-head">
+      <span className={`icon-tile tone-${tone}`}>{icon}</span>
+      <div className="titles">
+        <h2>{title}</h2>
+        {subtitle ? <p>{subtitle}</p> : null}
+      </div>
+      {actionHref ? (
+        <Link href={actionHref} className="see-all">
+          {actionLabel}
+          <ChevronRightIcon size={16} />
+        </Link>
+      ) : null}
     </div>
   );
 }
 
-export function SectionTitle({ icon, children }) {
+export function GridDivider() {
   return (
-    <h2 className="section-title">
-      {icon}
-      {children}
-    </h2>
+    <div className="grid-divider" aria-hidden="true">
+      <GridIcon size={16} />
+    </div>
   );
-}
-
-export function RecentTitle() {
-  return (
-    <SectionTitle icon={<ClockIcon />}>آخر تحديثات الأسعار</SectionTitle>
-  );
-}
-
-export function PopularTitle() {
-  return <SectionTitle icon={<FireIcon />}>الأكثر استخدامًا</SectionTitle>;
 }
 
 export function PageFooter() {
   return (
     <>
       <div className="disclaimer">
-        ⚕️ المعلومات للتعريف والمرجعية فقط ولا تُغني عن استشارة الطبيب أو الصيدلي. الأسعار
-        استرشادية ومصدرها قاعدة بيانات عامة تتجدد باستمرار.
+        For informational reference only. Prices are indicative and sourced from the public
+        DwaPrices catalog, updated continuously. Always consult your doctor or pharmacist.
       </div>
-      <div className="page-footer">
-        MediSwitch © {new Date().getFullYear()} —{" "}
-        <Link href="/blog" style={{ color: "var(--primary)" }}>
-          المدونة الطبية
-        </Link>
-      </div>
+      <footer className="page-footer">
+        <div className="footer-links">
+          <Link href="/blog">Medical Blog</Link>
+          <Link href="/calculator">Calculator</Link>
+          <Link href="/interactions">Interactions</Link>
+        </div>
+        <div>MediSwitch © {new Date().getFullYear()}</div>
+      </footer>
     </>
   );
 }

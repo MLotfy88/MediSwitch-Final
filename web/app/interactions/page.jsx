@@ -1,13 +1,15 @@
 import AppHeader from "../../components/AppHeader";
 import InteractionChecker from "../../components/InteractionChecker";
-import { PageFooter } from "../../components/chrome";
+import { PageFooter, SectionHeader } from "../../components/chrome";
 import AdSlot from "../../components/AdSlot";
+import { CompareIcon } from "../../components/Icons";
 
 export const runtime = "edge";
 
 export const metadata = {
-  title: "فاحص التفاعلات الدوائية",
-  description: "اختبر التفاعلات الدوائية بين عدة أدوية — قاعدة بيانات تفاعلات شاملة.",
+  title: "Drug Interaction Checker",
+  description:
+    "Check drug interactions between multiple medicines using a comprehensive interactions database.",
   robots: { index: true },
 };
 
@@ -15,17 +17,21 @@ export default function InteractionsPage() {
   return (
     <>
       <AppHeader />
-      <main>
-        <div className="section">
-          <h2 className="section-title">⚠️ فاحص التفاعلات الدوائية</h2>
-          <p style={{ fontSize: 13, color: "var(--muted-foreground)" }}>
-            أضف الأدوية التي يتناولها المريض (اثنان أو أكثر) لعرض التفاعلات المسجلة بينها.
-          </p>
-        </div>
-        <InteractionChecker />
-        <AdSlot placement="drugDetailsBottom" />
-        <PageFooter />
-      </main>
+      <div style={{ paddingTop: 18, marginBottom: 14 }}>
+        <SectionHeader
+          icon={<CompareIcon size={21} />}
+          tone="amber"
+          title="Interactions"
+          subtitle="Check conflicts between medicines"
+        />
+      </div>
+      <p style={{ padding: "0 16px 12px", fontSize: 12.5, color: "var(--muted-foreground)", lineHeight: 1.65 }}>
+        Add the medicines a patient takes (two or more) to see the recorded interactions
+        between their active ingredients.
+      </p>
+      <InteractionChecker />
+      <AdSlot placement="drugDetailsBottom" />
+      <PageFooter />
     </>
   );
 }

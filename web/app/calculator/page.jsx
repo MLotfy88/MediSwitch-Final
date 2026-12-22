@@ -1,14 +1,15 @@
 import AppHeader from "../../components/AppHeader";
 import DosageCalculator from "../../components/DosageCalculator";
-import { PageFooter } from "../../components/chrome";
+import { PageFooter, SectionHeader } from "../../components/chrome";
 import AdSlot from "../../components/AdSlot";
+import { CalculatorIcon } from "../../components/Icons";
 
 export const runtime = "edge";
 
 export const metadata = {
-  title: "حاسبة الجرعات الإكلينيكية",
+  title: "Dosage Calculator",
   description:
-    "حاسبة جرعات للأطفال والكبار: أدخل تركيز الدواء والجرعة المطلوبة واحسب الحجم أو عدد الأقراص.",
+    "Clinical dosage calculator for children and adults: enter the medicine concentration and required dose to get the volume or number of tablets.",
   robots: { index: true },
 };
 
@@ -16,16 +17,19 @@ export default function CalculatorPage() {
   return (
     <>
       <AppHeader />
-      <main style={{ paddingBottom: 10 }}>
-        <div className="section">
-          <h2 className="section-title">🧮 حاسبة الجرعات الإكلينيكية</h2>
-        </div>
-        <div style={{ padding: "0 16px" }}>
-          <DosageCalculator />
-        </div>
-        <AdSlot placement="drugDetailsBottom" />
-        <PageFooter />
-      </main>
+      <div style={{ paddingTop: 18, marginBottom: 14 }}>
+        <SectionHeader
+          icon={<CalculatorIcon size={21} />}
+          tone="blue"
+          title="Dosage Calculator"
+          subtitle="Calculate dosage for children and adults"
+        />
+      </div>
+      <div className="calc-wrap">
+        <DosageCalculator />
+      </div>
+      <AdSlot placement="drugDetailsBottom" />
+      <PageFooter />
     </>
   );
 }

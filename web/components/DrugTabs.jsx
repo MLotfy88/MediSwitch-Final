@@ -3,9 +3,10 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import DosageCalculator from "./DosageCalculator";
+import DrugCard from "./DrugCard";
 import AdSlot from "./AdSlot";
 import { addToHistory, isFavorite, toggleFavorite } from "../lib/store";
-import { formatPrice } from "../lib/site";
+import { formatPrice, formatUpdateDate } from "../lib/format";
 import {
   InfoIcon,
   DropletsIcon,
@@ -13,6 +14,7 @@ import {
   RepeatIcon,
   AlertTriangleIcon,
   HeartIcon,
+  ChevronRightIcon,
 } from "./Icons";
 
 function severityBadge(severity) {
@@ -60,23 +62,23 @@ function InteractionRow({ item }) {
   }, [item]);
 
   return (
-    <div className="drug-card" style={{ marginBottom: 10 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
-        <div className="name" style={{ fontSize: 13.5 }}>
+    <div className="ix-card">
+      <div className="ix-top">
+        <div className="ix-name">
           {item.ingredient1} <span style={{ color: "var(--muted-foreground)" }}>+</span> {item.ingredient2}
         </div>
-        <span className={`badge ${severityBadge(item.severity)}`}>{item.severity || "غير محدد"}</span>
+        <span className={`badge ${severityBadge(item.severity)}`}>{item.severity || "Unknown"}</span>
       </div>
       {effect ? (
-        <div style={{ fontSize: 13, marginTop: 6 }}>
-          <strong>التأثير: </strong>
-          <span style={{ color: "var(--muted-foreground)" }}>{effect}</span>
+        <div className="ix-body">
+          <strong>Effect: </strong>
+          {effect}
         </div>
       ) : null}
       {recommendation ? (
-        <div style={{ fontSize: 13, marginTop: 4 }}>
-          <strong>التوصية: </strong>
-          <span style={{ color: "var(--muted-foreground)" }}>{recommendation}</span>
+        <div className="ix-body">
+          <strong>Recommendation: </strong>
+          {recommendation}
         </div>
       ) : null}
     </div>
@@ -85,11 +87,11 @@ function InteractionRow({ item }) {
 
 export default function DrugTabs({ drug, alternatives = [], interactions = [] }) {
   const tabs = [
-    { id: "info", label: "معلومات", Icon: InfoIcon },
-    { id: "dosage", label: "جرعات", Icon: DropletsIcon },
-    { id: "similarities", label: "المثائل", Icon: CompareIcon },
-    { id: "alternatives", label: "البدائل", Icon: RepeatIcon },
-    { id: "interactions", label: "التفاعلات", Icon: AlertTriangleIcon },
+    { id: "info", label: "Info", Icon: InfoIcon },
+    { id: "dosage", label: "Dosage", Icon: DropletsIcon },
+    { id: "similarities", label: "Similar", Icon: CompareIcon },
+    { id: "alternatives", label: "Alternatives", Icon: RepeatIcon },
+    { id: "interactions", label: "Interactions", Icon: AlertTriangleIcon },
   ];
   const [active, setActive] = useState("info");
   const [fav, setFav] = useState(false);
@@ -97,7 +99,7 @@ export default function DrugTabs({ drug, alternatives = [], interactions = [] })
   useEffect(() => {
     setFav(isFavorite(drug.id));
     addToHistory(drug);
-  }, [drug.id]);
+  }, [drug]);
 
   const similarSorted = useMemo(
     () =>
@@ -111,17 +113,20 @@ export default function DrugTabs({ drug, alternatives = [], interactions = [] })
     setFav(toggleFavorite(drug));
   }
 
+  const updated = formatUpdateDate(drug.last_price_update);
+
   return (
     <>
-      {/* Tabs bar — same order as the app: معلومات، جرعات، المثائل، البدائل، التفاعلات */}
-      <div className="tabs-bar">
+      <div className="tabs-bar" role="tablist" aria-label="Medicine details">
         {tabs.map(({ id, label, Icon }) => (
           <button
             key={id}
+            role="tab"
+            aria-selected={active === id}
             className={`tab-btn ${active === id ? "active" : ""}`}
             onClick={() => setActive(id)}
           >
-            <Icon size={15} />
+            <Icon size={14} />
             {label}
             {id === "interactions" && interactions.length ? (
               <span className={`badge ${severityBadge(interactions[0].severity)}`} style={{ padding: "0 6px" }}>
@@ -132,67 +137,60 @@ export default function DrugTabs({ drug, alternatives = [], interactions = [] })
         ))}
       </div>
 
-      {/* ============ معلومات ============ */}
+      {/* ============ Info ============ */}
       {active === "info" ? (
         <div className="tab-panel">
           <div className="price-card">
             <div>
-              <div className="price-label">السعر الحالي</div>
+              <div className="price-label">Current Price</div>
               <div className="price-big">
-                {formatPrice(drug.price)} <span className="egp">ج.م</span>
+                {formatPrice(drug.price)} <span className="egp">EGP</span>
               </div>
             </div>
-            {drug.old_price && Number(drug.old_price) > 0 ? (
+            {drug.old_price !== null && drug.old_price !== undefined && String(drug.old_price).trim() !== "" ? (
               <div>
-                <div className="price-label">السعر القديم</div>
-                <div className="price-old" style={{ fontSize: 18 }}>
-                  {formatPrice(drug.old_price)} ج.م
-                </div>
+                <div className="price-label">Old Price</div>
+                <div className="price-old-big">{formatPrice(drug.old_price)} EGP</div>
               </div>
             ) : null}
-            {drug.last_price_update ? (
+            {updated ? (
               <div>
-                <div className="price-label">آخر تحديث</div>
-                <div style={{ fontWeight: 700, fontSize: 13.5 }}>{drug.last_price_update}</div>
+                <div className="price-label">Last Update</div>
+                <div className="updated">{updated}</div>
               </div>
             ) : null}
             <button
               onClick={onFav}
-              className="icon-btn"
-              style={{
-                marginLeft: "auto",
-                background: fav ? "var(--danger-soft)" : "var(--muted)",
-                color: fav ? "var(--danger)" : "var(--muted-foreground)",
-                borderRadius: 12,
-              }}
-              aria-label="إضافة للمفضلة"
+              className={`fav-btn ${fav ? "on" : ""}`}
+              aria-label={fav ? "Remove from favorites" : "Add to favorites"}
+              title={fav ? "Remove from favorites" : "Add to favorites"}
             >
-              <HeartIcon size={20} filled={fav} />
+              <HeartIcon size={19} filled={fav} />
             </button>
           </div>
 
           <div className="info-grid">
             {drug.active ? (
               <div className="info-item">
-                <div className="label">المادة الفعالة</div>
+                <div className="label">Active Ingredient</div>
                 <div className="value">{drug.active}</div>
               </div>
             ) : null}
             {drug.company ? (
               <div className="info-item">
-                <div className="label">الشركة المنتجة</div>
+                <div className="label">Manufacturer</div>
                 <div className="value">{drug.company}</div>
               </div>
             ) : null}
             {drug.category ? (
               <div className="info-item">
-                <div className="label">التصنيف</div>
+                <div className="label">Category</div>
                 <div className="value">{drug.category}</div>
               </div>
             ) : null}
             {drug.dosage_form ? (
               <div className="info-item">
-                <div className="label">الشكل الدوائي</div>
+                <div className="label">Dosage Form</div>
                 <div className="value">
                   {drug.dosage_form}
                   {drug.dosage_form_ar ? ` (${drug.dosage_form_ar})` : ""}
@@ -201,20 +199,20 @@ export default function DrugTabs({ drug, alternatives = [], interactions = [] })
             ) : null}
             {drug.unit ? (
               <div className="info-item">
-                <div className="label">عدد الوحدات</div>
+                <div className="label">Units</div>
                 <div className="value">{drug.unit}</div>
               </div>
             ) : null}
             {drug.concentration ? (
               <div className="info-item">
-                <div className="label">التركيز</div>
+                <div className="label">Concentration</div>
                 <div className="value">{drug.concentration}</div>
               </div>
             ) : null}
             {drug.barcode ? (
               <div className="info-item">
-                <div className="label">الباركود</div>
-                <div className="value" style={{ fontSize: 12 }} dir="ltr">
+                <div className="label">Barcode</div>
+                <div className="value" style={{ fontSize: 11.5 }} dir="ltr">
                   {drug.barcode}
                 </div>
               </div>
@@ -223,13 +221,13 @@ export default function DrugTabs({ drug, alternatives = [], interactions = [] })
 
           {drug.usage ? (
             <div className="prose-box">
-              <h3>استخدامات الدواء</h3>
+              <h3>Uses</h3>
               <p>{drug.usage}</p>
             </div>
           ) : null}
           {drug.description ? (
             <div className="prose-box">
-              <h3>نبذة</h3>
+              <h3>Description</h3>
               <p>{drug.description}</p>
             </div>
           ) : null}
@@ -238,31 +236,33 @@ export default function DrugTabs({ drug, alternatives = [], interactions = [] })
         </div>
       ) : null}
 
-      {/* ============ جرعات ============ */}
+      {/* ============ Dosage ============ */}
       {active === "dosage" ? (
-        <div className="tab-panel">
-          <DosageCalculator
-            defaultConcentration={drug.concentration || ""}
-            medName={drug.trade_name}
-          />
+        <div className="tab-panel" style={{ padding: 0 }}>
+          <div className="calc-wrap" style={{ paddingTop: 15 }}>
+            <DosageCalculator
+              defaultConcentration={drug.concentration || ""}
+              medName={drug.trade_name}
+            />
+          </div>
           <AdSlot placement="drugDetailsBottom" />
         </div>
       ) : null}
 
-      {/* ============ المثائل (أرخص نسخة لنفس المادة الفعالة) ============ */}
+      {/* ============ Similar (cheapest same active ingredient) ============ */}
       {active === "similarities" ? (
         <div className="tab-panel">
           {similarSorted.length ? (
             <>
-              <div style={{ fontSize: 12.5, color: "var(--muted-foreground)", marginBottom: 10 }}>
-                كل الأدوية التي تحمل نفس المادة الفعالة — مرتبة من الأرخص.
+              <div className="result-meta" style={{ padding: "0 0 10px" }}>
+                All medicines with the same active ingredient — sorted from the lowest price.
               </div>
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th>الدواء</th>
-                    <th>الشركة</th>
-                    <th>السعر</th>
+                    <th>Medicine</th>
+                    <th>Company</th>
+                    <th>Price</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -271,14 +271,16 @@ export default function DrugTabs({ drug, alternatives = [], interactions = [] })
                       <tr>
                         <td>
                           <Link href={`/drug/${alt.id}`}>{alt.trade_name}</Link>
-                          <div style={{ fontSize: 11.5, color: "var(--muted-foreground)" }}>
-                            {alt.arabic_name}
-                          </div>
+                          {alt.arabic_name ? (
+                            <div className="sub ar" style={{ fontFamily: "Cairo, sans-serif" }}>
+                              {alt.arabic_name}
+                            </div>
+                          ) : null}
                         </td>
-                        <td style={{ fontSize: 12 }}>{alt.company || "—"}</td>
-                        <td style={{ fontWeight: 700, color: "var(--success)" }}>
-                          {formatPrice(alt.price)}
+                        <td className="sub" style={{ color: "var(--muted-foreground)" }}>
+                          {alt.company || "—"}
                         </td>
+                        <td className="price-cell">{formatPrice(alt.price)}</td>
                       </tr>
                       {index === 9 ? (
                         <tr>
@@ -293,50 +295,40 @@ export default function DrugTabs({ drug, alternatives = [], interactions = [] })
               </table>
             </>
           ) : (
-            <div className="empty-state">لا توجد مثائل مسجلة لهذا الدواء.</div>
-          )}
-        </div>
-      ) : null}
-
-      {/* ============ البدائل ============ */}
-      {active === "alternatives" ? (
-        <div className="tab-panel">
-          {alternatives.length ? (
-            <>
-              <div style={{ fontSize: 12.5, color: "var(--muted-foreground)", marginBottom: 10 }}>
-                {alternatives.length} بديل بنفس المادة الفعالة.
-              </div>
-              <div className="cards-col">
-                {alternatives.map((alt) => (
-                  <Link key={alt.id} href={`/drug/${alt.id}`} className="drug-card">
-                    <div className="name">{alt.trade_name}</div>
-                    <div className="ar-name">{alt.arabic_name}</div>
-                    <div className="price-row">
-                      <span className="price-now">
-                        {formatPrice(alt.price)} <span className="egp">ج.م</span>
-                      </span>
-                      {alt.old_price && Number(alt.old_price) > 0 ? (
-                        <span className="price-old">{formatPrice(alt.old_price)}</span>
-                      ) : null}
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </>
-          ) : (
-            <div className="empty-state">لا توجد بدائل مسجلة لهذا الدواء.</div>
+            <div className="empty-state">No similar medicines recorded for this drug.</div>
           )}
           <AdSlot placement="drugDetailsBottom" />
         </div>
       ) : null}
 
-      {/* ============ التفاعلات ============ */}
+      {/* ============ Alternatives ============ */}
+      {active === "alternatives" ? (
+        <div className="tab-panel" style={{ padding: 0 }}>
+          <div className="result-meta" style={{ padding: "15px 16px 10px" }}>
+            {alternatives.length
+              ? `${alternatives.length} alternative${alternatives.length === 1 ? "" : "s"} with the same active ingredient.`
+              : ""}
+          </div>
+          {alternatives.length ? (
+            <div className="cards-col">
+              {alternatives.map((alt) => (
+                <DrugCard key={alt.id} drug={alt} />
+              ))}
+            </div>
+          ) : (
+            <div className="empty-state">No alternatives recorded for this drug.</div>
+          )}
+          <AdSlot placement="drugDetailsBottom" />
+        </div>
+      ) : null}
+
+      {/* ============ Interactions ============ */}
       {active === "interactions" ? (
         <div className="tab-panel">
           {interactions.length ? (
             <>
-              <div style={{ fontSize: 12.5, color: "var(--muted-foreground)", marginBottom: 10 }}>
-                تفاعلات مادة {drug.active || drug.trade_name} مع أدوية أخرى:
+              <div className="result-meta" style={{ padding: "0 0 10px" }}>
+                Recorded interactions for {drug.active || drug.trade_name} with other medicines:
               </div>
               {interactions.map((item) => (
                 <InteractionRow key={item.id} item={item} />
@@ -345,15 +337,25 @@ export default function DrugTabs({ drug, alternatives = [], interactions = [] })
           ) : (
             <div className="empty-state">
               {drug.active
-                ? "لا توجد تفاعلات مسجلة لمادة هذا الدواء."
-                : "لا توجد مادة فعالة مسجلة لهذا الدواء لفحص التفاعلات."}
+                ? "No recorded interactions for this medicine's active ingredient."
+                : "No active ingredient recorded for this medicine to check interactions."}
             </div>
           )}
-          <div className="disclaimer" style={{ margin: "10px 0" }}>
-            ⚠️ قائمة التفاعلات مرجعية — القرار العلاجي للطبيب وحده.
+          <div className="disclaimer inline">
+            Interaction lists are for reference only — treatment decisions belong to your doctor.
           </div>
-          <Link href="/interactions" className="drug-card" style={{ display: "block" }}>
-            <div className="name">⚠️ فاحص التفاعلات بين عدة أدوية ←</div>
+          <Link
+            href="/interactions"
+            className="ix-card pair"
+            style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 12 }}
+          >
+            <span className="warn-tile">
+              <AlertTriangleIcon size={14} />
+            </span>
+            <span style={{ flex: 1, fontSize: 13, fontWeight: 600 }}>
+              Check interactions between multiple medicines
+            </span>
+            <ChevronRightIcon size={17} />
           </Link>
           <AdSlot placement="drugDetailsBottom" />
         </div>

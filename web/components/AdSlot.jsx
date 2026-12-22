@@ -29,7 +29,7 @@ export function AdSenseLoader() {
   );
 }
 
-export default function AdSlot({ placement, format = "auto", label = "إعلان", showFallback = false }) {
+export default function AdSlot({ placement, format = "auto", label = "Advertisement", showFallback = false }) {
   const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
   const slotEnv = PLACEMENT_SLOT_ENV[placement];
   const slot = slotEnv ? process.env[slotEnv] : null;

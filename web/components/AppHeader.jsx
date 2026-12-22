@@ -1,53 +1,90 @@
 "use client";
 
 import Link from "next/link";
-import ThemeToggle from "./ThemeToggle";
-import { api } from "../lib/site";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { BellIcon, RefreshIcon } from "./Icons";
+import { formatShortDate } from "../lib/format";
+import fallback from "../data/fallback.json";
 
-export default function AppHeader() {
+const FALLBACK_DATE = formatShortDate(fallback.generated_at);
+
+export default function AppHeader({ lastUpdate = "", todayUpdates = null }) {
   const [syncing, setSyncing] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [dateLabel, setDateLabel] = useState(FALLBACK_DATE);
 
-  async function refresh() {
+  useEffect(() => {
+    if (lastUpdate) {
+      const formatted = formatShortDate(lastUpdate);
+      if (formatted) setDateLabel(formatted);
+    }
+  }, [lastUpdate]);
+
+  function refresh() {
     if (syncing) return;
     setSyncing(true);
     try {
-      await api("/api/web/recent?limit=1", 0);
+      sessionStorage.removeItem("mediswitch_refresh_at");
     } catch {}
-    setSyncing(false);
-    window.location.reload();
+    window.setTimeout(() => {
+      window.location.reload();
+    }, 350);
   }
+
+  const updates = todayUpdates === null || todayUpdates === undefined ? fallback.today_updates || 0 : todayUpdates;
 
   return (
     <header className="app-header">
-      <Link href="/" className="logo">
-        Medi<span>Switch</span>
+      <Link href="/" className="brand" aria-label="MediSwitch home">
+        <span className="brand-logo">
+          <img src="/icon-512.png" alt="" width="54" height="54" />
+        </span>
+        <span className="brand-text">
+          <span className="brand-title">MediSwitch</span>
+          <span className="brand-sub" title="Last database update">
+            <RefreshIcon size={13} />
+            {dateLabel}
+          </span>
+        </span>
       </Link>
       <div className="header-actions">
         <button
-          className="icon-btn"
+          className={`icon-btn ${syncing ? "spinning" : ""}`}
           onClick={refresh}
-          aria-label="تحديث"
-          title="تحديث البيانات"
-          style={syncing ? { opacity: 0.4 } : undefined}
+          aria-label="Refresh data"
+          title="Refresh data"
         >
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-            style={syncing ? { animation: "spin 1s linear infinite" } : undefined}>
-            <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
-            <path d="M21 3v5h-5" />
-            <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
-            <path d="M3 21v-5h5" />
-          </svg>
+          <RefreshIcon size={21} />
         </button>
-        <ThemeToggle />
+        <button
+          className="icon-btn"
+          onClick={() => setNotifOpen((v) => !v)}
+          aria-label="Notifications"
+          title="Notifications"
+          aria-expanded={notifOpen}
+        >
+          <BellIcon size={21} />
+        </button>
+        {notifOpen ? (
+          <>
+            <button
+              className="notif-backdrop"
+              aria-label="Close notifications"
+              onClick={() => setNotifOpen(false)}
+            />
+            <div className="notif-pop" role="dialog" aria-label="Notifications">
+              <h4>Notifications</h4>
+              <p>
+                Prices are checked against the public DwaPrices catalog continuously.
+                The database is updated automatically.
+              </p>
+              <span className="notif-badge">
+                +{Number(updates).toLocaleString("en-US")} updates today
+              </span>
+            </div>
+          </>
+        ) : null}
       </div>
-      <style jsx>{`
-        @keyframes spin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-      `}</style>
     </header>
   );
 }

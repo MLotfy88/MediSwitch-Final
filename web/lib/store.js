@@ -19,6 +19,24 @@ function write(key, list) {
   } catch {}
 }
 
+function snapshot(drug) {
+  return {
+    id: drug.id,
+    trade_name: drug.trade_name,
+    arabic_name: drug.arabic_name || "",
+    active: drug.active || "",
+    price: drug.price,
+    old_price: drug.old_price,
+    dosage_form: drug.dosage_form || "",
+    dosage_form_ar: drug.dosage_form_ar || "",
+    last_price_update: drug.last_price_update || "",
+    has_drug_interaction: drug.has_drug_interaction || 0,
+    has_food_interaction: drug.has_food_interaction || 0,
+    has_disease_interaction: drug.has_disease_interaction || 0,
+    company: drug.company || "",
+  };
+}
+
 export function getFavorites() {
   if (typeof window === "undefined") return [];
   return read(FAV_KEY);
@@ -33,7 +51,7 @@ export function toggleFavorite(drug) {
   const exists = list.some((d) => String(d.id) === String(drug.id));
   const next = exists
     ? list.filter((d) => String(d.id) !== String(drug.id))
-    : [{ id: drug.id, trade_name: drug.trade_name, arabic_name: drug.arabic_name, price: drug.price }, ...list];
+    : [snapshot(drug), ...list];
   write(FAV_KEY, next);
   return !exists;
 }
@@ -45,10 +63,7 @@ export function getHistory() {
 
 export function addToHistory(drug) {
   const list = getHistory().filter((d) => String(d.id) !== String(drug.id));
-  write(HIST_KEY, [
-    { id: drug.id, trade_name: drug.trade_name, arabic_name: drug.arabic_name, price: drug.price, at: Date.now() },
-    ...list,
-  ]);
+  write(HIST_KEY, [{ ...snapshot(drug), at: Date.now() }, ...list]);
 }
 
 export function clearHistory() {

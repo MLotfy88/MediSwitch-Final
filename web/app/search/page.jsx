@@ -1,114 +1,176 @@
 import Link from "next/link";
-import { api, formatPrice } from "../../lib/site";
+import { api, formatCount } from "../../lib/site";
+import { categoryName } from "../../lib/catalog";
+import { fallbackCategories } from "../../lib/data";
 import AppHeader from "../../components/AppHeader";
 import { SearchBar, PageFooter } from "../../components/chrome";
+import DrugCard from "../../components/DrugCard";
 import AdSlot from "../../components/AdSlot";
 
 export const runtime = "edge";
 
 export const metadata = {
-  title: "نتائج البحث",
+  title: "Search medicines & prices",
   robots: { index: false },
 };
 
 export default async function SearchPage({ searchParams }) {
   const q = (searchParams.q || "").trim();
+  const category = (searchParams.category || "").trim();
   const page = Math.max(1, parseInt(searchParams.page) || 1);
   let data = { results: [], total: 0, limit: 20 };
   let loadError = null;
-  if (q) {
+
+  if (q || category) {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (category) params.set("category", category);
+    params.set("page", String(page));
     try {
-      data = await api(`/api/web/search?q=${encodeURIComponent(q)}&page=${page}`, 600);
+      data = await api(`/api/web/search?${params.toString()}`, 600);
     } catch (e) {
       loadError = String(e);
     }
   }
-  const totalPages = Math.ceil((data.total || 0) / (data.limit || 20));
+
+  const results = data.results || [];
+  const total = data.total || 0;
+  const limit = data.limit || 20;
+  const totalPages = Math.ceil(total / limit);
+  const categories = fallbackCategories();
+
+  function pageHref(p) {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (category) params.set("category", category);
+    if (p > 1) params.set("page", String(p));
+    const s = params.toString();
+    return s ? `/search?${s}` : "/search";
+  }
 
   return (
     <>
       <AppHeader />
-      <SearchBar defaultValue={q} autoFocus={!q} />
+      <SearchBar defaultValue={q} autoFocus={!q && !category} />
 
-      <main style={{ paddingBottom: 10 }}>
-        {q ? (
-          <div style={{ padding: "6px 16px", fontSize: 12.5, color: "var(--muted-foreground)" }}>
-            {data.total || 0} نتيجة{totalPages > 1 ? ` — صفحة ${page} من ${totalPages}` : ""}
+      <div className="chip-scroll" aria-label="Categories">
+        <Link href="/search" className={`cat-chip ${!category ? "active" : ""}`}>
+          All
+        </Link>
+        {categories.map((cat) => (
+          <Link
+            key={cat.id}
+            href={`/search?category=${encodeURIComponent(cat.id)}`}
+            className={`cat-chip ${category === cat.id ? "active" : ""}`}
+          >
+            {cat.short_name || cat.name}
+          </Link>
+        ))}
+      </div>
+
+      {category && !q ? (
+        <div className="page-title-block" style={{ paddingTop: 0, paddingBottom: 8 }}>
+          <h1 style={{ fontSize: 19 }}>{categoryName(category)}</h1>
+          <p>{total ? `${formatCount(total)} medicines in this category` : "Browse by category"}</p>
+        </div>
+      ) : null}
+
+      {q || category ? (
+        <div className="result-meta">
+          {total ? (
+            <>
+              {formatCount(total)} result{total === 1 ? "" : "s"}
+              {totalPages > 1 ? ` — page ${page} of ${totalPages}` : ""}
+            </>
+          ) : null}
+        </div>
+      ) : null}
+
+      {loadError ? (
+        <div className="error-box">
+          <strong>Could not load results.</strong> {loadError}
+          <div style={{ marginTop: 8 }}>
+            <Link href={pageHref(page)}>Try again</Link> · <Link href="/">Back to home</Link>
           </div>
-        ) : null}
+        </div>
+      ) : null}
 
-        {loadError ? (
-          <div className="section">
-            <div className="error-box">خطأ في تحميل النتائج ({loadError})</div>
+      {!q && !category ? (
+        <>
+          <div className="empty-state" style={{ paddingTop: 22 }}>
+            Search by trade name, Arabic name, or active ingredient — or pick a category above.
           </div>
-        ) : null}
-
-        {!q || !data.results?.length ? null : (
-          <section className="section">
-            <div className="cards-col">
-              {data.results.slice(0, 5).map((drug) => (
-                <Link key={drug.id} href={`/drug/${drug.id}`} className="drug-card">
-                  <div className="name">{drug.trade_name}</div>
-                  <div className="ar-name">{drug.arabic_name}</div>
-                  <div className="company">{drug.company || ""}</div>
-                  <div className="price-row">
-                    <span className="price-now">
-                      {formatPrice(drug.price)} <span className="egp">ج.م</span>
-                    </span>
-                    {drug.old_price && Number(drug.old_price) > 0 ? (
-                      <span className="price-old">{formatPrice(drug.old_price)}</span>
-                    ) : null}
-                  </div>
+          {categories.length ? (
+            <div className="h-scroll" style={{ paddingBottom: 16 }}>
+              {categories.slice(0, 8).map((cat) => (
+                <Link
+                  key={cat.id}
+                  href={`/search?category=${encodeURIComponent(cat.id)}`}
+                  className="cat-card"
+                  style={{
+                    background: "var(--surface)",
+                    borderColor: "var(--border)",
+                  }}
+                >
+                  <span className="cat-name" style={{ marginBottom: 2 }}>
+                    {cat.short_name || cat.name}
+                  </span>
+                  <span className="cat-count">{formatCount(cat.count)} drugs</span>
                 </Link>
               ))}
             </div>
+          ) : null}
+        </>
+      ) : null}
 
-            {/* إعلان بين نتائج البحث — نفس موضع التطبيق */}
-            {data.results.length > 5 ? (
-              <>
-                <AdSlot placement="betweenSearchResults" />
-                <div className="cards-col">
-                  {data.results.slice(5).map((drug) => (
-                    <Link key={drug.id} href={`/drug/${drug.id}`} className="drug-card">
-                      <div className="name">{drug.trade_name}</div>
-                      <div className="ar-name">{drug.arabic_name}</div>
-                      <div className="company">{drug.company || ""}</div>
-                      <div className="price-row">
-                        <span className="price-now">
-                          {formatPrice(drug.price)} <span className="egp">ج.م</span>
-                        </span>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </>
-            ) : null}
+      {results.length ? (
+        <>
+          <section className="cards-col">
+            {results.slice(0, 5).map((drug) => (
+              <DrugCard key={drug.id} drug={drug} />
+            ))}
           </section>
-        )}
 
-        {q && !data.results?.length && !loadError ? (
-          <div className="empty-state">مفيش نتائج لـ「{q}」 — جرّب اسم مختلف أو أقصر.</div>
-        ) : null}
+          {results.length > 5 ? (
+            <>
+              <AdSlot placement="betweenSearchResults" />
+              <section className="cards-col">
+                {results.slice(5).map((drug) => (
+                  <DrugCard key={drug.id} drug={drug} />
+                ))}
+              </section>
+            </>
+          ) : null}
+        </>
+      ) : null}
 
-        <AdSlot placement="searchBottom" />
+      {(q || category) && !results.length && !loadError ? (
+        <div className="empty-state">
+          No results for {q ? `"${q}"` : "this category"}. Try a shorter or different name.
+          <br />
+          <Link href="/search" className="empty-cta">
+            Browse all categories
+          </Link>
+        </div>
+      ) : null}
 
-        {totalPages > 1 ? (
-          <div style={{ display: "flex", gap: 10, justifyContent: "center", padding: "0 16px" }}>
-            {page > 1 ? (
-              <Link className="drug-card" href={`/search?q=${encodeURIComponent(q)}&page=${page - 1}`}>
-                ← السابق
-              </Link>
-            ) : null}
-            {page < totalPages ? (
-              <Link className="drug-card" href={`/search?q=${encodeURIComponent(q)}&page=${page + 1}`}>
-                التالي →
-              </Link>
-            ) : null}
-          </div>
-        ) : null}
+      {totalPages > 1 ? (
+        <div className="pagination">
+          {page > 1 ? (
+            <Link className="page-btn" href={pageHref(page - 1)}>
+              ← Previous
+            </Link>
+          ) : null}
+          {page < totalPages ? (
+            <Link className="page-btn" href={pageHref(page + 1)}>
+              Next →
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
 
-        <PageFooter />
-      </main>
+      <AdSlot placement="searchBottom" />
+      <PageFooter />
     </>
   );
 }

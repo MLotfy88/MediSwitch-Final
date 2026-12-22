@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { SunIcon, MoonIcon } from "./Icons";
 
 export default function ThemeToggle() {
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
 
   useEffect(() => {
     setDark(document.documentElement.classList.contains("dark"));
@@ -20,7 +20,13 @@ export default function ThemeToggle() {
   }
 
   return (
-    <button className="icon-btn" onClick={toggle} aria-label="تبديل الوضع الليلي" title="الوضع الليلي">
+    <button
+      type="button"
+      className="icon-btn"
+      onClick={toggle}
+      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+      title={dark ? "Switch to light mode" : "Switch to dark mode"}
+    >
       {dark ? <SunIcon size={19} /> : <MoonIcon size={19} />}
     </button>
   );

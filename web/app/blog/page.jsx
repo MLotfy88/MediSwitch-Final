@@ -2,7 +2,9 @@ import Link from "next/link";
 import { posts } from "../../lib/posts";
 import AppHeader from "../../components/AppHeader";
 import { PageFooter } from "../../components/chrome";
+import AdSlot from "../../components/AdSlot";
 import { SITE_URL } from "../../lib/site";
+import { BookOpenIcon } from "../../components/Icons";
 
 export const runtime = "edge";
 
@@ -17,23 +19,29 @@ export default function BlogPage() {
   return (
     <>
       <AppHeader />
-      <main className="container" style={{ padding: "26px 16px" }}>
-        <h1 style={{ fontSize: 26, marginBottom: 4 }}>المدونة الطبية</h1>
-        <p style={{ color: "var(--muted-foreground)", marginBottom: 20 }}>
-          معلومات طبية مركزة وموثوقة — بلا حشو وبلا وعود علاجية.
-        </p>
-        <div className="grid">
-          {posts.map((post) => (
-            <Link key={post.slug} href={`/blog/${post.slug}`} className="card">
-              <div className="name">{post.title}</div>
-              <div className="ar-name">{post.excerpt}</div>
-              <div className="meta" style={{ marginTop: 8 }}>
-                {post.date}
-              </div>
-            </Link>
-          ))}
+      <div className="section-head" style={{ paddingTop: 18, marginBottom: 14 }}>
+        <span className="icon-tile tone-green">
+          <BookOpenIcon size={20} />
+        </span>
+        <div className="titles">
+          <h1 style={{ fontSize: 19, fontWeight: 700, lineHeight: 1.2 }}>Medical Blog</h1>
+          <p>Focused, practical guides (Arabic)</p>
         </div>
-      </main>
+      </div>
+      <section className="cards-col">
+        {posts.map((post) => (
+          <Link key={post.slug} href={`/blog/${post.slug}`} className="blog-card" dir="rtl">
+            <div className="blog-title" style={{ fontFamily: "Cairo, sans-serif" }}>
+              {post.title}
+            </div>
+            <div className="blog-excerpt" style={{ fontFamily: "Cairo, sans-serif" }}>
+              {post.excerpt}
+            </div>
+            <div className="blog-date">{post.date}</div>
+          </Link>
+        ))}
+      </section>
+      <AdSlot placement="homeBottom" />
       <PageFooter />
     </>
   );

@@ -3,66 +3,63 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import AppHeader from "../../components/AppHeader";
+import DrugCard from "../../components/DrugCard";
 import { getHistory, clearHistory } from "../../lib/store";
-import { formatPrice } from "../../lib/site";
+import { HistoryIcon, TrashIcon } from "../../components/Icons";
 
 export default function HistoryPage() {
   const [items, setItems] = useState([]);
 
   useEffect(() => {
     setItems(getHistory());
+    function onFocus() {
+      setItems(getHistory());
+    }
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
   }, []);
 
   return (
     <>
       <AppHeader />
-      <main style={{ paddingBottom: 10 }}>
-        <div className="section" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <h2 className="section-title" style={{ marginBottom: 0 }}>
-            🕘 السجل — آخر ما شاهدته
-          </h2>
-          {items.length ? (
-            <button
-              onClick={() => {
-                clearHistory();
-                setItems([]);
-              }}
-              style={{
-                background: "none",
-                border: "1px solid var(--border)",
-                borderRadius: 10,
-                color: "var(--danger)",
-                fontFamily: "inherit",
-                fontSize: 12,
-                padding: "5px 12px",
-                cursor: "pointer",
-              }}
-            >
-              مسح السجل
-            </button>
-          ) : null}
+      <div className="section-head" style={{ paddingTop: 18 }}>
+        <span className="icon-tile tone-blue">
+          <HistoryIcon size={20} />
+        </span>
+        <div className="titles">
+          <h1 style={{ fontSize: 19, fontWeight: 700, lineHeight: 1.2 }}>History</h1>
+          <p>Recently viewed medicines</p>
         </div>
-
         {items.length ? (
-          <section className="section">
-            <div className="cards-col">
-              {items.map((drug) => (
-                <Link key={drug.id} href={`/drug/${drug.id}`} className="drug-card">
-                  <div className="name">{drug.trade_name}</div>
-                  <div className="ar-name">{drug.arabic_name}</div>
-                  <div className="price-row">
-                    <span className="price-now">
-                      {formatPrice(drug.price)} <span className="egp">ج.م</span>
-                    </span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </section>
-        ) : (
-          <div className="empty-state">السجل فاضي — افتح أي دواء وهيتسجل هنا تلقائيًا.</div>
-        )}
-      </main>
+          <button
+            onClick={() => {
+              clearHistory();
+              setItems([]);
+            }}
+            className="see-all"
+            style={{ background: "none", border: "none", cursor: "pointer", color: "var(--danger)" }}
+          >
+            <TrashIcon size={14} />
+            Clear
+          </button>
+        ) : null}
+      </div>
+
+      {items.length ? (
+        <section className="cards-col">
+          {items.map((drug) => (
+            <DrugCard key={drug.id} drug={drug} />
+          ))}
+        </section>
+      ) : (
+        <div className="empty-state">
+          Your history is empty — open any medicine and it will be recorded here automatically.
+          <br />
+          <Link href="/search" className="empty-cta">
+            Find a medicine
+          </Link>
+        </div>
+      )}
     </>
   );
 }

@@ -1,0 +1,323 @@
+{
+ "generated_at": "2026-12-22T20:10:29+00:00",
+ "today_updates": 7342,
+ "total_drugs": 32811,
+ "recent": [
+  {
+   "id": "25997",
+   "trade_name": "Rexsol retinol + c anti-wrinkle treatment cream 60 ml",
+   "arabic_name": "ريكسول ريتينول كريم علاج التجاعيد لشد البشرة 60 مل",
+   "active": "",
+   "company": "Rexsol usa > global health",
+   "price": "209",
+   "old_price": "0",
+   "last_price_update": "2026-12-22",
+   "dosage_form": "Cream",
+   "dosage_form_ar": "كريم",
+   "has_drug_interaction": 0,
+   "has_food_interaction": 0,
+   "has_disease_interaction": 0,
+   "category": "Firming topical.anti-wrinkle"
+  },
+  {
+   "id": "25949",
+   "trade_name": "Aaa-25949",
+   "arabic_name": "ششش-25949",
+   "active": "",
+   "company": "",
+   "price": "1",
+   "old_price": "0",
+   "last_price_update": "2026-12-22",
+   "dosage_form": "",
+   "dosage_form_ar": "",
+   "has_drug_interaction": 0,
+   "has_food_interaction": 0,
+   "has_disease_interaction": 0,
+   "category": ""
+  },
+  {
+   "id": "25948",
+   "trade_name": "Revan cream 50 gm",
+   "arabic_name": "ريفان كريم 50 جم",
+   "active": "Panthenol+bee propolis+tea tree oil+aloe vera+calendula+vitamin c+vitamin e+myrrh+honey+dimethicone",
+   "company": "Hi-care > avano pharma",
+   "price": "65",
+   "old_price": "60",
+   "last_price_update": "2026-12-22",
+   "dosage_form": "Cream",
+   "dosage_form_ar": "كريم",
+   "has_drug_interaction": 0,
+   "has_food_interaction": 0,
+   "has_disease_interaction": 0,
+   "category": "Healing topical"
+  },
+  {
+   "id": "25947",
+   "trade_name": "Aaa-25947",
+   "arabic_name": "ششش-25947",
+   "active": "",
+   "company": "",
+   "price": "1",
+   "old_price": "0",
+   "last_price_update": "2026-12-22",
+   "dosage_form": "",
+   "dosage_form_ar": "",
+   "has_drug_interaction": 0,
+   "has_food_interaction": 0,
+   "has_disease_interaction": 0,
+   "category": ""
+  },
+  {
+   "id": "25943",
+   "trade_name": "Retin a 0.05% gel 30 gm",
+   "arabic_name": "ريتنا 0.05% جل 30جم",
+   "active": "Tretinoin",
+   "company": "Janssen cilag",
+   "price": "22.1",
+   "old_price": "22",
+   "last_price_update": "2026-12-22",
+   "dosage_form": "Gel",
+   "dosage_form_ar": "جل",
+   "has_drug_interaction": 0,
+   "has_food_interaction": 0,
+   "has_disease_interaction": 0,
+   "category": "Anti-acne"
+  },
+  {
+   "id": "25942",
+   "trade_name": "Retin a 0.05% cream 30 gm",
+   "arabic_name": "رتين ايه 0.05% كريم 30 جرام",
+   "active": "Tretinoin",
+   "company": "Janssen cilag",
+   "price": "23.16",
+   "old_price": "23",
+   "last_price_update": "2026-12-22",
+   "dosage_form": "Cream",
+   "dosage_form_ar": "كريم",
+   "has_drug_interaction": 0,
+   "has_food_interaction": 0,
+   "has_disease_interaction": 0,
+   "category": "Anti-acne"
+  },
+  {
+   "id": "25940",
+   "trade_name": "Retarpen 1.2 m.i.u. vial",
+   "arabic_name": "ريتاربين 1.2 وحدة امبول",
+   "active": "Benzathine penicillin g",
+   "company": "Sandoz > october pharma",
+   "price": "10.5",
+   "old_price": "11",
+   "last_price_update": "2026-12-22",
+   "dosage_form": "Vial",
+   "dosage_form_ar": "فيال",
+   "has_drug_interaction": 0,
+   "has_food_interaction": 0,
+   "has_disease_interaction": 0,
+   "category": "Antibiotic"
+  },
+  {
+   "id": "25939",
+   "trade_name": "Retadel 250mg 20 caps",
+   "arabic_name": "ريتاديل 250مجم 20 كبسول",
+   "active": "Penicillamine",
+   "company": "Delta pharma",
+   "price": "26.4",
+   "old_price": "26",
+   "last_price_update": "2026-12-22",
+   "dosage_form": "Capsules",
+   "dosage_form_ar": "كبسولات",
+   "has_drug_interaction": 0,
+   "has_food_interaction": 0,
+   "has_disease_interaction": 0,
+   "category": "Antirheumatic agent.wilson s disease.antidote chelating agent"
+  }
+ ],
+ "categories": [
+  {
+   "id": "dermatology",
+   "name": "Dermatology",
+   "short_name": "Derma",
+   "count": 4292
+  },
+  {
+   "id": "nutrition",
+   "name": "Nutrition",
+   "short_name": "Nutrition",
+   "count": 3557
+  },
+  {
+   "id": "anti_infective",
+   "name": "Anti Infective",
+   "short_name": "Anti Inf.",
+   "count": 3018
+  },
+  {
+   "id": "cardiovascular",
+   "name": "Cardiovascular",
+   "short_name": "Cardio",
+   "count": 2004
+  },
+  {
+   "id": "gastroenterology",
+   "name": "Gastroenterology",
+   "short_name": "GIT",
+   "count": 1559
+  },
+  {
+   "id": "respiratory",
+   "name": "Respiratory",
+   "short_name": "Resp.",
+   "count": 1499
+  },
+  {
+   "id": "pain_relief",
+   "name": "Pain Relief",
+   "short_name": "Pain",
+   "count": 1166
+  },
+  {
+   "id": "neurology",
+   "name": "Neurology",
+   "short_name": "Neuro",
+   "count": 1030
+  },
+  {
+   "id": "endocrinology",
+   "name": "Endocrinology",
+   "short_name": "Endo",
+   "count": 915
+  },
+  {
+   "id": "psychiatric",
+   "name": "Psychiatric",
+   "short_name": "Psych",
+   "count": 764
+  },
+  {
+   "id": "orthopedics",
+   "name": "Orthopedics",
+   "short_name": "Ortho",
+   "count": 629
+  },
+  {
+   "id": "hematology",
+   "name": "Hematology",
+   "short_name": "Blood",
+   "count": 544
+  },
+  {
+   "id": "oncology",
+   "name": "Oncology",
+   "short_name": "Onco",
+   "count": 496
+  },
+  {
+   "id": "gynecology",
+   "name": "Gynecology",
+   "short_name": "Gyna",
+   "count": 484
+  },
+  {
+   "id": "ophthalmology",
+   "name": "Ophthalmology",
+   "short_name": "Eye",
+   "count": 341
+  },
+  {
+   "id": "immunology",
+   "name": "Immunology",
+   "short_name": "Immune",
+   "count": 265
+  },
+  {
+   "id": "urology",
+   "name": "Urology",
+   "short_name": "Uro",
+   "count": 146
+  }
+ ],
+ "high_risk": [
+  {
+   "name": "clozapine",
+   "count": 813
+  },
+  {
+   "name": "clomipramine",
+   "count": 704
+  },
+  {
+   "name": "efavirenz",
+   "count": 673
+  },
+  {
+   "name": "carbamazepine",
+   "count": 671
+  },
+  {
+   "name": "aripiprazole",
+   "count": 660
+  },
+  {
+   "name": "citalopram",
+   "count": 658
+  },
+  {
+   "name": "amiodarone",
+   "count": 638
+  },
+  {
+   "name": "dasatinib",
+   "count": 637
+  },
+  {
+   "name": "amitriptyline",
+   "count": 630
+  },
+  {
+   "name": "prochlorperazine",
+   "count": 629
+  }
+ ],
+ "food_interactions": [
+  {
+   "name": "alcohol",
+   "count": 1858
+  },
+  {
+   "name": "grapefruit juice",
+   "count": 415
+  },
+  {
+   "name": "food high in potassium",
+   "count": 108
+  },
+  {
+   "name": "high-fat foods",
+   "count": 99
+  },
+  {
+   "name": "coffee",
+   "count": 68
+  },
+  {
+   "name": "green tea",
+   "count": 49
+  },
+  {
+   "name": "tyrosine-rich foods",
+   "count": 43
+  },
+  {
+   "name": "cola",
+   "count": 43
+  },
+  {
+   "name": "dairy products",
+   "count": 33
+  },
+  {
+   "name": "orange juice",
+   "count": 25
+  }
+ ]
+}
