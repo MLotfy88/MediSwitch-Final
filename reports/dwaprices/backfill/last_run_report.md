@@ -1,37 +1,37 @@
-## Full Catalog Backfill Report — 2026-12-22T21:32:25+00:00
+## Full Catalog Backfill Report — 2026-12-22T21:59:56+00:00
 
 - **Mode:** `production`
-- **Swept IDs this run:** 400 (29201 → 29600 priority)
+- **Swept IDs this run:** 400 (29601 → 30000 priority)
 - **Fetched OK:** 400
 - **Not found (404, skipped permanently):** 0
 - **Failed (will retry):** 0
-- **Inserted into meds.csv:** 48
-- **Updated in meds.csv:** 352 (real price changes: 110 | metadata enrichment only: 242)
+- **Inserted into meds.csv:** 42
+- **Updated in meds.csv:** 358 (real price changes: 119 | metadata enrichment only: 239)
 - **Unchanged:** 0
-- **Captured total (Excel rows):** 29600
-- **Next cursor:** 29601 of 50000 | **Remaining to visit:** 20400 | **Generation:** 1
-- **CSV rows:** 33212 | **Core DB:** 33212 | **D1:** None
+- **Captured total (Excel rows):** 30000
+- **Next cursor:** 30001 of 50000 | **Remaining to visit:** 20000 | **Generation:** 1
+- **CSV rows:** 33254 | **Core DB:** 33254 | **D1:** None
 - **CSV round-trip verify:** `ok` (400 rows)
 - **D1 round-trip verify:** `error: D1 query failed: HTTP 400 {'messages': [], 'result': [], 'success': False, 'errors': [{'code': 7500, 'message': "Your account has exceeded D1's free tier daily row read limit. Upgrade to a paid plan or wait until tomorrow (midnight UTC) to continue. See https://developers.cloudflare.com/d1/platform/limits/ for more details."}]}` (0 rows)
-- **D1 sync:** `error` (retried pending: 0, queued for retry: 16400)
-- **Excel catalog:** written (29600 rows)
+- **D1 sync:** `error` (retried pending: 0, queued for retry: 16800)
+- **Excel catalog:** written (30000 rows)
 
 ### Sample of this run (15 of 400)
 
 | Status | ID | Name | Price before | Price after | Old price | Last update |
 |---|---:|---|---:|---:|---:|---|
-| price-change | 29201 | Vetomikacin 500mg/2ml i.m./i.v. vial / فيتوميكاسين 500مجم/2مل فيال | 17 | 16.5 | 14.25 | 2026-12-22 |
-| metadata-update | 29202 | Vetosimvameb 10/20mg 10 tabs / فيتوسيمفاميب 10/20مجم 10 اقراص | 24 | 24 | 0 | 2022-07-09 |
-| price-change | 29203 | Vetosimvameb 10/40mg 10 tabs / فيتوسيمفاميب 10/40مجم 10 اقراص | 27 | 26.83 | 27 | 2026-12-22 |
-| metadata-update | 29204 | Vetovancin 1 gm i.v. vial / فيتوفانسين 1جم فيال | 176 | 176 | 123 | 2024-12-15 |
-| price-change | 29205 | Vetovate-c cream 15 gm / فيتوفيت سي كريم15 جم | 7 | 6.75 | 7 | 2026-12-22 |
-| price-change | 29206 | Vetovate-n cream 15 gm / فيتوفيت ان كريم 15 جم | 7 | 6.75 | 7 | 2026-12-22 |
-| price-change | 29207 | Vetovate-n oint 15 gm / فيتوفيت ان مرهم 15 جم | 7 | 6.75 | 7 | 2026-12-22 |
-| price-change | 29208 | Vetoyagra 100 mg 15 f.c. tabs / فيتوياجرا 100مجم 15 اقراص | 56 | 56.25 | 56.25 | 2026-12-22 |
-| metadata-update | 29209 | Vetoyagra 100mg 6 f.c. tabs / فيتوياجرا 100مجم 6 اقراص | 33 | 33 | 18.75 | 2024-04-30 |
-| metadata-update | 29210 | Vetoyagra 50 mg 5 f.c. tabs / فيتوياجرا 50مجم 5 اقراص | 15 | 15 | 0 | 2022-06-28 |
-| metadata-update | 29211 | Vevtex massage gel 50 gm / فيفتكس جل مساج 50جم | 26 | 26 | 0 | 2022-07-12 |
-| metadata-update | 29212 | Vexamod 150mg sr 10 caps / فيكسامود 150مجم 10 كبسولات | 39 | 39 | 0 | 2022-07-20 |
-| metadata-update | 29213 | Vexamod 37.5mg 10 s.r. caps / فيكسامود 37.5مجم 10 كبسولات | 20 | 20 | 0 | 2022-07-16 |
-| metadata-update | 29214 | Vexamod 75mg sr 10 caps / فيكسامود 75مجم 10 كبسولات | 30 | 30 | 0 | 2022-07-08 |
-| new | 29215 | Vexidogrel 75 mg 30 f.c. tab / فيكسيدوجريل 75مجم 30 قرص |  | 87 | 0 | 2026-12-22 |
+| new | 29601 | Aaa-29601 / ششش-29601 |  | 1 | 0 | 2026-12-22 |
+| metadata-update | 29602 | Votriaxone 1 gm i.m vial / فوترياكسون 1جرام فيال عضل | 56 | 56 | 39 | 2024-12-08 |
+| metadata-update | 29603 | Votriaxone 500 mg i.m vial / فوترياكسون 500مجم حقن عضل فيال | 46 | 46 | 32 | 2025-06-19 |
+| metadata-update | 29604 | Votrient 200 mg 30 f.c. tab / فوترينت 200مجم 30 اقراص | 4,641 | 4641 | 2380 | 2024-11-04 |
+| metadata-update | 29605 | Votrient 400mg 30 f.c. tab / فوترينت 400مجم 30 قرص | 9,281 | 9281 | 4387 | 2024-11-06 |
+| metadata-update | 29606 | Voxazoldin 2mg/ml iv inf. vial 300 ml / فوكسازولدين 2مجم/مل فيال 300 مل حقن وريد | 255 | 255 | 120 | 2024-12-07 |
+| metadata-update | 29607 | Voxazoldin 2mg/ml iv inf. vial 100 ml / فوكسازولدين 2مجم/مل فيال حقن وريدي 100 م | 127 | 127 | 88.5 | 2024-12-07 |
+| metadata-update | 29608 | Voxazoldin 600 mg 10 f.c. tablets / فوكسازولدين 600مجم 10 قرص | 149 | 149 | 97.5 | 2024-12-07 |
+| price-change | 29609 | Aaa-29609 / ششش-29609 | 56 | 1 | 56 | 2026-12-22 |
+| price-change | 29610 | Aaa-29610 / ششش-29610 | 48 | 1 | 48 | 2026-12-22 |
+| price-change | 29611 | Vucefetax 1 gm i.m./i.v. vial / فوسيفتاكس 1جم فيال | 14 | 13.5 | 14 | 2026-12-22 |
+| metadata-update | 29612 | Vudinine 100 mg 10 f.c. tabs / فودينين 100مجم 10 اقراص | 30 | 30 | 0 | 2022-07-15 |
+| metadata-update | 29613 | Vulga cream 30 gm / فولجا كريم 30 جرام | 85 | 85 | 75 | 2026-03-04 |
+| metadata-update | 29614 | Wakefinate 150 mg 10 tab / واكفينات 150مجم 10 اقراص | 32 | 32 | 0 | 2022-08-02 |
+| metadata-update | 29615 | Wakefinate 50 mg 30 tab / واكفينات 50مجم 30 اقراص | 69 | 69 | 0 | 2022-07-28 |
