@@ -16,9 +16,12 @@ import {
   SkullIcon,
   AppleIcon,
   SparklesIcon,
+  BookOpenIcon,
+  SearchIcon,
 } from "../components/Icons";
 
 export const runtime = "edge";
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "أسعار الأدوية في مصر — ابحث عن أي دواء وبدائله | MediSwitch",
@@ -58,6 +61,20 @@ export default async function HomePage() {
           <div className="title">Calculator</div>
           <div className="sub">Calculate dosage</div>
         </Link>
+        <Link href="/blog" className="tool-card tool-green">
+          <span className="tile">
+            <BookOpenIcon size={22} />
+          </span>
+          <div className="title">Medical Blog</div>
+          <div className="sub">Guides &amp; tips</div>
+        </Link>
+        <Link href="/search" className="tool-card tool-teal">
+          <span className="tile">
+            <SearchIcon size={22} />
+          </span>
+          <div className="title">Browse All</div>
+          <div className="sub">{formatCount(totalDrugs)} medicines</div>
+        </Link>
       </div>
 
       {categories.length ? (
@@ -92,67 +109,69 @@ export default async function HomePage() {
 
       <GridDivider />
 
-      {highRisk.length ? (
-        <section aria-label="High Risk Ingredients" style={{ marginBottom: 18 }}>
-          <SectionHeader
-            icon={<AlertTriangleIcon size={20} />}
-            tone="red"
-            title="High Risk Ingredients"
-            subtitle="Drugs with known interactions"
-            actionHref="/interactions"
-          />
-          <div className="h-scroll">
-            {highRisk.map((item) => (
-              <Link
-                key={item.name}
-                href={`/search?q=${encodeURIComponent(item.name)}`}
-                className="risk-card risk-red"
-              >
-                <span className="risk-tile">
-                  <SkullIcon size={21} />
-                </span>
-                <span className="risk-name">{item.name}</span>
-                <span className="risk-sub">Active Ingredient</span>
-                <span className="risk-pill">
-                  <AlertTriangleIcon size={11} />
-                  <span>{formatCount(item.count)} interactions</span>
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      ) : null}
+      <div className="home-split">
+        {highRisk.length ? (
+          <section aria-label="High Risk Ingredients" style={{ marginBottom: 18 }}>
+            <SectionHeader
+              icon={<AlertTriangleIcon size={20} />}
+              tone="red"
+              title="High Risk Ingredients"
+              subtitle="Drugs with known interactions"
+              actionHref="/interactions"
+            />
+            <div className="h-scroll">
+              {highRisk.map((item) => (
+                <Link
+                  key={item.name}
+                  href={`/search?q=${encodeURIComponent(item.name)}`}
+                  className="risk-card risk-red"
+                >
+                  <span className="risk-tile">
+                    <SkullIcon size={21} />
+                  </span>
+                  <span className="risk-name">{item.name}</span>
+                  <span className="risk-sub">Active Ingredient</span>
+                  <span className="risk-pill">
+                    <AlertTriangleIcon size={11} />
+                    <span>{formatCount(item.count)} interactions</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
-      {food.length ? (
-        <section aria-label="Food Interactions" style={{ marginBottom: 18 }}>
-          <SectionHeader
-            icon={<AppleIcon size={20} />}
-            tone="amber"
-            title="Food Interactions"
-            subtitle="Drugs requiring dietary caution"
-            actionHref="/interactions"
-          />
-          <div className="h-scroll">
-            {food.map((item) => (
-              <Link
-                key={item.name}
-                href={`/search?q=${encodeURIComponent(item.name)}`}
-                className="risk-card risk-amber"
-              >
-                <span className="risk-tile">
-                  <AlertTriangleIcon size={21} />
-                </span>
-                <span className="risk-name">{item.name}</span>
-                <span className="risk-sub">Interacts w/ Food</span>
-                <span className="risk-pill">
-                  <AlertTriangleIcon size={11} />
-                  <span>{formatCount(item.count)} interactions</span>
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      ) : null}
+        {food.length ? (
+          <section aria-label="Food Interactions" style={{ marginBottom: 18 }}>
+            <SectionHeader
+              icon={<AppleIcon size={20} />}
+              tone="amber"
+              title="Food Interactions"
+              subtitle="Drugs requiring dietary caution"
+              actionHref="/interactions"
+            />
+            <div className="h-scroll">
+              {food.map((item) => (
+                <Link
+                  key={item.name}
+                  href={`/search?q=${encodeURIComponent(item.name)}`}
+                  className="risk-card risk-amber"
+                >
+                  <span className="risk-tile">
+                    <AlertTriangleIcon size={21} />
+                  </span>
+                  <span className="risk-name">{item.name}</span>
+                  <span className="risk-sub">Interacts w/ Food</span>
+                  <span className="risk-pill">
+                    <AlertTriangleIcon size={11} />
+                    <span>{formatCount(item.count)} interactions</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ) : null}
+      </div>
 
       {recent.length ? (
         <section aria-label="Recently Added">

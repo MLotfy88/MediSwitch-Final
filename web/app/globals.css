@@ -22,6 +22,7 @@
   --warning: #d97706;
   --warning-soft: #fdf3e2;
   --nav-height: 74px;
+  --header-h: 81px;
   --radius: 20px;
   --shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
 }
@@ -59,11 +60,12 @@ html {
 }
 
 body {
-  background: var(--page);
+  background: var(--background);
   color: var(--foreground);
   font-family: "Inter", "Cairo", system-ui, -apple-system, "Segoe UI", sans-serif;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 a {
@@ -86,19 +88,18 @@ img {
   unicode-bidi: plaintext;
 }
 
-/* ============ App shell (phone-like, centered on desktop) ============ */
+/* ============ App shell (full-width responsive site) ============ */
 .app-shell {
-  max-width: 480px;
-  margin: 0 auto;
+  width: 100%;
   min-height: 100dvh;
   background: var(--background);
   display: flex;
   flex-direction: column;
   position: relative;
-  box-shadow: 0 0 60px rgba(0, 0, 0, 0.28);
 }
 .app-body {
   flex: 1;
+  width: 100%;
   padding-bottom: calc(var(--nav-height) + 22px + env(safe-area-inset-bottom));
   overflow-x: hidden;
 }
@@ -167,6 +168,9 @@ img {
   align-items: center;
   gap: 4px;
   position: relative;
+}
+.desktop-nav {
+  display: none;
 }
 .icon-btn {
   background: transparent;
@@ -391,6 +395,36 @@ html:not(.dark) .tool-blue {
 }
 html:not(.dark) .tool-blue .tile {
   background: #d8e7fd;
+}
+.tool-green {
+  background: #10251c;
+  border-color: #1e4a35;
+}
+.tool-green .tile {
+  background: #173b2b;
+  color: #4ade80;
+}
+.tool-teal {
+  background: #0f2429;
+  border-color: #1c4a53;
+}
+.tool-teal .tile {
+  background: #16383f;
+  color: #2eaeb7;
+}
+html:not(.dark) .tool-green {
+  background: #eefbf3;
+  border-color: #b9e8cb;
+}
+html:not(.dark) .tool-green .tile {
+  background: #d5f3e1;
+}
+html:not(.dark) .tool-teal {
+  background: #ecf9fa;
+  border-color: #b5e4e8;
+}
+html:not(.dark) .tool-teal .tile {
+  background: #d2f0f3;
 }
 
 /* ============ Section headers ============ */
@@ -763,7 +797,6 @@ html:not(.dark) .form-chip {
   left: 50%;
   transform: translateX(-50%);
   width: 100%;
-  max-width: 480px;
   background: var(--surface);
   border-top: 1px solid var(--border);
   display: flex;
@@ -866,7 +899,7 @@ html:not(.dark) .bottom-nav a {
   padding: 9px 14px;
   scrollbar-width: none;
   position: sticky;
-  top: 0;
+  top: var(--header-h);
   z-index: 40;
 }
 .tabs-bar::-webkit-scrollbar {
@@ -995,6 +1028,9 @@ html:not(.dark) .bottom-nav a {
   font-weight: 700;
   margin-bottom: 5px;
   color: var(--foreground);
+}
+.profile-about {
+  margin: 0 16px 12px;
 }
 
 table.data-table {
@@ -1536,4 +1572,291 @@ table.data-table td.price-cell {
 }
 .page-footer .footer-links a {
   color: var(--primary);
+}
+
+/* ============================================================
+   Responsive website layout (tablet / desktop)
+   Mobile keeps the app-like single column + bottom navigation.
+   ============================================================ */
+
+.home-split {
+  display: block;
+}
+
+@media (min-width: 700px) {
+  .cards-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 14px;
+    align-items: stretch;
+  }
+  .h-scroll {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 12px;
+    overflow-x: visible;
+    padding-bottom: 10px;
+  }
+  .cat-card,
+  .risk-card {
+    width: auto;
+    flex-shrink: 1;
+  }
+  .chip-scroll {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
+
+@media (min-width: 960px) {
+  :root {
+    --header-h: 71px;
+  }
+
+  .app-body {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 24px 48px;
+    overflow-x: visible;
+  }
+
+  /* Bottom navigation becomes a top navigation bar on desktop */
+  .bottom-nav {
+    display: none;
+  }
+
+  /* Full-bleed sticky header; inner content aligns with the 1272px grid */
+  .app-header {
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    padding: 12px max(24px, calc(50vw - 636px));
+    gap: 18px;
+  }
+  .brand {
+    flex: 0 0 auto;
+  }
+  .brand-logo {
+    width: 46px;
+    height: 46px;
+  }
+  .brand-title {
+    font-size: 20px;
+  }
+  .desktop-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+  }
+  .desktop-nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s;
+  }
+  .desktop-nav a:hover {
+    background: var(--surface-2);
+    color: var(--foreground);
+  }
+  .desktop-nav a.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .header-actions {
+    margin-left: 10px;
+  }
+  .notif-pop {
+    width: 300px;
+  }
+
+  /* Home */
+  .search-card {
+    margin: 22px 0 16px;
+    min-height: 64px;
+  }
+  .search-card input {
+    font-size: 16.5px;
+  }
+  .updates-banner {
+    margin: 0 0 20px;
+    padding: 16px 20px;
+  }
+  .tools-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    padding: 0 0 26px;
+  }
+  .tool-card {
+    padding: 18px;
+  }
+  .section-head {
+    padding: 0;
+    margin-bottom: 14px;
+  }
+  .section-head h2 {
+    font-size: 21px;
+  }
+  .grid-divider {
+    padding: 6px 0 24px;
+  }
+  .h-scroll {
+    padding: 2px 0 10px;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+  .cat-card {
+    padding: 16px 14px;
+  }
+  .risk-card {
+    padding: 16px;
+  }
+  .home-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .home-split .h-scroll {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  }
+  .home-split section {
+    margin-bottom: 0 !important;
+  }
+  .cards-col {
+    padding: 0;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 16px;
+  }
+  .drug-card-modern {
+    padding: 18px;
+  }
+
+  /* Generic inner pages */
+  .page-title-block {
+    padding: 22px 0 14px;
+  }
+  .result-meta,
+  .chips-row,
+  .picker-list,
+  .chip-scroll,
+  .pagination {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .calc-wrap {
+    padding: 0;
+  }
+  .tool-page {
+    max-width: 920px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .tool-page .section-head,
+  .tool-page .calc-wrap {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .tool-page .cards-col {
+    padding: 0;
+  }
+  .tool-page .picker-search {
+    margin: 0 0 12px;
+  }
+  .tool-intro {
+    padding: 0 0 14px !important;
+    font-size: 13.5px !important;
+    max-width: 720px;
+  }
+  .narrow-page {
+    max-width: 880px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .narrow-page .page-title-block,
+  .narrow-page .section-head {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .narrow-page .profile-card,
+  .narrow-page .menu-list,
+  .narrow-page .disclaimer,
+  .narrow-page .prose-box {
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .ad-slot {
+    margin: 18px 0;
+  }
+  .disclaimer {
+    margin: 16px 0;
+  }
+  .error-box {
+    margin: 0;
+  }
+  .empty-state {
+    padding: 48px 24px;
+  }
+  .page-footer {
+    padding: 18px 0 10px;
+  }
+
+  /* Medicine details */
+  .details-header {
+    padding: 14px 0;
+    background: transparent;
+    border-bottom: none;
+  }
+  .details-header .name {
+    font-size: 18px;
+  }
+  .tabs-bar {
+    padding: 10px 0;
+    background: var(--background);
+  }
+  .tab-btn {
+    font-size: 13.5px;
+    padding: 9px 15px;
+  }
+  .tab-panel {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 22px 0 0;
+  }
+  .info-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .price-card {
+    padding: 18px 20px;
+  }
+  .price-card .price-big {
+    font-size: 30px;
+  }
+  table.data-table {
+    font-size: 13.5px;
+  }
+  table.data-table th,
+  table.data-table td {
+    padding: 11px 14px;
+  }
+
+  /* Blog */
+  .article {
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 30px 0 10px;
+  }
+  .article h1 {
+    font-size: 30px;
+    line-height: 1.45;
+  }
+  .article p {
+    font-size: 16px;
+    line-height: 2.05;
+  }
 }

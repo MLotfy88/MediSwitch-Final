@@ -94,7 +94,7 @@ export default function InteractionChecker() {
 
   return (
     <div>
-      <form onSubmit={searchDrugs} className="search-card" style={{ margin: "0 16px 12px" }}>
+      <form onSubmit={searchDrugs} className="search-card picker-search" style={{ margin: "0 16px 12px" }}>
         <SearchIcon size={21} />
         <input
           value={query}

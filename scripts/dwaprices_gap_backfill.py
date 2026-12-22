@@ -41,6 +41,7 @@ from dwaprices_common import (
     utc_now_iso,
     write_json_atomic,
 )
+from dwaprices_web_cache import push_web_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 STATE_DIR = ROOT / "reports" / "dwaprices" / "backfill"
@@ -50,6 +51,7 @@ DEFAULT_EXCEL = STATE_DIR / "dwaprices_full_catalog.xlsx"
 DEFAULT_HISTORY = STATE_DIR / "catalog_history.json"
 DEFAULT_REPORT = STATE_DIR / "last_run_report.md"
 DEFAULT_SUMMARY = STATE_DIR / "last_run_summary.json"
+DEFAULT_D1_PENDING = STATE_DIR / "d1_pending.json"
 RAW_HISTORY = ROOT / "reports" / "dwaprices" / "gap_raw_history.jsonl"
 
 MAX_ATTEMPTS = 3
@@ -127,13 +129,21 @@ def d1_execute(sql: str, params: list[Any] | None = None) -> list[Any]:
 
 
 def d1_total() -> int | None:
+    """Cheap D1 drug count from the precomputed app_config cache (1 row read).
+
+    ``SELECT COUNT(*) FROM drugs`` scans the whole table (~33k rows read) on
+    every run, which alone burns ~1.5M of the 5M daily free-tier reads. The
+    sweeper/reconciler keep ``web_cache.stats.total_drugs`` current instead.
+    """
     try:
-        rows = d1_execute("SELECT COUNT(*) AS n FROM drugs")
+        rows = d1_execute("SELECT value FROM app_config WHERE key = 'web_cache'")
         if not rows:
             return None
         first = rows[0]
-        value = first["n"] if isinstance(first, dict) else first[0]
-        return int(value)
+        raw = first.get("value") if isinstance(first, dict) else first[0]
+        data = json.loads(raw or "{}")
+        value = (data.get("stats") or {}).get("total_drugs")
+        return int(value) if value is not None else None
     except Exception:
         return None
 
@@ -361,6 +371,9 @@ def write_report(path: Path, summary: dict[str, Any]) -> None:
         f"({summary.get('csv_verify_checked', 0)} rows)",
         f"- **D1 round-trip verify:** `{summary.get('d1_verify_status', 'N/A')}` "
         f"({summary.get('d1_verify_checked', 0)} rows)",
+        f"- **D1 sync:** `{(summary.get('d1_sync') or {}).get('status', 'N/A')}` "
+        f"(retried pending: {(summary.get('d1_sync') or {}).get('retried_pending', 0)}, "
+        f"queued for retry: {(summary.get('d1_sync') or {}).get('pending', 0)})",
         f"- **Excel catalog:** {summary.get('excel_status', 'not written')}",
     ]
     if failures:
@@ -418,6 +431,8 @@ def main() -> int:
                         default=ROOT / "assets" / "database" / "mediswitch.db")
     parser.add_argument("--d1", action="store_true")
     parser.add_argument("--require-d1", action="store_true")
+    parser.add_argument("--d1-pending", type=Path, default=DEFAULT_D1_PENDING,
+                        help="Queue of IDs whose D1 upsert failed; retried next run")
     parser.add_argument("--state", type=Path, default=DEFAULT_STATE)
     parser.add_argument("--captured", type=Path, default=DEFAULT_CAPTURED)
     parser.add_argument("--excel", type=Path, default=DEFAULT_EXCEL)
@@ -617,9 +632,61 @@ def main() -> int:
         if all_changed or args.sync_sqlite:
             sqlite_report = applier.sync_sqlite()
         if args.d1:
-            d1_report = sync_rows_to_d1(
-                applier.changed_rows(all_changed), required=args.require_d1
-            )
+            # Retry IDs whose D1 upsert failed in an earlier run (quota/outage)
+            # together with this run's changes; newest CSV values always win.
+            pending_doc = read_json(args.d1_pending, {"ids": []})
+            pending_ids = [str(item) for item in (pending_doc.get("ids") or [])]
+            sync_ids: list[str] = []
+            seen_ids: set[str] = set()
+            for source_id in pending_ids + [str(item) for item in all_changed]:
+                if source_id in applier.index and source_id not in seen_ids:
+                    seen_ids.add(source_id)
+                    sync_ids.append(source_id)
+            try:
+                d1_report = sync_rows_to_d1(
+                    applier.changed_rows(sync_ids), required=args.require_d1
+                )
+                d1_report["retried_pending"] = len(pending_ids)
+                d1_report.pop("ids", None)
+                if d1_report.get("status") in ("synced", "no_changes"):
+                    write_json_atomic(
+                        args.d1_pending,
+                        {"ids": [], "updated_at": utc_now_iso()},
+                    )
+                    # Refresh the single-row home cache (stats/recent/categories)
+                    # so the web worker never has to scan the drugs table.
+                    d1_report["web_cache"] = push_web_cache(applier.rows)
+                else:
+                    # Missing token etc: keep the queue for the next real sync.
+                    write_json_atomic(
+                        args.d1_pending,
+                        {"ids": sync_ids, "updated_at": utc_now_iso()},
+                    )
+                    d1_report["pending"] = len(sync_ids)
+            except Exception as error:
+                if args.require_d1:
+                    raise
+                remaining = [
+                    source_id for source_id in sync_ids if source_id in applier.index
+                ]
+                write_json_atomic(
+                    args.d1_pending,
+                    {
+                        "ids": remaining,
+                        "updated_at": utc_now_iso(),
+                        "last_error": str(error)[:500],
+                    },
+                )
+                d1_report = {
+                    "status": "error",
+                    "error": str(error)[:500],
+                    "pending": len(remaining),
+                    "batches": 0,
+                }
+                print(
+                    f"WARN: D1 sync failed ({error}); "
+                    f"{len(remaining)} IDs queued in {args.d1_pending}"
+                )
 
     if args.apply:
         csv_verify = verify_csv_roundtrip(args.meds, expected_by_id)

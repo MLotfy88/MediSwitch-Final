@@ -8,6 +8,7 @@ import {
     SPECIALTY_BY_ID,
     mapCategoryToSpecialty,
 } from './category_mapper.js';
+import { WEB_FOOD_INTERACTIONS, WEB_HIGH_RISK } from './web_static.js';
 
 // ==========================================
 // CORS Headers
@@ -21,7 +22,7 @@ const corsHeaders = {
 // ==========================================
 // Response Helpers
 // ==========================================
-function jsonResponse(data, status = 200) {
+function jsonResponse(data, status = 200, cacheSeconds = 0) {
     return new Response(JSON.stringify({
         success: true,
         ...data,
@@ -30,7 +31,10 @@ function jsonResponse(data, status = 200) {
         status,
         headers: {
             'Content-Type': 'application/json',
-            ...corsHeaders
+            ...corsHeaders,
+            ...(cacheSeconds > 0
+                ? { 'Cache-Control': `public, max-age=${cacheSeconds}, s-maxage=${cacheSeconds}` }
+                : {})
         }
     });
 }
@@ -202,6 +206,7 @@ export default {
             }
 
             // Public Web (SEO site) Read API
+            if (path === '/api/web/home' && method === 'GET') return handleWebHome(DB);
             if (path === '/api/web/recent' && method === 'GET') return handleWebRecent(DB, url);
             if (path === '/api/web/popular' && method === 'GET') return handleWebPopular(DB, url);
             if (path.startsWith('/api/web/drug/') && method === 'GET') return handleWebDrug(DB, path);
@@ -290,18 +295,37 @@ export default {
 async function handleSyncVersion(DB) {
     if (!DB) return errorResponse('Database not configured', 500);
     try {
-        const result = await DB.prepare(`
-            SELECT 
-                MAX(updated_at) as last_update,
-                MAX(CAST(strftime('%s', updated_at, 'unixepoch') AS INTEGER)) as version_timestamp
-            FROM drugs
-        `).first();
-        const lastUpdate = result.last_update || '2024-06-01 00:00:00';
-        const timestamp = Number(result.version_timestamp) || 0;
+        // Prefer the single-row precomputed cache (1 row read, zero scans).
+        const cache = await readWebCache(DB);
+        const cached = Number(cache && cache.sync_version);
+        if (Number.isFinite(cached) && cached > 0) {
+            return jsonResponse({
+                version: Math.floor(cached),
+                lastUpdate: cache.generated_at || new Date(cached * 1000).toISOString(),
+                timestamp: Math.floor(Date.now() / 1000)
+            });
+        }
+
+        // Cold cache fallback: read the newest updated_at.
+        const result = await DB.prepare(
+            'SELECT updated_at FROM drugs ORDER BY updated_at DESC LIMIT 1'
+        ).first();
+        const raw = result ? result.updated_at : null;
+        let timestamp = 0;
+        if (raw !== null && raw !== undefined && raw !== '') {
+            const numeric = Number(raw);
+            if (Number.isFinite(numeric) && numeric > 0) {
+                timestamp = Math.floor(numeric);
+            } else {
+                const text = String(raw).replace(' ', 'T');
+                const parsed = Date.parse(text.endsWith('Z') ? text : `${text}Z`);
+                timestamp = Number.isFinite(parsed) ? Math.floor(parsed / 1000) : 0;
+            }
+        }
 
         return jsonResponse({
             version: timestamp, // Flutter expects this as the version/timestamp
-            lastUpdate: lastUpdate,
+            lastUpdate: raw || '2024-06-01 00:00:00',
             timestamp: Math.floor(Date.now() / 1000)
         });
     } catch (e) {
@@ -833,8 +857,9 @@ async function handleSyncDrugs(request, DB) {
         let query = 'SELECT * FROM drugs';
         const params = [];
         if (since > 0) {
-            // Compare using unix epoch to match App's integer timestamp
-            query += " WHERE CAST(strftime('%s', updated_at, 'unixepoch') AS INTEGER) > ?";
+            // updated_at is stored as a unix epoch integer; comparing the raw
+            // column lets idx_updated_at serve incremental syncs cheaply.
+            query += ' WHERE updated_at > ?';
             params.push(since);
         }
         query += ' ORDER BY id';
@@ -848,7 +873,7 @@ async function handleSyncDrugs(request, DB) {
         let countQuery = 'SELECT COUNT(*) as total FROM drugs';
         const countParams = [];
         if (since > 0) {
-            countQuery += " WHERE CAST(strftime('%s', updated_at, 'unixepoch') AS INTEGER) > ?";
+            countQuery += ' WHERE updated_at > ?';
             countParams.push(since);
         }
         const countResult = await DB.prepare(countQuery).bind(...countParams).first();
@@ -1358,37 +1383,63 @@ async function handleGetInteractions(request, DB) {
     if (!DB) return errorResponse('Database not configured', 500);
 
     const url = new URL(request.url);
-    const page = parseInt(url.searchParams.get('page') || '1');
-    const limit = parseInt(url.searchParams.get('limit') || '50');
+    const page = Math.max(1, parseInt(url.searchParams.get('page') || '1') || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(url.searchParams.get('limit') || '50') || 50));
     const search = url.searchParams.get('search') || '';
     const medId = url.searchParams.get('med_id'); // Support precise relational lookup
     const offset = (page - 1) * limit;
 
     try {
+        if (medId) {
+            // Two indexed lookups instead of a full scan of the (huge)
+            // drug_interactions table: first the medicine's ingredients
+            // (idx_mi_mid), then interactions touching any of them
+            // (idx_rules_i1 / idx_rules_i2).
+            const mi = await DB.prepare(
+                'SELECT ingredient FROM med_ingredients WHERE med_id = ?'
+            ).bind(medId).all();
+            const ingredients = [...new Set(
+                (mi.results || []).map((r) => r.ingredient).filter(Boolean)
+            )];
+            if (!ingredients.length) {
+                return jsonResponse({
+                    data: [],
+                    pagination: { page, limit, total: 0, totalPages: 0 }
+                }, 200, 21600);
+            }
+            const placeholders = ingredients.map(() => '?').join(',');
+            const where = `(di.ingredient1 IN (${placeholders}) OR di.ingredient2 IN (${placeholders}))`;
+            const params = [...ingredients, ...ingredients];
+            const [dataResult, countResult] = await Promise.all([
+                DB.prepare(
+                    `SELECT di.* FROM drug_interactions di WHERE ${where} ORDER BY di.severity DESC LIMIT ? OFFSET ?`
+                ).bind(...params, limit, offset).all(),
+                DB.prepare(
+                    `SELECT COUNT(*) as total FROM drug_interactions di WHERE ${where}`
+                ).bind(...params).first()
+            ]);
+            const total = countResult?.total || 0;
+            return jsonResponse({
+                data: dataResult.results || [],
+                pagination: {
+                    page,
+                    limit,
+                    total,
+                    totalPages: Math.ceil(total / limit)
+                }
+            }, 200, 21600);
+        }
+
         let query = 'SELECT di.* FROM drug_interactions di';
         let countQuery = 'SELECT COUNT(DISTINCT di.id) as total FROM drug_interactions di';
         const params = [];
-        const conditions = [];
-
-        if (medId) {
-            // Join with med_ingredients to link med_id to ingredients
-            query += ' JOIN med_ingredients mi ON (di.ingredient1 = mi.ingredient OR di.ingredient2 = mi.ingredient)';
-            countQuery += ' JOIN med_ingredients mi ON (di.ingredient1 = mi.ingredient OR di.ingredient2 = mi.ingredient)';
-
-            conditions.push('mi.med_id = ?');
-            params.push(medId);
-        }
 
         if (search) {
-            conditions.push('(di.ingredient1 LIKE ? OR di.ingredient2 LIKE ?)'); // Removed interaction_drug_name if not exist
-            const searchParam = `%${search}%`;
-            params.push(searchParam, searchParam);
-        }
-
-        if (conditions.length > 0) {
-            const whereClause = ' WHERE ' + conditions.join(' AND ');
+            const whereClause = ' WHERE (di.ingredient1 LIKE ? OR di.ingredient2 LIKE ?)';
             query += whereClause;
             countQuery += whereClause;
+            const searchParam = `%${search}%`;
+            params.push(searchParam, searchParam);
         }
 
         query += ' ORDER BY di.severity DESC LIMIT ? OFFSET ?';
@@ -1401,16 +1452,17 @@ async function handleGetInteractions(request, DB) {
             DB.prepare(query).bind(...params).all(),
             DB.prepare(countQuery).bind(...countParams).first()
         ]);
+        const total = countResult?.total || 0;
 
         return jsonResponse({
             data: dataResult.results || [],
             pagination: {
                 page,
                 limit,
-                total: countResult.total || 0,
-                totalPages: Math.ceil((countResult.total || 0) / limit)
+                total,
+                totalPages: Math.ceil(total / limit)
             }
-        });
+        }, 200, search ? 0 : 21600);
     } catch (error) {
         console.error('Get interactions error:', error);
         return errorResponse('Failed to fetch interactions', 500);
@@ -2336,6 +2388,32 @@ async function handleWebDrug(DB, path) {
     }
 }
 
+async function readWebCache(DB) {
+    try {
+        const row = await DB.prepare(
+            "SELECT value FROM app_config WHERE key = 'web_cache'"
+        ).first();
+        if (!row || !row.value) return null;
+        const data = JSON.parse(row.value);
+        return data && typeof data === 'object' ? data : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+function cachedCategories(cache) {
+    const counts = (cache && cache.category_counts) || {};
+    const totals = {};
+    for (const [category, count] of Object.entries(counts)) {
+        const id = mapCategoryToSpecialty(category || '');
+        totals[id] = (totals[id] || 0) + (Number(count) || 0);
+    }
+    return Object.entries(totals)
+        .filter(([id]) => id !== 'general' && SPECIALTY_BY_ID[id])
+        .map(([id, count]) => ({ ...SPECIALTY_BY_ID[id], count }))
+        .sort((a, b) => b.count - a.count);
+}
+
 function buildCategoryFilter(categoryId) {
     const keywords = CATEGORY_KEYWORDS[categoryId];
     if (!keywords || !keywords.length) return null;
@@ -2348,34 +2426,140 @@ function buildCategoryFilter(categoryId) {
     return { sql: `(${clauses.join(' OR ')})`, params };
 }
 
+async function liveWebStats(DB) {
+    const row = await DB.prepare(
+        "SELECT (SELECT COUNT(*) FROM drugs WHERE last_price_update IN (strftime('%Y-%m-%d','now'), strftime('%d/%m/%Y','now'))) AS today_updates, (SELECT COUNT(*) FROM drugs) AS total_drugs"
+    ).first();
+    return {
+        today_updates: row?.today_updates || 0,
+        total_drugs: row?.total_drugs || 0,
+    };
+}
+
+async function liveWebRecent(DB, limit) {
+    const res = await DB.prepare(
+        `SELECT ${WEB_LIST_FIELDS} FROM drugs WHERE last_price_update != '' ORDER BY last_price_update DESC, id DESC LIMIT ?`
+    ).bind(limit).all();
+    return res.results || [];
+}
+
+async function liveWebCategories(DB) {
+    const res = await DB.prepare(
+        "SELECT category, COUNT(*) AS n FROM drugs WHERE category != '' GROUP BY category"
+    ).all();
+    const totals = {};
+    for (const row of res.results || []) {
+        const id = mapCategoryToSpecialty(row.category || '');
+        totals[id] = (totals[id] || 0) + (row.n || 0);
+    }
+    return Object.entries(totals)
+        .filter(([id]) => id !== 'general' && SPECIALTY_BY_ID[id])
+        .map(([id, count]) => ({ ...SPECIALTY_BY_ID[id], count }))
+        .sort((a, b) => b.count - a.count);
+}
+
+function buildHomePayload(cache, fallbackParts = {}) {
+    const stats = cache?.stats || {};
+    const recent = Array.isArray(cache?.recent) ? cache.recent.slice(0, 12) : fallbackParts.recent || [];
+    const categories = cache?.category_counts
+        ? cachedCategories(cache)
+        : fallbackParts.categories || [];
+    return {
+        today_updates: Number(stats.today_updates ?? fallbackParts.today_updates ?? 0),
+        total_drugs: Number(stats.total_drugs ?? fallbackParts.total_drugs ?? 0),
+        recent,
+        categories,
+        high_risk: WEB_HIGH_RISK,
+        food_interactions: WEB_FOOD_INTERACTIONS,
+        last_update: cache?.generated_at || null,
+    };
+}
+
+// One request -> one app_config row read for the whole home page.
+async function handleWebHome(DB) {
+    if (!DB) return errorResponse('Database not configured', 500);
+    try {
+        const cache = await readWebCache(DB);
+        if (cache && cache.stats && cache.category_counts) {
+            return webJson(buildHomePayload(cache), 900);
+        }
+        // Cold cache (first run after deploy): compute once from live tables.
+        const [stats, recent, categories] = await Promise.all([
+            liveWebStats(DB),
+            liveWebRecent(DB, 12),
+            liveWebCategories(DB),
+        ]);
+        return webJson(
+            buildHomePayload(null, {
+                today_updates: stats.today_updates,
+                total_drugs: stats.total_drugs,
+                recent,
+                categories,
+            }),
+            300
+        );
+    } catch (e) {
+        console.error('Web home error:', e);
+        return errorResponse(e.message, 500);
+    }
+}
+
 async function handleWebSearch(DB, url) {
     if (!DB) return errorResponse('Database not configured', 500);
     const q = (url.searchParams.get('q') || '').trim();
     const category = (url.searchParams.get('category') || '').trim();
     const page = Math.max(1, parseInt(url.searchParams.get('page')) || 1);
     const limit = Math.min(50, parseInt(url.searchParams.get('limit')) || 20);
-    if (!q && !category) return webJson({ results: [], total: 0, page, limit }, 300);
+    if (!q && !category) return webJson({ results: [], total: 0, page, limit, has_more: false }, 300);
     const offset = (page - 1) * limit;
     try {
         const conditions = [];
         const params = [];
+        let categoryTotal = null;
+        if (category) {
+            // Map the specialty to exact category strings from the cached
+            // distinct list, then let idx_category do the filtering.
+            const cache = await readWebCache(DB);
+            const allCategories = Object.keys(cache?.category_counts || {});
+            const matched = allCategories.filter(
+                (value) => mapCategoryToSpecialty(value) === category
+            );
+            if (matched.length) {
+                conditions.push(`category IN (${matched.map(() => '?').join(',')})`);
+                params.push(...matched);
+                if (!q && cache?.category_counts) {
+                    categoryTotal = matched.reduce(
+                        (sum, value) => sum + (Number(cache.category_counts[value]) || 0),
+                        0
+                    );
+                }
+            } else {
+                const filter = buildCategoryFilter(category);
+                if (!filter) return webJson({ results: [], total: 0, page, limit, has_more: false }, 300);
+                conditions.push(filter.sql);
+                params.push(...filter.params);
+            }
+        }
         if (q) {
             const like = `%${q.replace(/[%_]/g, ' ')}%`;
             conditions.push('(trade_name LIKE ? OR arabic_name LIKE ? OR active LIKE ?)');
             params.push(like, like, like);
         }
-        if (category) {
-            const filter = buildCategoryFilter(category);
-            if (!filter) return webJson({ results: [], total: 0, page, limit }, 300);
-            conditions.push(filter.sql);
-            params.push(...filter.params);
-        }
         const where = conditions.length ? ` WHERE ${conditions.join(' AND ')}` : '';
-        const count = await DB.prepare(`SELECT COUNT(*) AS n FROM drugs${where}`).bind(...params).first();
+        // Fetch limit+1 rows instead of running a second COUNT(*) scan.
         const res = await DB.prepare(
             `SELECT ${WEB_LIST_FIELDS} FROM drugs${where} ORDER BY visits DESC LIMIT ? OFFSET ?`
-        ).bind(...params, limit, offset).all();
-        return webJson({ results: res.results || [], total: count?.n || 0, page, limit }, 1800);
+        ).bind(...params, limit + 1, offset).all();
+        const rows = res.results || [];
+        const hasMore = rows.length > limit;
+        const results = hasMore ? rows.slice(0, limit) : rows;
+        return webJson({
+            results,
+            total: categoryTotal,
+            page,
+            limit,
+            has_more: hasMore,
+        }, 3600);
     } catch (e) {
         console.error('Web search error:', e);
         return errorResponse(e.message, 500);
@@ -2386,10 +2570,11 @@ async function handleWebRecent(DB, url) {
     if (!DB) return errorResponse('Database not configured', 500);
     const limit = Math.min(50, parseInt(url.searchParams.get('limit')) || 12);
     try {
-        const res = await DB.prepare(
-            `SELECT ${WEB_LIST_FIELDS} FROM drugs WHERE last_price_update != '' ORDER BY last_price_update DESC, id DESC LIMIT ?`
-        ).bind(limit).all();
-        return webJson(res.results || [], 3600);
+        const cache = await readWebCache(DB);
+        if (cache && Array.isArray(cache.recent)) {
+            return webJson(cache.recent.slice(0, limit), 3600);
+        }
+        return webJson(await liveWebRecent(DB, limit), 3600);
     } catch (e) {
         console.error('Web recent error:', e);
         return errorResponse(e.message, 500);
@@ -2414,7 +2599,7 @@ async function handleWebSitemapIds(DB) {
     if (!DB) return errorResponse('Database not configured', 500);
     try {
         const res = await DB.prepare('SELECT id, last_price_update FROM drugs ORDER BY id').all();
-        return webJson(res.results || [], 21600);
+        return webJson(res.results || [], 86400);
     } catch (e) {
         console.error('Web sitemap ids error:', e);
         return errorResponse(e.message, 500);
@@ -2424,19 +2609,11 @@ async function handleWebSitemapIds(DB) {
 async function handleWebCategories(DB) {
     if (!DB) return errorResponse('Database not configured', 500);
     try {
-        const res = await DB.prepare(
-            "SELECT category, COUNT(*) AS n FROM drugs WHERE category != '' GROUP BY category"
-        ).all();
-        const totals = {};
-        for (const row of res.results || []) {
-            const id = mapCategoryToSpecialty(row.category || '');
-            totals[id] = (totals[id] || 0) + (row.n || 0);
+        const cache = await readWebCache(DB);
+        if (cache && cache.category_counts) {
+            return webJson(cachedCategories(cache), 21600);
         }
-        const list = Object.entries(totals)
-            .filter(([id]) => id !== 'general' && SPECIALTY_BY_ID[id])
-            .map(([id, count]) => ({ ...SPECIALTY_BY_ID[id], count }))
-            .sort((a, b) => b.count - a.count);
-        return webJson(list, 21600);
+        return webJson(await liveWebCategories(DB), 21600);
     } catch (e) {
         console.error('Web categories error:', e);
         return errorResponse(e.message, 500);
@@ -2444,44 +2621,28 @@ async function handleWebCategories(DB) {
 }
 
 async function handleWebHighRisk(DB, url) {
-    if (!DB) return errorResponse('Database not configured', 500);
     const limit = Math.min(30, parseInt(url.searchParams.get('limit')) || 10);
-    try {
-        const res = await DB.prepare(
-            `SELECT ingredient AS name, COUNT(*) AS n FROM (
-                SELECT ingredient1 AS ingredient FROM drug_interactions WHERE ingredient1 IS NOT NULL AND ingredient1 != ''
-                UNION ALL
-                SELECT ingredient2 AS ingredient FROM drug_interactions WHERE ingredient2 IS NOT NULL AND ingredient2 != ''
-            ) GROUP BY ingredient ORDER BY n DESC LIMIT ?`
-        ).bind(limit).all();
-        return webJson((res.results || []).map((r) => ({ name: r.name, count: r.n })), 86400);
-    } catch (e) {
-        console.error('Web high-risk error:', e);
-        return errorResponse(e.message, 500);
-    }
+    return webJson(WEB_HIGH_RISK.slice(0, limit), 86400);
 }
 
 async function handleWebFoodInteractions(DB, url) {
-    if (!DB) return errorResponse('Database not configured', 500);
     const limit = Math.min(30, parseInt(url.searchParams.get('limit')) || 10);
-    try {
-        const res = await DB.prepare(
-            "SELECT ingredient AS name, COUNT(*) AS n FROM food_interactions WHERE ingredient IS NOT NULL AND ingredient != '' GROUP BY ingredient ORDER BY n DESC LIMIT ?"
-        ).bind(limit).all();
-        return webJson((res.results || []).map((r) => ({ name: r.name, count: r.n })), 86400);
-    } catch (e) {
-        console.error('Web food interactions error:', e);
-        return errorResponse(e.message, 500);
-    }
+    return webJson(WEB_FOOD_INTERACTIONS.slice(0, limit), 86400);
 }
 
 async function handleWebStats(DB) {
     if (!DB) return errorResponse('Database not configured', 500);
     try {
-        const row = await DB.prepare(
-            "SELECT (SELECT COUNT(*) FROM drugs WHERE last_price_update IN (strftime('%Y-%m-%d','now'), strftime('%d/%m/%Y','now'))) AS today_updates, (SELECT COUNT(*) FROM drugs) AS total_drugs"
-        ).first();
-        return webJson({ today_updates: row?.today_updates || 0, total_drugs: row?.total_drugs || 0 }, 1800);
+        const cache = await readWebCache(DB);
+        if (cache && cache.stats) {
+            return webJson({
+                today_updates: cache.stats.today_updates || 0,
+                total_drugs: cache.stats.total_drugs || 0,
+                last_update: cache.generated_at || null,
+            }, 1800);
+        }
+        const live = await liveWebStats(DB);
+        return webJson(live, 1800);
     } catch (e) {
         console.error('Web stats error:', e);
         return errorResponse(e.message, 500);

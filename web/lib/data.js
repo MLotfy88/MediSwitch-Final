@@ -11,32 +11,53 @@ async function safe(path) {
 }
 
 /**
- * Home page data. Live worker API first; the bundled snapshot (built from
- * assets/meds.csv + interaction dumps) is used when D1 is unavailable so the
- * page always renders real data.
+ * Home page data. One call to /api/web/home (a single app_config row read on
+ * the worker) returns stats, newest medicines, categories and the static
+ * interaction highlights. The bundled snapshot (built from assets/meds.csv +
+ * interaction dumps) is used when D1 is unavailable so the page always renders
+ * real data.
  */
 export async function getHomeData() {
-  const [stats, recent, categories, highRisk, food] = await Promise.all([
-    safe("/api/web/stats"),
-    safe("/api/web/recent?limit=6"),
-    safe("/api/web/categories"),
-    safe("/api/web/high-risk?limit=10"),
-    safe("/api/web/food-interactions?limit=10"),
-  ]);
+  const home = await safe("/api/web/home");
+
+  if (home && typeof home === "object") {
+    const recent = Array.isArray(home.recent) && home.recent.length ? home.recent : fallback.recent || [];
+    const categories =
+      Array.isArray(home.categories) && home.categories.length
+        ? home.categories
+        : fallback.categories || [];
+    const highRisk =
+      Array.isArray(home.high_risk) && home.high_risk.length
+        ? home.high_risk
+        : fallback.high_risk || [];
+    const food =
+      Array.isArray(home.food_interactions) && home.food_interactions.length
+        ? home.food_interactions
+        : fallback.food_interactions || [];
+    return {
+      todayUpdates:
+        Number.isFinite(Number(home.today_updates))
+          ? Number(home.today_updates)
+          : fallback.today_updates || 0,
+      totalDrugs:
+        Number.isFinite(Number(home.total_drugs))
+          ? Number(home.total_drugs)
+          : fallback.total_drugs || 0,
+      recent,
+      categories,
+      highRisk,
+      food,
+      lastUpdate: home.last_update || fallback.generated_at,
+    };
+  }
 
   return {
-    todayUpdates:
-      stats && Number.isFinite(Number(stats.today_updates))
-        ? Number(stats.today_updates)
-        : fallback.today_updates || 0,
-    totalDrugs:
-      stats && Number.isFinite(Number(stats.total_drugs))
-        ? Number(stats.total_drugs)
-        : fallback.total_drugs || 0,
-    recent: recent && recent.length ? recent : fallback.recent || [],
-    categories: categories && categories.length ? categories : fallback.categories || [],
-    highRisk: highRisk && highRisk.length ? highRisk : fallback.high_risk || [],
-    food: food && food.length ? food : fallback.food_interactions || [],
+    todayUpdates: fallback.today_updates || 0,
+    totalDrugs: fallback.total_drugs || 0,
+    recent: fallback.recent || [],
+    categories: fallback.categories || [],
+    highRisk: fallback.high_risk || [],
+    food: fallback.food_interactions || [],
     lastUpdate: fallback.generated_at,
   };
 }

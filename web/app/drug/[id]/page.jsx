@@ -6,6 +6,7 @@ import DrugTabs from "../../../components/DrugTabs";
 import { ChevronLeftIcon, SearchIcon } from "../../../components/Icons";
 
 export const runtime = "edge";
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }) {
   const { id } = params;

@@ -30,6 +30,7 @@ export async function api(path) {
 
   const res = await fetch(url, {
     headers: { Accept: "application/json" },
+    cache: "no-store",
     cf: { cacheEverything: false },
   });
   if (res.status === 404) return null;

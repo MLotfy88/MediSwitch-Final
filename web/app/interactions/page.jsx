@@ -17,20 +17,25 @@ export default function InteractionsPage() {
   return (
     <>
       <AppHeader />
-      <div style={{ paddingTop: 18, marginBottom: 14 }}>
-        <SectionHeader
-          icon={<CompareIcon size={21} />}
-          tone="amber"
-          title="Interactions"
-          subtitle="Check conflicts between medicines"
-        />
+      <div className="tool-page">
+        <div style={{ paddingTop: 18, marginBottom: 14 }}>
+          <SectionHeader
+            icon={<CompareIcon size={21} />}
+            tone="amber"
+            title="Interactions"
+            subtitle="Check conflicts between medicines"
+          />
+        </div>
+        <p
+          className="tool-intro"
+          style={{ padding: "0 16px 12px", fontSize: 12.5, color: "var(--muted-foreground)", lineHeight: 1.65 }}
+        >
+          Add the medicines a patient takes (two or more) to see the recorded interactions
+          between their active ingredients.
+        </p>
+        <InteractionChecker />
+        <AdSlot placement="drugDetailsBottom" />
       </div>
-      <p style={{ padding: "0 16px 12px", fontSize: 12.5, color: "var(--muted-foreground)", lineHeight: 1.65 }}>
-        Add the medicines a patient takes (two or more) to see the recorded interactions
-        between their active ingredients.
-      </p>
-      <InteractionChecker />
-      <AdSlot placement="drugDetailsBottom" />
       <PageFooter />
     </>
   );

@@ -8,6 +8,7 @@ import DrugCard from "../../components/DrugCard";
 import AdSlot from "../../components/AdSlot";
 
 export const runtime = "edge";
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Search medicines & prices",
@@ -18,7 +19,7 @@ export default async function SearchPage({ searchParams }) {
   const q = (searchParams.q || "").trim();
   const category = (searchParams.category || "").trim();
   const page = Math.max(1, parseInt(searchParams.page) || 1);
-  let data = { results: [], total: 0, limit: 20 };
+  let data = { results: [], total: null, limit: 20, has_more: false };
   let loadError = null;
 
   if (q || category) {
@@ -34,9 +35,14 @@ export default async function SearchPage({ searchParams }) {
   }
 
   const results = data.results || [];
-  const total = data.total || 0;
+  const total =
+    data.total === null || data.total === undefined || Number.isNaN(Number(data.total))
+      ? null
+      : Number(data.total);
   const limit = data.limit || 20;
-  const totalPages = Math.ceil(total / limit);
+  const totalPages = total !== null ? Math.ceil(total / limit) : null;
+  const hasMore =
+    Boolean(data.has_more) || (totalPages !== null && page < totalPages);
   const categories = fallbackCategories();
 
   function pageHref(p) {
@@ -77,11 +83,13 @@ export default async function SearchPage({ searchParams }) {
 
       {q || category ? (
         <div className="result-meta">
-          {total ? (
+          {total !== null ? (
             <>
               {formatCount(total)} result{total === 1 ? "" : "s"}
               {totalPages > 1 ? ` — page ${page} of ${totalPages}` : ""}
             </>
+          ) : results.length ? (
+            `Page ${page}${hasMore ? " — more results available" : ""}`
           ) : null}
         </div>
       ) : null}
@@ -154,14 +162,14 @@ export default async function SearchPage({ searchParams }) {
         </div>
       ) : null}
 
-      {totalPages > 1 ? (
+      {page > 1 || hasMore ? (
         <div className="pagination">
           {page > 1 ? (
             <Link className="page-btn" href={pageHref(page - 1)}>
               ← Previous
             </Link>
           ) : null}
-          {page < totalPages ? (
+          {hasMore ? (
             <Link className="page-btn" href={pageHref(page + 1)}>
               Next →
             </Link>

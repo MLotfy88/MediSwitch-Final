@@ -17,18 +17,20 @@ export default function CalculatorPage() {
   return (
     <>
       <AppHeader />
-      <div style={{ paddingTop: 18, marginBottom: 14 }}>
-        <SectionHeader
-          icon={<CalculatorIcon size={21} />}
-          tone="blue"
-          title="Dosage Calculator"
-          subtitle="Calculate dosage for children and adults"
-        />
+      <div className="tool-page">
+        <div style={{ paddingTop: 18, marginBottom: 14 }}>
+          <SectionHeader
+            icon={<CalculatorIcon size={21} />}
+            tone="blue"
+            title="Dosage Calculator"
+            subtitle="Calculate dosage for children and adults"
+          />
+        </div>
+        <div className="calc-wrap">
+          <DosageCalculator />
+        </div>
+        <AdSlot placement="drugDetailsBottom" />
       </div>
-      <div className="calc-wrap">
-        <DosageCalculator />
-      </div>
-      <AdSlot placement="drugDetailsBottom" />
       <PageFooter />
     </>
   );
