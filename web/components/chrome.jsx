@@ -1,52 +1,63 @@
 import Link from "next/link";
+import AppHeader from "./AppHeader";
+import { ClockIcon, FireIcon } from "./Icons";
 
-export function Header() {
+export { AppHeader };
+
+export function HomeHeader() {
+  return <AppHeader />;
+}
+
+export function SearchBar({ defaultValue = "", autoFocus = false }) {
   return (
-    <header className="site-header">
-      <div className="inner">
-        <Link href="/" className="logo">
-          Medi<span>Switch</span>
-        </Link>
-        <form action="/search" className="search-form" role="search">
-          <input
-            type="search"
-            name="q"
-            placeholder="ابحث باسم الدواء بالعربي أو الإنجليزي…"
-            aria-label="ابحث عن دواء"
-          />
-          <button type="submit">بحث</button>
-        </form>
-        <nav className="site-nav">
-          <Link href="/blog">المدونة الطبية</Link>
-        </nav>
-      </div>
-    </header>
+    <div className="search-bar">
+      <form action="/search" role="search">
+        <input
+          type="search"
+          name="q"
+          defaultValue={defaultValue}
+          placeholder="ابحث باسم الدواء بالعربي أو الإنجليزي…"
+          aria-label="ابحث عن دواء"
+          autoFocus={autoFocus}
+        />
+        <button type="submit">بحث</button>
+      </form>
+    </div>
   );
 }
 
-export function Footer() {
+export function SectionTitle({ icon, children }) {
   return (
-    <footer className="site-footer">
-      <div className="container">
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "18px", justifyContent: "space-between" }}>
-          <div>
-            <div className="logo" style={{ fontSize: 16 }}>
-              Medi<span>Switch</span>
-            </div>
-            <div>قاعدة بيانات أسعار الأدوية في مصر — تتجدد يوميًا.</div>
-          </div>
-          <div>
-            <Link href="/blog">المدونة الطبية</Link> · <Link href="/">الرئيسية</Link>
-          </div>
-        </div>
-        <div className="disclaimer">
-          ⚕️ تنبيه: المعلومات المعروضة للتعريف والمرجعية فقط ولا تُغني عن استشارة الطبيب أو
-          الصيدلي. الأسعار استرشادية ومصدرها قاعدة بيانات عامة تتجدد باستمرار.
-        </div>
-        <div style={{ marginTop: 10 }}>
-          © {new Date().getFullYear()} MediSwitch
-        </div>
+    <h2 className="section-title">
+      {icon}
+      {children}
+    </h2>
+  );
+}
+
+export function RecentTitle() {
+  return (
+    <SectionTitle icon={<ClockIcon />}>آخر تحديثات الأسعار</SectionTitle>
+  );
+}
+
+export function PopularTitle() {
+  return <SectionTitle icon={<FireIcon />}>الأكثر استخدامًا</SectionTitle>;
+}
+
+export function PageFooter() {
+  return (
+    <>
+      <div className="disclaimer">
+        ⚕️ المعلومات للتعريف والمرجعية فقط ولا تُغني عن استشارة الطبيب أو الصيدلي. الأسعار
+        استرشادية ومصدرها قاعدة بيانات عامة تتجدد باستمرار.
       </div>
-    </footer>
+      <div className="page-footer">
+        MediSwitch © {new Date().getFullYear()} —{" "}
+        <Link href="/blog" style={{ color: "var(--primary)" }}>
+          المدونة الطبية
+        </Link>
+      </div>
+    </>
   );
 }

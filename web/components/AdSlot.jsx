@@ -1,30 +1,20 @@
 import Script from "next/script";
 
 /**
- * AdSense slot. Renders nothing until NEXT_PUBLIC_ADSENSE_CLIENT is set,
- * so the site ships clean today and starts earning the moment the client
- * ID is added to the Cloudflare Pages environment variables.
+ * Ad slots matching the app's AdConfigProvider placements:
+ * homeBottom | searchBottom | drugDetailsBottom | betweenSearchResults | betweenAlternatives
+ *
+ * AdSense unit IDs come from env (one per placement). Nothing renders until
+ * NEXT_PUBLIC_ADSENSE_CLIENT is configured in Cloudflare Pages.
  */
-export default function AdSlot({ slot, format = "auto", label = "إعلان" }) {
-  const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
-  if (!client || !slot) return null;
-  return (
-    <div className="ad-slot">
-      <div className="ad-label">{label}</div>
-      <ins
-        className="adsbygoogle"
-        style={{ display: "block" }}
-        data-ad-client={client}
-        data-ad-slot={slot}
-        data-ad-format={format}
-        data-full-width-responsive="true"
-      />
-      <Script id={`ad-${slot}`} strategy="afterInteractive">
-        {`(adsbygoogle = window.adsbygoogle || []).push({});`}
-      </Script>
-    </div>
-  );
-}
+
+const PLACEMENT_SLOT_ENV = {
+  homeBottom: "NEXT_PUBLIC_ADSENSE_SLOT_HOME",
+  searchBottom: "NEXT_PUBLIC_ADSENSE_SLOT_SEARCH",
+  drugDetailsBottom: "NEXT_PUBLIC_ADSENSE_SLOT_DETAILS",
+  betweenSearchResults: "NEXT_PUBLIC_ADSENSE_SLOT_BETWEEN_RESULTS",
+  betweenAlternatives: "NEXT_PUBLIC_ADSENSE_SLOT_BETWEEN_ALTERNATIVES",
+};
 
 export function AdSenseLoader() {
   const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
@@ -36,5 +26,32 @@ export function AdSenseLoader() {
       crossOrigin="anonymous"
       strategy="afterInteractive"
     />
+  );
+}
+
+export default function AdSlot({ placement, format = "auto", label = "إعلان", showFallback = false }) {
+  const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
+  const slotEnv = PLACEMENT_SLOT_ENV[placement];
+  const slot = slotEnv ? process.env[slotEnv] : null;
+  if (!client || !slot) {
+    return showFallback ? (
+      <div className="ad-slot ads-fallback">مساحة إعلانية — {placement}</div>
+    ) : null;
+  }
+  return (
+    <div className="ad-slot">
+      <div className="ad-label">{label}</div>
+      <ins
+        className="adsbygoogle"
+        style={{ display: "block" }}
+        data-ad-client={client}
+        data-ad-slot={slot}
+        data-ad-format={format}
+        data-full-width-responsive="true"
+      />
+      <Script id={`ad-${placement}`} strategy="afterInteractive">
+        {`(adsbygoogle = window.adsbygoogle || []).push({});`}
+      </Script>
+    </div>
   );
 }

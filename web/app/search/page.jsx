@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { api, formatPrice } from "../../lib/site";
-import { Header, Footer } from "../../components/chrome";
-import AdSlot, { AdSenseLoader } from "../../components/AdSlot";
+import AppHeader from "../../components/AppHeader";
+import { SearchBar, PageFooter } from "../../components/chrome";
+import AdSlot from "../../components/AdSlot";
 
 export const runtime = "edge";
 
@@ -13,7 +14,7 @@ export const metadata = {
 export default async function SearchPage({ searchParams }) {
   const q = (searchParams.q || "").trim();
   const page = Math.max(1, parseInt(searchParams.page) || 1);
-  let data = { results: [], total: 0 };
+  let data = { results: [], total: 0, limit: 20 };
   let loadError = null;
   if (q) {
     try {
@@ -26,79 +27,88 @@ export default async function SearchPage({ searchParams }) {
 
   return (
     <>
-      <AdSenseLoader />
-      <Header />
-      <main className="container" style={{ padding: "24px 16px" }}>
-        <h1 style={{ fontSize: 22, marginBottom: 4 }}>
-          {q ? `نتائج البحث عن: ${q}` : "ابحث عن دواء"}
-        </h1>
+      <AppHeader />
+      <SearchBar defaultValue={q} autoFocus={!q} />
+
+      <main style={{ paddingBottom: 10 }}>
         {q ? (
-          <p style={{ color: "var(--muted-foreground)", marginBottom: 14 }}>
-            {data.total || 0} نتيجة — صفحة {page}
-            {totalPages > 1 ? ` من ${totalPages}` : ""}
-          </p>
+          <div style={{ padding: "6px 16px", fontSize: 12.5, color: "var(--muted-foreground)" }}>
+            {data.total || 0} نتيجة{totalPages > 1 ? ` — صفحة ${page} من ${totalPages}` : ""}
+          </div>
         ) : null}
 
-        <form action="/search" className="search-form" style={{ marginBottom: 18 }}>
-          <input
-            type="search"
-            name="q"
-            defaultValue={q}
-            placeholder="ابحث باسم الدواء بالعربي أو الإنجليزي…"
-          />
-          <button type="submit">بحث</button>
-        </form>
+        {loadError ? (
+          <div className="section">
+            <div className="error-box">خطأ في تحميل النتائج ({loadError})</div>
+          </div>
+        ) : null}
 
-        {loadError ? <div className="error-box">خطأ في تحميل النتائج ({loadError})</div> : null}
-
-        {!q ? null : data.results?.length ? (
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>الدواء</th>
-                <th>الشركة</th>
-                <th>السعر</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.results.map((drug) => (
-                <tr key={drug.id}>
-                  <td>
-                    <Link href={`/drug/${drug.id}`}>{drug.trade_name}</Link>
-                    <div style={{ fontSize: 12, color: "var(--muted-foreground)" }}>
-                      {drug.arabic_name}
-                    </div>
-                  </td>
-                  <td>{drug.company || "—"}</td>
-                  <td style={{ fontWeight: 700, color: "var(--success)" }}>
-                    {formatPrice(drug.price)} ج.م
-                  </td>
-                </tr>
+        {!q || !data.results?.length ? null : (
+          <section className="section">
+            <div className="cards-col">
+              {data.results.slice(0, 5).map((drug) => (
+                <Link key={drug.id} href={`/drug/${drug.id}`} className="drug-card">
+                  <div className="name">{drug.trade_name}</div>
+                  <div className="ar-name">{drug.arabic_name}</div>
+                  <div className="company">{drug.company || ""}</div>
+                  <div className="price-row">
+                    <span className="price-now">
+                      {formatPrice(drug.price)} <span className="egp">ج.م</span>
+                    </span>
+                    {drug.old_price && Number(drug.old_price) > 0 ? (
+                      <span className="price-old">{formatPrice(drug.old_price)}</span>
+                    ) : null}
+                  </div>
+                </Link>
               ))}
-            </tbody>
-          </table>
-        ) : q ? (
-          <div className="error-box">مفيش نتائج لـ「{q}」 — جرّب اسم مختلف أو أقصر.</div>
+            </div>
+
+            {/* إعلان بين نتائج البحث — نفس موضع التطبيق */}
+            {data.results.length > 5 ? (
+              <>
+                <AdSlot placement="betweenSearchResults" />
+                <div className="cards-col">
+                  {data.results.slice(5).map((drug) => (
+                    <Link key={drug.id} href={`/drug/${drug.id}`} className="drug-card">
+                      <div className="name">{drug.trade_name}</div>
+                      <div className="ar-name">{drug.arabic_name}</div>
+                      <div className="company">{drug.company || ""}</div>
+                      <div className="price-row">
+                        <span className="price-now">
+                          {formatPrice(drug.price)} <span className="egp">ج.م</span>
+                        </span>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </>
+            ) : null}
+          </section>
+        )}
+
+        {q && !data.results?.length && !loadError ? (
+          <div className="empty-state">مفيش نتائج لـ「{q}」 — جرّب اسم مختلف أو أقصر.</div>
         ) : null}
+
+        <AdSlot placement="searchBottom" />
 
         {totalPages > 1 ? (
-          <div style={{ display: "flex", gap: 10, marginTop: 16, justifyContent: "center" }}>
+          <div style={{ display: "flex", gap: 10, justifyContent: "center", padding: "0 16px" }}>
             {page > 1 ? (
-              <Link className="card" href={`/search?q=${encodeURIComponent(q)}&page=${page - 1}`}>
-                السابق
+              <Link className="drug-card" href={`/search?q=${encodeURIComponent(q)}&page=${page - 1}`}>
+                ← السابق
               </Link>
             ) : null}
             {page < totalPages ? (
-              <Link className="card" href={`/search?q=${encodeURIComponent(q)}&page=${page + 1}`}>
-                التالي
+              <Link className="drug-card" href={`/search?q=${encodeURIComponent(q)}&page=${page + 1}`}>
+                التالي →
               </Link>
             ) : null}
           </div>
         ) : null}
 
-        <AdSlot slot="4567890123" />
+        <PageFooter />
       </main>
-      <Footer />
     </>
   );
 }
