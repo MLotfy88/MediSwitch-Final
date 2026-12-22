@@ -36,7 +36,30 @@ export default async function DrugPage({ params }) {
   } catch (e) {
     loadError = String(e);
   }
-  if (!payload) notFound();
+  // api() returns null ONLY on a genuine 404; thrown errors (outage, rate
+  // limit) render a retryable error page instead of a wrong 404.
+  if (!payload && !loadError) notFound();
+
+  if (loadError) {
+    return (
+      <>
+        <AppHeader />
+        <main style={{ padding: "24px 16px" }}>
+          <div className="error-box">
+            <strong>تعذر تحميل بيانات الدواء الآن.</strong>
+            <div style={{ fontSize: 12.5, marginTop: 6 }}>
+              السبب المؤقت: حدود قاعدة البيانات المجانية أو صيانة المصدر. جرّب تحديث الصفحة
+              بعد قليل. ({loadError})
+            </div>
+            <div style={{ marginTop: 10 }}>
+              <Link href="/">← العودة للرئيسية</Link>
+            </div>
+          </div>
+        </main>
+      </>
+    );
+  }
+
   const { drug, alternatives } = payload;
 
   let interactions = [];
