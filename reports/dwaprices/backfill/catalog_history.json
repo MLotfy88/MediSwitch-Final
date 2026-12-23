@@ -712,5 +712,22 @@
     "d1_rows": 34011,
     "csv_verify": "ok",
     "d1_verify": "ok"
+  },
+  {
+    "finished_at_utc": "2026-12-23T01:45:03+00:00",
+    "selected": 400,
+    "fetched": 400,
+    "failed": 0,
+    "not_found": 0,
+    "inserted": 0,
+    "updated": 400,
+    "unchanged": 0,
+    "captured_total": 33200,
+    "cursor": 33201,
+    "remaining": 16800,
+    "csv_rows": 34011,
+    "d1_rows": null,
+    "csv_verify": "ok",
+    "d1_verify": "error: D1 query failed: HTTP 400 {'messages': [], 'result': [], 'success': False, 'errors': [{'code': 7500, 'message': \"Your account has exceeded D1's free tier daily row read limit. Upgrade to a paid plan or wait until tomorrow (midnight UTC) to continue. See https://developers.cloudflare.com/d1/platform/limits/ for more details.\"}]}"
   }
 ]
