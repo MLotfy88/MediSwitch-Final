@@ -1,5 +1,5 @@
 {
-  "started_at": "2026-12-23T02:53:17+00:00",
+  "started_at": "2026-12-23T03:20:32+00:00",
   "mode": "production",
   "start_id": 1,
   "end_id": 50000,
@@ -8,31 +8,16 @@
   "fetched": 400,
   "failed": 0,
   "not_found": 0,
-  "inserted": 389,
-  "updated": 1,
+  "inserted": 400,
+  "updated": 0,
   "updated_price": 0,
-  "updated_metadata": 1,
-  "unchanged": 10,
+  "updated_metadata": 0,
+  "unchanged": 0,
   "failures": [],
   "sample": [
     {
-      "status": "metadata-update",
-      "id": "34001",
-      "trade_name": "Camagero 30 tablets",
-      "arabic_name": "كاماجيرو 30 قرص",
-      "previous_price": "99",
-      "new_price": 99,
-      "previous_old_price": "60",
-      "new_old_price": "60",
-      "previous_last_price_update": "2026-12-20",
-      "new_last_price_update": "2026-12-20",
-      "source_price": 99,
-      "source_old_price": 60,
-      "source_url": "https://dwaprices.com/med.php?id=34001"
-    },
-    {
       "status": "new",
-      "id": "34012",
+      "id": "34401",
       "trade_name": "متابعة تحديثات اسعار الادوية يوميا",
       "arabic_name": "دليل دواء مصر",
       "previous_price": "",
@@ -43,11 +28,11 @@
       "new_last_price_update": "",
       "source_price": null,
       "source_old_price": null,
-      "source_url": "https://dwaprices.com/med.php?id=34012"
+      "source_url": "https://dwaprices.com/med.php?id=34401"
     },
     {
       "status": "new",
-      "id": "34013",
+      "id": "34402",
       "trade_name": "متابعة تحديثات اسعار الادوية يوميا",
       "arabic_name": "دليل دواء مصر",
       "previous_price": "",
@@ -58,11 +43,11 @@
       "new_last_price_update": "",
       "source_price": null,
       "source_old_price": null,
-      "source_url": "https://dwaprices.com/med.php?id=34013"
+      "source_url": "https://dwaprices.com/med.php?id=34402"
     },
     {
       "status": "new",
-      "id": "34014",
+      "id": "34403",
       "trade_name": "متابعة تحديثات اسعار الادوية يوميا",
       "arabic_name": "دليل دواء مصر",
       "previous_price": "",
@@ -73,11 +58,11 @@
       "new_last_price_update": "",
       "source_price": null,
       "source_old_price": null,
-      "source_url": "https://dwaprices.com/med.php?id=34014"
+      "source_url": "https://dwaprices.com/med.php?id=34403"
     },
     {
       "status": "new",
-      "id": "34015",
+      "id": "34404",
       "trade_name": "متابعة تحديثات اسعار الادوية يوميا",
       "arabic_name": "دليل دواء مصر",
       "previous_price": "",
@@ -88,11 +73,11 @@
       "new_last_price_update": "",
       "source_price": null,
       "source_old_price": null,
-      "source_url": "https://dwaprices.com/med.php?id=34015"
+      "source_url": "https://dwaprices.com/med.php?id=34404"
     },
     {
       "status": "new",
-      "id": "34016",
+      "id": "34405",
       "trade_name": "متابعة تحديثات اسعار الادوية يوميا",
       "arabic_name": "دليل دواء مصر",
       "previous_price": "",
@@ -103,11 +88,11 @@
       "new_last_price_update": "",
       "source_price": null,
       "source_old_price": null,
-      "source_url": "https://dwaprices.com/med.php?id=34016"
+      "source_url": "https://dwaprices.com/med.php?id=34405"
     },
     {
       "status": "new",
-      "id": "34017",
+      "id": "34406",
       "trade_name": "متابعة تحديثات اسعار الادوية يوميا",
       "arabic_name": "دليل دواء مصر",
       "previous_price": "",
@@ -118,11 +103,11 @@
       "new_last_price_update": "",
       "source_price": null,
       "source_old_price": null,
-      "source_url": "https://dwaprices.com/med.php?id=34017"
+      "source_url": "https://dwaprices.com/med.php?id=34406"
     },
     {
       "status": "new",
-      "id": "34018",
+      "id": "34407",
       "trade_name": "متابعة تحديثات اسعار الادوية يوميا",
       "arabic_name": "دليل دواء مصر",
       "previous_price": "",
@@ -133,11 +118,11 @@
       "new_last_price_update": "",
       "source_price": null,
       "source_old_price": null,
-      "source_url": "https://dwaprices.com/med.php?id=34018"
+      "source_url": "https://dwaprices.com/med.php?id=34407"
     },
     {
       "status": "new",
-      "id": "34019",
+      "id": "34408",
       "trade_name": "متابعة تحديثات اسعار الادوية يوميا",
       "arabic_name": "دليل دواء مصر",
       "previous_price": "",
@@ -148,11 +133,11 @@
       "new_last_price_update": "",
       "source_price": null,
       "source_old_price": null,
-      "source_url": "https://dwaprices.com/med.php?id=34019"
+      "source_url": "https://dwaprices.com/med.php?id=34408"
     },
     {
       "status": "new",
-      "id": "34020",
+      "id": "34409",
       "trade_name": "متابعة تحديثات اسعار الادوية يوميا",
       "arabic_name": "دليل دواء مصر",
       "previous_price": "",
@@ -163,11 +148,11 @@
       "new_last_price_update": "",
       "source_price": null,
       "source_old_price": null,
-      "source_url": "https://dwaprices.com/med.php?id=34020"
+      "source_url": "https://dwaprices.com/med.php?id=34409"
     },
     {
       "status": "new",
-      "id": "34021",
+      "id": "34410",
       "trade_name": "متابعة تحديثات اسعار الادوية يوميا",
       "arabic_name": "دليل دواء مصر",
       "previous_price": "",
@@ -178,11 +163,11 @@
       "new_last_price_update": "",
       "source_price": null,
       "source_old_price": null,
-      "source_url": "https://dwaprices.com/med.php?id=34021"
+      "source_url": "https://dwaprices.com/med.php?id=34410"
     },
     {
       "status": "new",
-      "id": "34022",
+      "id": "34411",
       "trade_name": "متابعة تحديثات اسعار الادوية يوميا",
       "arabic_name": "دليل دواء مصر",
       "previous_price": "",
@@ -193,11 +178,11 @@
       "new_last_price_update": "",
       "source_price": null,
       "source_old_price": null,
-      "source_url": "https://dwaprices.com/med.php?id=34022"
+      "source_url": "https://dwaprices.com/med.php?id=34411"
     },
     {
       "status": "new",
-      "id": "34023",
+      "id": "34412",
       "trade_name": "متابعة تحديثات اسعار الادوية يوميا",
       "arabic_name": "دليل دواء مصر",
       "previous_price": "",
@@ -208,11 +193,11 @@
       "new_last_price_update": "",
       "source_price": null,
       "source_old_price": null,
-      "source_url": "https://dwaprices.com/med.php?id=34023"
+      "source_url": "https://dwaprices.com/med.php?id=34412"
     },
     {
       "status": "new",
-      "id": "34024",
+      "id": "34413",
       "trade_name": "متابعة تحديثات اسعار الادوية يوميا",
       "arabic_name": "دليل دواء مصر",
       "previous_price": "",
@@ -223,11 +208,11 @@
       "new_last_price_update": "",
       "source_price": null,
       "source_old_price": null,
-      "source_url": "https://dwaprices.com/med.php?id=34024"
+      "source_url": "https://dwaprices.com/med.php?id=34413"
     },
     {
       "status": "new",
-      "id": "34025",
+      "id": "34414",
       "trade_name": "متابعة تحديثات اسعار الادوية يوميا",
       "arabic_name": "دليل دواء مصر",
       "previous_price": "",
@@ -238,26 +223,41 @@
       "new_last_price_update": "",
       "source_price": null,
       "source_old_price": null,
-      "source_url": "https://dwaprices.com/med.php?id=34025"
+      "source_url": "https://dwaprices.com/med.php?id=34414"
+    },
+    {
+      "status": "new",
+      "id": "34415",
+      "trade_name": "متابعة تحديثات اسعار الادوية يوميا",
+      "arabic_name": "دليل دواء مصر",
+      "previous_price": "",
+      "new_price": "",
+      "previous_old_price": "",
+      "new_old_price": "",
+      "previous_last_price_update": "",
+      "new_last_price_update": "",
+      "source_price": null,
+      "source_old_price": null,
+      "source_url": "https://dwaprices.com/med.php?id=34415"
     }
   ],
-  "range_from": "34001",
-  "range_to": "34400",
-  "finished_at": "2026-12-23T03:06:38+00:00",
+  "range_from": "34401",
+  "range_to": "34800",
+  "finished_at": "2026-12-23T03:33:55+00:00",
   "status": "in_progress",
-  "cursor": 34401,
-  "captured_total": 34400,
+  "cursor": 34801,
+  "captured_total": 34800,
   "not_found_total": 0,
   "skipped_total": 0,
-  "remaining": 15600,
-  "csv_rows": 34400,
-  "core_db_rows": 34400,
+  "remaining": 15200,
+  "csv_rows": 34800,
+  "core_db_rows": 34800,
   "d1_rows": null,
   "sqlite": [
     {
       "database": "/home/runner/work/MediSwitch-Final/MediSwitch-Final/assets/database/mediswitch_core.db",
       "status": "synced",
-      "drugs": 34400
+      "drugs": 34800
     },
     {
       "database": "/home/runner/work/MediSwitch-Final/MediSwitch-Final/assets/database/mediswitch.db",
@@ -266,8 +266,8 @@
   ],
   "d1_sync": {
     "status": "error",
-    "error": "D1 batch 1 failed: HTTP 400 {'messages': [], 'result': [], 'success': False, 'errors': [{'code': 7500, 'message': \"Your account has exceeded D1's free tier daily row read limit. Upgrade to a paid plan or wait until tomorrow (midnight UTC) to continue. See https://developers.cloudflare.com/d1/platform/limits/ for more details.\"}]}",
-    "pending": 1590,
+    "error": "D1 batch 2 failed: HTTP 400 {'messages': [], 'result': [], 'success': False, 'errors': [{'code': 7500, 'message': \"Your account has exceeded D1's free tier daily row read limit. Upgrade to a paid plan or wait until tomorrow (midnight UTC) to continue. See https://developers.cloudflare.com/d1/platform/limits/ for more details.\"}]}",
+    "pending": 1990,
     "batches": 0
   },
   "csv_verify": {
@@ -297,5 +297,5 @@
   "csv_verify_checked": 400,
   "d1_verify_status": "error: D1 query failed: HTTP 400 {'messages': [], 'result': [], 'success': False, 'errors': [{'code': 7500, 'message': \"Your account has exceeded D1's free tier daily row read limit. Upgrade to a paid plan or wait until tomorrow (midnight UTC) to continue. See https://developers.cloudflare.com/d1/platform/limits/ for more details.\"}]}",
   "d1_verify_checked": 0,
-  "excel_status": "written (34400 rows)"
+  "excel_status": "written (34800 rows)"
 }
