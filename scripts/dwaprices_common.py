@@ -428,3 +428,28 @@ def same_number(left: Any, right: Any, tolerance: float = 0.001) -> bool:
     if first is None or second is None:
         return False
     return abs(float(first) - float(second)) <= tolerance
+
+
+PLACEHOLDER_TRADE_NAME = "متابعة تحديثات اسعار الادوية يوميا"
+PLACEHOLDER_ARABIC_NAME = "دليل دواء مصر"
+
+
+def is_placeholder_record(record: dict[str, Any]) -> bool:
+    """True for DwaPrices' repeated placeholder page served for IDs past the catalog.
+
+    The page repeats trade_name='متابعة تحديثات اسعار الادوية يوميا' and
+    arabic_name='دليل دواء مصر' with empty price/old_price/company/category.
+    It is not a drug and must never be ingested or archived.
+    """
+    trade = " ".join(str(record.get("trade_name") or "").split())
+    arabic = " ".join(str(record.get("arabic_name") or "").split())
+    if trade != PLACEHOLDER_TRADE_NAME:
+        return False
+    if arabic and arabic != PLACEHOLDER_ARABIC_NAME:
+        return False
+    if str(record.get("price") or "").strip() or str(record.get("old_price") or "").strip():
+        return False
+    for key in ("company", "category", "last_price_update"):
+        if str(record.get(key) or "").strip():
+            return False
+    return True

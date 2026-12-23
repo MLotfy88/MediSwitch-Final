@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""Full-catalog backfill: fetch EVERY DwaPrices ID from --start-id to --end-id
-one by one, and archive the complete result in ONE Excel file with exactly the
-same structure (columns) as assets/meds.csv.
+"""Full-catalog updater: fetch DwaPrices IDs one by one and archive the complete
+result in ONE Excel file.
 
-- Sequential sweep, IDs 1 -> 50,000 by default. A committed cursor makes every
-  run resume exactly where the previous one stopped; a crash loses nothing.
-- Genuine 404 IDs are remembered and never re-requested; transient errors retry
-  on later runs (3 attempts, then a permanent skip until --restart).
-- Every fetched record is (a) appended to a durable JSONL patch log committed
-  on every run, (b) upserted into meds.csv / core SQLite / D1 (optional), and
-  (c) rendered into dwaprices_full_catalog.xlsx — one sheet, meds.csv columns.
-- After the sweep reaches --end-id it stops consuming the site; run again with
-  --restart for a fresh verification pass.
+- Sweep mode (default): sequential IDs --start-id -> --end-id (1..50,000 by
+  default). The real catalog ends at the first repeated placeholder page
+  ("متابعة تحديثات اسعار الادوية يوميا"); placeholder pages are never ingested
+  and the sweep then completes.
+- Periodic mode (--periodic): once the catalog end is known, cycle every real
+  ID (start-id..catalog_end_id) forever, refreshing prices and metadata and
+  applying only real changes to meds.csv / SQLite / D1. Unchanged re-fetches
+  are not appended to the patch log.
+- A committed cursor makes every run resume exactly where the previous one
+  stopped; a crash loses nothing. Genuine 404 IDs are remembered and never
+  re-requested; transient errors retry on later runs (3 attempts).
+- Excel: one Drugs sheet with meds.csv columns minus the internal epoch
+  updated_at marker; the human-readable summary uses last_price_update.
 """
 
 from __future__ import annotations
@@ -36,6 +39,7 @@ from dwaprices_common import (
     BASE_URL,
     DwapricesHttpClient,
     append_jsonl,
+    is_placeholder_record,
     read_json,
     same_number,
     utc_now_iso,
@@ -58,6 +62,41 @@ MAX_ATTEMPTS = 3
 RUN_HISTORY_LIMIT = 500
 D1_VERIFY_CHUNK = 100
 
+# The Excel archive is the human-readable summary of the catalog. It carries
+# last_price_update (the real DwaPrices price-update date) and omits the
+# internal epoch updated_at sync marker used only by the app/D1 pipeline.
+EXCEL_COLUMNS = [column for column in CSV_COLUMNS if column != "updated_at"]
+
+
+def _cycle_ids(
+    start_id: int,
+    catalog_end: int,
+    cursor: int,
+    limit: int,
+    skip_ids: set[str],
+) -> list[str]:
+    """Return up to ``limit`` IDs cycling start_id..catalog_end from ``cursor``."""
+    if limit <= 0 or catalog_end < start_id:
+        return []
+    span = catalog_end - start_id + 1
+    position = cursor if start_id <= cursor <= catalog_end else start_id
+    result: list[str] = []
+    checked = 0
+    while len(result) < limit and checked < span:
+        source_id = str(position)
+        if source_id not in skip_ids:
+            result.append(source_id)
+        position = position + 1 if position < catalog_end else start_id
+        checked += 1
+    return result
+
+
+def _load_csv_rows(meds_path: Path) -> list[dict[str, Any]]:
+    import csv as csv_module
+
+    with Path(meds_path).open(encoding="utf-8-sig", newline="") as handle:
+        return list(csv_module.DictReader(handle))
+
 
 def fetch_one(
     client: DwapricesHttpClient, source_id: str
@@ -78,6 +117,8 @@ def fetch_one(
         return None, "error", str(error)
 
     record = parse_with_client(response.text, source_id, url)
+    if is_placeholder_record(record):
+        return record, "placeholder", "repeated placeholder page (end of real catalog)"
     if (
         not str(record.get("trade_name") or "").strip()
         and record.get("price") is None
@@ -289,15 +330,15 @@ def _excel_safe(value: Any) -> Any:
 
 
 def write_excel(path: Path, rows: list[dict[str, Any]]) -> None:
-    """Write the full catalog: ONE sheet, exactly meds.csv's columns, id-sorted."""
+    """Write the full catalog: ONE sheet, meds.csv columns minus updated_at."""
     from openpyxl import Workbook
 
     path.parent.mkdir(parents=True, exist_ok=True)
     workbook = Workbook(write_only=True)
     sheet = workbook.create_sheet("Drugs")
-    sheet.append(CSV_COLUMNS)
+    sheet.append(EXCEL_COLUMNS)
     for row in sorted(rows, key=lambda r: int(r["id"]) if str(r["id"]).isdigit() else 0):
-        sheet.append([_excel_safe(row.get(column, "")) for column in CSV_COLUMNS])
+        sheet.append([_excel_safe(row.get(column, "")) for column in EXCEL_COLUMNS])
     workbook.save(path)
 
 
@@ -316,6 +357,8 @@ def load_captured_latest(captured_path: Path) -> dict[str, dict[str, Any]]:
             except json.JSONDecodeError:
                 continue
             record = entry.get("record") or {}
+            if is_placeholder_record(record):
+                continue
             source_id = str(entry.get("id") or record.get("source_id") or "")
             if source_id:
                 latest[source_id] = record
@@ -325,22 +368,33 @@ def load_captured_latest(captured_path: Path) -> dict[str, dict[str, Any]]:
 def rebuild_excel(
     meds_path: Path, captured_path: Path, excel_path: Path
 ) -> int:
-    """Regenerate the full-catalog Excel from the committed JSONL patch log."""
-    from datetime import datetime
+    """Regenerate the full-catalog Excel from the authoritative meds.csv snapshot.
 
+    meds.csv is always the newest source of truth (periodic refreshes update it
+    even when a batch has no new captures), so the Excel mirrors it exactly.
+    """
     import csv as csv_module
 
-    latest = load_captured_latest(captured_path)
-    existing: dict[str, dict[str, str]] = {}
+    rows: list[dict[str, Any]] = []
     if meds_path.exists():
         with meds_path.open(encoding="utf-8-sig", newline="") as handle:
-            existing = {str(row["id"]): row for row in csv_module.DictReader(handle)}
-    now = datetime.now().astimezone()
-    rows = []
-    for source_id, record in latest.items():
-        rows.append(map_record_to_csv_row(record, existing.get(source_id), now))
+            rows = [
+                row
+                for row in csv_module.DictReader(handle)
+                if not is_placeholder_record(row)
+            ]
     write_excel(excel_path, rows)
     return len(rows)
+
+
+def latest_last_price_update(rows: list[dict[str, Any]]) -> str:
+    """Newest ISO last_price_update date present in the rows ('' if none)."""
+    newest = ""
+    for row in rows:
+        value = str(row.get("last_price_update") or "").strip()
+        if len(value) == 10 and value[4] == "-" and value[7] == "-" and value > newest:
+            newest = value
+    return newest
 
 
 def write_report(path: Path, summary: dict[str, Any]) -> None:
@@ -354,16 +408,25 @@ def write_report(path: Path, summary: dict[str, Any]) -> None:
         f"({summary.get('range_from', '?')} → {summary.get('range_to', '?')} priority)",
         f"- **Fetched OK:** {summary.get('fetched', 0)}",
         f"- **Not found (404, skipped permanently):** {summary.get('not_found', 0)}",
+        f"- **Placeholder pages skipped (past real catalog):** {summary.get('placeholders', 0)}",
         f"- **Failed (will retry):** {summary.get('failed', 0)}",
         f"- **Inserted into meds.csv:** {summary.get('inserted', 0)}",
         f"- **Updated in meds.csv:** {summary.get('updated', 0)} "
         f"(real price changes: {summary.get('updated_price', 0)} | "
         f"metadata enrichment only: {summary.get('updated_metadata', 0)})",
         f"- **Unchanged:** {summary.get('unchanged', 0)}",
+        f"- **Latest last_price_update:** {summary.get('last_price_update', '') or 'N/A'}",
         f"- **Captured total (Excel rows):** {summary.get('captured_total', 'N/A')}",
-        f"- **Next cursor:** {summary.get('cursor', 'N/A')} of {summary.get('end_id', 'N/A')}"
-        f" | **Remaining to visit:** {summary.get('remaining', 'N/A')}"
-        f" | **Generation:** {summary.get('generation', 1)}",
+        (
+            f"- **Periodic cycle cursor:** {summary.get('cursor', 'N/A')} of "
+            f"{summary.get('catalog_end_id', summary.get('end_id', 'N/A'))}"
+            f" | **IDs left in cycle:** {summary.get('remaining', 'N/A')}"
+            if summary.get("periodic")
+            else f"- **Next cursor:** {summary.get('cursor', 'N/A')} of "
+            f"{summary.get('end_id', 'N/A')}"
+            f" | **Remaining to visit:** {summary.get('remaining', 'N/A')}"
+        ),
+        f"- **Generation:** {summary.get('generation', 1)}",
         f"- **CSV rows:** {summary.get('csv_rows', 'N/A')} | "
         f"**Core DB:** {summary.get('core_db_rows', 'N/A')} | "
         f"**D1:** {summary.get('d1_rows', 'N/A')}",
@@ -442,10 +505,13 @@ def main() -> int:
     parser.add_argument("--raw-history", type=Path, default=RAW_HISTORY)
     parser.add_argument("--restart", action="store_true",
                         help="Reset the cursor and re-sweep the whole range")
+    parser.add_argument("--periodic", action="store_true",
+                        help="Periodic refresh: cycle every real ID (1..catalog end) forever, "
+                             "skipping placeholder pages and 404s")
     parser.add_argument("--rebuild-excel", action="store_true",
-                        help="Regenerate the Excel from the committed JSONL and exit")
+                        help="Regenerate the Excel from meds.csv and exit")
     parser.add_argument("--excel-every", type=int, default=12,
-                        help="Rebuild/commit the Excel at least every N runs")
+                        help="Rebuild/commit the Excel at least every N runs with changes")
     parser.add_argument("--force-excel", action="store_true",
                         help="Rebuild the Excel this run even if policy defers it")
     args = parser.parse_args()
@@ -471,6 +537,9 @@ def main() -> int:
     state.setdefault("not_found", [])
     state.setdefault("skipped", [])
     state.setdefault("failed", {})
+    state.setdefault("placeholders", [])
+    state.setdefault("catalog_end_id", None)
+    state.setdefault("sweep_completed", False)
 
     if args.restart:
         state["cursor"] = args.start_id
@@ -479,18 +548,24 @@ def main() -> int:
         state["skipped"] = []
         state["failed"] = {}
         state["not_found"] = []
+        state["placeholders"] = []
+        state["catalog_end_id"] = None
+        state["sweep_completed"] = False
 
     captured = set(state["captured"])
     not_found = set(state["not_found"])
     skipped = set(state["skipped"])
+    placeholder_ids = set(str(item) for item in state.get("placeholders", []))
     failed: dict[str, Any] = state["failed"]
 
+    periodic = bool(args.periodic)
     cursor = int(state["cursor"])
     end_id = args.end_id
 
     summary: dict[str, Any] = {
         "started_at": utc_now_iso(),
         "mode": "production" if args.apply else "dry_run_no_app_data_writes",
+        "periodic": periodic,
         "start_id": args.start_id,
         "end_id": end_id,
         "generation": state["generation"],
@@ -498,43 +573,67 @@ def main() -> int:
         "fetched": 0,
         "failed": 0,
         "not_found": 0,
+        "placeholders": 0,
         "inserted": 0,
         "updated": 0,
         "updated_price": 0,
         "updated_metadata": 0,
         "unchanged": 0,
+        "last_price_update": "",
         "failures": [],
         "sample": [],
     }
 
-    if cursor > end_id:
+    if not periodic and (cursor > end_id or state.get("sweep_completed")):
         summary.update(
             {
                 "finished_at": utc_now_iso(),
                 "status": "completed",
                 "captured_total": len(captured),
                 "cursor": cursor,
+                "catalog_end_id": int(state.get("catalog_end_id") or 0) or None,
                 "remaining": 0,
                 "csv_rows": _csv_count(args.meds),
-                "excel_status": "sweep completed; use --restart for a new pass",
+                "last_price_update": latest_last_price_update(
+                    _load_csv_rows(args.meds)
+                ),
+                "excel_status": "sweep completed; periodic refresh mode handles updates",
             }
         )
         write_json_atomic(args.summary, summary)
         write_report(args.report, summary)
-        print("status: completed (range exhausted; rerun with --restart for a fresh pass)")
+        print("status: completed (real catalog swept; run with --periodic for periodic refresh)")
         return 0
 
     # Retry previously-failed IDs first, then continue the sequential cursor.
+    catalog_end = int(state.get("catalog_end_id") or 0) or end_id
+    catalog_end = min(catalog_end, end_id)
     retry_ids = [
         source_id for source_id, info in failed.items()
         if int(info.get("attempts", 0)) < MAX_ATTEMPTS
+        and source_id not in placeholder_ids
+        and int(source_id) <= catalog_end
     ]
-    sequential = [
-        str(source_id)
-        for source_id in range(cursor, end_id + 1)
-        if str(source_id) not in captured and str(source_id) not in not_found
-        and str(source_id) not in skipped
-    ]
+    retry_set = set(retry_ids)
+    if periodic:
+        if cursor < args.start_id or cursor > catalog_end:
+            cursor = args.start_id
+        skip_ids = not_found | skipped | placeholder_ids
+        sequential = _cycle_ids(
+            args.start_id,
+            catalog_end,
+            cursor,
+            max(0, args.max - len(retry_ids)),
+            skip_ids,
+        )
+    else:
+        sequential = [
+            str(source_id)
+            for source_id in range(cursor, end_id + 1)
+            if str(source_id) not in captured and str(source_id) not in not_found
+            and str(source_id) not in skipped
+            and str(source_id) not in placeholder_ids
+        ]
     work_items = (retry_ids + sequential)[: max(0, args.max)]
 
     applier = (
@@ -554,22 +653,43 @@ def main() -> int:
     all_changed: list[str] = []
     expected_by_id: dict[str, dict[str, Any]] = {}
     new_captures: list[str] = []
+    appended_ids: set[str] = set()
+    stop_loop = False
 
     for batch_start in range(0, len(work_items), args.batch_size):
+        if stop_loop:
+            break
         batch = work_items[batch_start : batch_start + args.batch_size]
         batch_records: list[dict[str, Any]] = []
+        processed_sequential: list[str] = []
         for source_id in batch:
             record, kind, detail = fetch_one(client, source_id)
+            if kind == "placeholder":
+                # Repeated DwaPrices placeholder page: NOT a drug. It marks the
+                # end of the real catalog (IDs past catalog_end_id).
+                summary["placeholders"] += 1
+                if source_id not in placeholder_ids:
+                    placeholder_ids.add(source_id)
+                    state["placeholders"].append(source_id)
+                candidate_end = max(0, int(source_id) - 1)
+                current_end = state.get("catalog_end_id")
+                if current_end is None or candidate_end < int(current_end):
+                    state["catalog_end_id"] = candidate_end
+                if not periodic:
+                    state["sweep_completed"] = True
+                stop_loop = True
+                break
             if kind == "ok" and record is not None:
                 batch_records.append(record)
-                append_jsonl(
-                    args.captured,
-                    {"id": source_id, "captured_at": utc_now_iso(), "record": record},
-                )
-                append_jsonl(
-                    args.raw_history,
-                    {"status": "fetched", "captured_at": utc_now_iso(), "drug_record": record},
-                )
+                if not periodic:
+                    append_jsonl(
+                        args.captured,
+                        {"id": source_id, "captured_at": utc_now_iso(), "record": record},
+                    )
+                    append_jsonl(
+                        args.raw_history,
+                        {"status": "fetched", "captured_at": utc_now_iso(), "drug_record": record},
+                    )
                 failed.pop(source_id, None)
                 new_captures.append(source_id)
                 expected_by_id[source_id] = record
@@ -589,6 +709,8 @@ def main() -> int:
                         skipped.add(source_id)
                         state["skipped"].append(source_id)
                 summary["failures"].append({"id": source_id, "reason": detail})
+            if source_id not in retry_set:
+                processed_sequential.append(source_id)
 
         summary["fetched"] += len(batch_records)
         all_records.extend(batch_records)
@@ -602,19 +724,41 @@ def main() -> int:
             summary["unchanged"] += result["unchanged"]
             all_changed.extend(result["changed_ids"])
             summary["sample"] = (summary["sample"] + result["details"])[:15]
+            if periodic:
+                # Keep the patch log bounded: in periodic mode only changed/new
+                # records are appended (unchanged re-fetches are not archived).
+                changed_set = set(str(item) for item in result["changed_ids"])
+                for rec in batch_records:
+                    rid = str(rec.get("source_id") or rec.get("id") or "")
+                    if rid in changed_set and rid not in appended_ids:
+                        append_jsonl(
+                            args.captured,
+                            {"id": rid, "captured_at": utc_now_iso(), "record": rec},
+                        )
+                        append_jsonl(
+                            args.raw_history,
+                            {"status": "fetched", "captured_at": utc_now_iso(), "drug_record": rec},
+                        )
+                        appended_ids.add(rid)
             print(
                 f"Batch {batch_start + 1}-{batch_start + len(batch)}: "
                 f"inserted={result['inserted']} updated={result['updated']} "
-                f"failed={summary['failed']} not_found={summary['not_found']}"
+                f"failed={summary['failed']} not_found={summary['not_found']} "
+                f"placeholders={summary['placeholders']}"
             )
 
         # Checkpoint continuously: cursor + captured list survive any crash.
-        processed_sequential = [
-            source_id for source_id in batch
-            if source_id not in retry_ids_set(retry_ids)
-        ]
         if processed_sequential:
-            cursor = max(cursor, int(processed_sequential[-1]) + 1)
+            last_id = int(processed_sequential[-1])
+            if periodic:
+                end_now = int(state.get("catalog_end_id") or end_id)
+                cursor = last_id + 1 if last_id < end_now else args.start_id
+            else:
+                cursor = max(cursor, last_id + 1)
+        if stop_loop:
+            # Sweep reached the placeholder page (real catalog ended) or a
+            # periodic cycle hit a placeholder: wrap to the first real ID.
+            cursor = args.start_id
         state["cursor"] = cursor
         for source_id in new_captures:
             if source_id not in captured:
@@ -713,15 +857,33 @@ def main() -> int:
 
     total_range = end_id - args.start_id + 1
     resolved = len(captured) + len(not_found) + len(skipped)
+    if periodic:
+        run_status = "periodic"
+        remaining = max(0, catalog_end - cursor + 1)
+    else:
+        run_status = (
+            "completed"
+            if state.get("sweep_completed") or cursor > end_id
+            else "in_progress"
+        )
+        remaining = (
+            0
+            if state.get("sweep_completed")
+            else max(0, total_range - resolved)
+        )
     summary.update(
         {
             "finished_at": utc_now_iso(),
-            "status": "in_progress" if cursor <= end_id else "completed",
+            "status": run_status,
             "cursor": cursor,
+            "catalog_end_id": catalog_end,
             "captured_total": len(captured),
             "not_found_total": len(not_found),
             "skipped_total": len(skipped),
-            "remaining": max(0, total_range - resolved),
+            "remaining": remaining,
+            "last_price_update": latest_last_price_update(
+                _load_csv_rows(args.meds)
+            ),
             "csv_rows": csv_rows,
             "core_db_rows": core_db_rows,
             "d1_rows": d1_rows,
@@ -809,21 +971,19 @@ def main() -> int:
     print(f"State: {args.state}")
     print(f"Report: {args.report}")
 
-    if summary["selected_total"] > 0 and summary["fetched"] == 0 and summary["not_found"] == 0:
+    if (
+        summary["selected_total"] > 0
+        and summary["fetched"] == 0
+        and summary["not_found"] == 0
+        and summary["placeholders"] == 0
+    ):
         print("ERROR: every fetch failed (possible blocking or outage); failing run.")
         return 2
     return 0
 
 
-def retry_ids_set(retry_ids: list[str]) -> set[str]:
-    return set(retry_ids)
-
-
 def _csv_count(meds_path: Path) -> int:
-    import csv as csv_module
-
-    with Path(meds_path).open(encoding="utf-8-sig", newline="") as handle:
-        return sum(1 for _ in csv_module.DictReader(handle))
+    return len(_load_csv_rows(meds_path))
 
 
 def excel_line(path: Path) -> str:

@@ -19,7 +19,7 @@ from typing import Any
 
 import requests
 
-from dwaprices_common import same_number, utc_now_iso, write_json_atomic
+from dwaprices_common import is_placeholder_record, same_number, utc_now_iso, write_json_atomic
 
 CSV_COLUMNS = [
     "id",
@@ -194,7 +194,8 @@ class ProductionApplier:
             for column in CSV_COLUMNS:
                 if column not in self.fieldnames:
                     self.fieldnames.append(column)
-            return list(reader)
+            # Never keep DwaPrices' repeated placeholder page as a drug row.
+            return [row for row in reader if not is_placeholder_record(row)]
 
     def _backup(self) -> None:
         if self._backup_done or not self.backup_enabled:
@@ -230,6 +231,8 @@ class ProductionApplier:
         now = datetime.now(timezone.utc)
 
         for record in records:
+            if is_placeholder_record(record):
+                continue
             source_id = str(record.get("source_id") or record.get("id") or "").strip()
             if not source_id:
                 continue

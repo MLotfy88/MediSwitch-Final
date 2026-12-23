@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "cursor": 35601,
+  "cursor": 1,
   "generation": 1,
   "captured": [
     "1",
@@ -34003,7 +34003,15 @@
     "33998",
     "33999",
     "34000",
-    "34001",
+    "34001"
+  ],
+  "not_found": [],
+  "skipped": [],
+  "failed": {},
+  "updated_at": "2026-12-23T05:52:15+00:00",
+  "runs": 51,
+  "total_fetched": 19600,
+  "placeholders": [
     "34002",
     "34003",
     "34004",
@@ -35604,10 +35612,7 @@
     "35599",
     "35600"
   ],
-  "not_found": [],
-  "skipped": [],
-  "failed": {},
-  "updated_at": "2026-12-23T04:28:30+00:00",
-  "runs": 49,
-  "total_fetched": 19600
+  "catalog_end_id": 34001,
+  "sweep_completed": true,
+  "mode": "periodic"
 }
