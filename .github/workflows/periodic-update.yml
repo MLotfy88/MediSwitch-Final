@@ -1,0 +1,207 @@
+name: Periodic Drug Price Update (every 2 hours)
+
+# Dedicated periodic updater, completely separate from the Full Catalog
+# Backfill workflow (which is disabled now that the real catalog sweep ended
+# at ID 34001). It cycles every real DwaPrices ID (1..catalog_end_id) forever,
+# refreshing prices/metadata and applying only real changes to meds.csv, the
+# core SQLite DB and D1. The repeated placeholder page past the real catalog
+# ("متابعة تحديثات اسعار الادوية يوميا") is detected and never ingested.
+#
+# Cadence: self-perpetuating keep-alive chain — each run sleeps until 2 hours
+# have passed since it started, then dispatches the next run. GitHub's cron
+# scheduler is not used (it proved unreliable in this repo). Any manual
+# dispatch re-seeds the chain.
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_ids:
+        description: 'IDs to refresh this run'
+        required: false
+        default: '800'
+      delay:
+        description: 'Seconds between HTTP requests'
+        required: false
+        default: '2.0'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: periodic-drug-update
+  cancel-in-progress: false
+
+jobs:
+  periodic-update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record run start
+        run: echo "RUN_START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Send Slack Notification - Start
+        uses: rtCamp/action-slack-notify@v2
+        continue-on-error: true
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SLACK_USERNAME: MediSwitch Bot
+          SLACK_ICON_EMOJI: ':arrows_counterclockwise:'
+          SLACK_COLOR: '#808080'
+          SLACK_MESSAGE: '⏩ بدء التحديث الدورى لأسعار الأدوية (مراجعة كل الـIDs الحقيقية)...'
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: pip install requests openpyxl
+
+      - name: Run periodic price refresh
+        id: refresh
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: "9f7fd7dfef294f26d47d62df34726367"
+          CF_D1_DB_ID: "77da23cd-a8cc-40bf-9c0f-f0effe7eeaa0"
+        run: |
+          python3 scripts/dwaprices_periodic_update.py \
+            --apply --sync-sqlite --d1 \
+            --start-id 1 \
+            --end-id 50000 \
+            --max "${{ github.event.inputs.max_ids || '800' }}" \
+            --batch-size 50 \
+            --delay "${{ github.event.inputs.delay || '2.0' }}" \
+            --excel-every 12
+
+      - name: Commit and push (meds.csv + SQLite + checkpoint/report)
+        if: always() && !cancelled()
+        run: |
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          # captured_records.jsonl is the 70+ MB backfill patch log; periodic
+          # refreshes do not need to commit it (the Excel is rebuilt from
+          # meds.csv), so only the lightweight state/report files are staged.
+          git add assets/meds.csv assets/database/mediswitch_core.db \
+            reports/dwaprices/backfill/catalog_state.json \
+            reports/dwaprices/backfill/catalog_history.json \
+            reports/dwaprices/backfill/d1_pending.json \
+            reports/dwaprices/backfill/last_run_report.md \
+            reports/dwaprices/backfill/last_run_summary.json \
+            reports/dwaprices/backfill/dwaprices_full_catalog.xlsx || true
+          if git diff --cached --quiet; then
+            echo "No changes this run"
+          else
+            git commit -m "Periodic update: price refresh - $(date -u +'%Y-%m-%d %H:%M UTC')"
+            for attempt in 1 2 3; do
+              git pull --rebase -X theirs origin main && git push && break
+              echo "Push attempt $attempt failed; retrying..."
+              sleep 5
+            done
+          fi
+
+      # Safety net only: the periodic run already upserts changed rows and
+      # retries the pending queue, so this full comparison is throttled to once
+      # a day to stay well inside the D1 free-tier row-read limit.
+      - name: Reconcile D1 with meds.csv (safety net, throttled)
+        if: always() && !cancelled()
+        continue-on-error: true
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: "9f7fd7dfef294f26d47d62df34726367"
+          CF_D1_DB_ID: "77da23cd-a8cc-40bf-9c0f-f0effe7eeaa0"
+        run: |
+          python3 scripts/dwaprices_reconcile_d1.py --apply --throttle-hours 24 --create-indexes | tee reports/dwaprices/backfill/reconcile_last.txt
+
+      - name: Write job summary
+        if: always()
+        run: |
+          if [ -f reports/dwaprices/backfill/last_run_report.md ]; then
+            cat reports/dwaprices/backfill/last_run_report.md >> $GITHUB_STEP_SUMMARY
+          else
+            echo "Periodic refresh produced no report (see logs)." >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Extract summary numbers for Slack
+        if: always()
+        id: numbers
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib
+          data = {}
+          path = pathlib.Path('reports/dwaprices/backfill/last_run_summary.json')
+          if path.exists():
+              data = json.loads(path.read_text(encoding='utf-8'))
+          d1_sync = data.get('d1_sync') or {}
+          lines = [
+              f"fetched={data.get('fetched', 0)}",
+              f"inserted={data.get('inserted', 0)}",
+              f"updated={data.get('updated', 0)}",
+              f"price_changes={data.get('updated_price', 0)}",
+              f"failed={data.get('failed', 0)}",
+              f"placeholders={data.get('placeholders', 0)}",
+              f"last_price_update={data.get('last_price_update', 'N/A')}",
+              f"cursor={data.get('cursor', 'N/A')}",
+              f"remaining={data.get('remaining', 'N/A')}",
+              f"csv={data.get('csv_rows', 'N/A')}",
+              f"d1={data.get('d1_rows', 'N/A')}",
+              f"d1_sync={d1_sync.get('status', 'N/A')}",
+              f"d1_pending={d1_sync.get('pending', 0)}",
+              f"verify={data.get('csv_verify_status', 'N/A')}/{data.get('d1_verify_status', 'N/A')}",
+              f"excel={data.get('excel_status', 'N/A')}",
+          ]
+          out = os.environ.get('GITHUB_OUTPUT')
+          if out:
+              with open(out, 'a', encoding='utf-8') as fh:
+                  fh.write("\n".join(lines) + "\n")
+          print("\n".join(lines))
+          PY
+
+      - name: Send Slack Notification - Result
+        uses: rtCamp/action-slack-notify@v2
+        if: always()
+        continue-on-error: true
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SLACK_USERNAME: MediSwitch Bot
+          SLACK_ICON_EMOJI: ${{ job.status == 'success' && ':white_check_mark:' || ':x:' }}
+          SLACK_COLOR: ${{ job.status == 'success' && '#36a64f' || '#cc0000' }}
+          SLACK_MESSAGE: |
+            🔄 *التحديث الدورى لأسعار الأدوية — ${{ job.status }}*
+            • تم فحص: ${{ steps.numbers.outputs.fetched || '0' }} | جديد: ${{ steps.numbers.outputs.inserted || '0' }} | محدّث: ${{ steps.numbers.outputs.updated || '0' }} (تغيير سعر: ${{ steps.numbers.outputs.price_changes || '0' }}) | فشل: ${{ steps.numbers.outputs.failed || '0' }}
+            • آخر تاريخ تحديث سعر: ${{ steps.numbers.outputs.last_price_update || '?' }}
+            • مؤشر الدورة: ${{ steps.numbers.outputs.cursor || '?' }} | المتبقي في الدورة: ${{ steps.numbers.outputs.remaining || '?' }}
+            • قاعدة البيانات: ${{ steps.numbers.outputs.csv || '?' }} | D1: ${{ steps.numbers.outputs.d1 || '?' }} | مزامنة D1: `${{ steps.numbers.outputs.d1_sync || '?' }}` (معلق: ${{ steps.numbers.outputs.d1_pending || '0' }})
+            • التحقق CSV/D1: `${{ steps.numbers.outputs.verify || '?' }}`
+
+      - name: Keep-alive — schedule the next cycle (every 2 hours)
+        if: always() && !cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Exact 2-hour cadence measured from the start of this run: the
+          # fetch takes ~15-30 min, the remaining time is spent sleeping.
+          ELAPSED=$(( $(date +%s) - ${RUN_START_EPOCH:-$(date +%s)} ))
+          SLEEP_FOR=$(( 7200 - ELAPSED ))
+          if [ "$SLEEP_FOR" -gt 0 ]; then
+            echo "Sleeping ${SLEEP_FOR}s to keep a 2-hour cadence (elapsed ${ELAPSED}s)."
+            sleep "$SLEEP_FOR"
+          fi
+
+          # Own chain: dispatch unless a FRESH (<24h) run is already pending.
+          # Old queued zombies are ignored and query failures fail OPEN.
+          PENDING=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow periodic-update.yml \
+            --json databaseId,status,createdAt \
+            --jq "[.[] | select(.databaseId != $GITHUB_RUN_ID and (.status == \"queued\" or .status == \"in_progress\") and ((now - (.createdAt | fromdateiso8601)) < 86400))] | length" 2>/dev/null || echo 0)
+          if [ "${PENDING:-0}" -eq 0 ]; then
+            gh workflow run periodic-update.yml --repo "$GITHUB_REPOSITORY" && echo "Next cycle dispatched." || {
+              sleep 10
+              gh workflow run periodic-update.yml --repo "$GITHUB_REPOSITORY" || echo "WARN: dispatch failed twice; re-seed manually"
+            }
+          else
+            echo "Another fresh run is pending ($PENDING); chain continues there."
+          fi

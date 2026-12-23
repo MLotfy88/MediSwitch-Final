@@ -1,21 +1,25 @@
 name: Full Catalog Backfill (IDs 1 to 50000)
 
-# Dedicated updater workflow. The real DwaPrices catalog ends at ID 34001;
-# IDs past that return one repeated placeholder page ("متابعة تحديثات اسعار
-# الادوية يوميا"), which is detected and never ingested or archived.
+# Dedicated gap-closing workflow: fetches EVERY DwaPrices ID sequentially from
+# 1 to 50,000, one medicine at a time, and archives the complete result in ONE
+# Excel file (reports/dwaprices/backfill/dwaprices_full_catalog.xlsx) with
+# meds.csv columns minus the internal updated_at epoch marker (the summary
+# shows last_price_update instead).
 #
-# - First pass: sequential sweep of every ID 1..50,000, archived in ONE Excel
-#   file (reports/dwaprices/backfill/dwaprices_full_catalog.xlsx) with
-#   meds.csv columns minus the internal updated_at epoch marker (the summary
-#   shows last_price_update instead).
-# - Once the sweep is complete (catalog_end_id known), the workflow runs in
-#   --periodic mode: it cycles every real ID (1..catalog_end_id) forever,
-#   refreshing prices/metadata and applying real changes to meds.csv, SQLite
-#   and D1. Unchanged re-fetches are not appended to the patch log.
+# NOTE: the catalog sweep is complete — the real catalog ends at ID 34001 and
+# IDs past that return one repeated placeholder page, which is detected and
+# never ingested. Periodic refreshes run in the separate
+# "Periodic Drug Price Update (every 2 hours)" workflow (periodic-update.yml);
+# this backfill workflow stays disabled and is only for a full re-sweep.
+#
 # - A committed cursor makes every run resume exactly where the last one stopped.
 # - 404 IDs are remembered and never re-requested; transient errors auto-retry
 #   on later runs; an ID is skipped only after 3 failed attempts.
-# - The workflow runs every 2 hours (keep-alive chain, not GitHub cron).
+# - Every fetched record is also upserted into meds.csv / core SQLite / D1, so
+#   the live databases close their gap while the Excel archive grows.
+# - The Excel snapshot is committed every 12th run and at completion; the
+#   committed captured_records.jsonl patch log holds every batch and can
+#   regenerate the Excel at any time (scripts/dwaprices_gap_backfill.py --rebuild-excel).
 
 on:
   workflow_dispatch:
@@ -42,7 +46,7 @@ permissions:
   actions: write
 
 # Self-perpetuating chain: this workflow schedules its own next run after the
-# job finishes, so the 2-hour cadence never depends on GitHub's (unreliable)
+# job finishes, so the ~30-minute cadence never depends on GitHub's (unreliable)
 # cron scheduler. Any manual dispatch re-seeds the chain.
 
 concurrency:
@@ -61,7 +65,7 @@ jobs:
           SLACK_USERNAME: MediSwitch Bot
           SLACK_ICON_EMOJI: ':arrow_forward:'
           SLACK_COLOR: '#808080'
-          SLACK_MESSAGE: '⏩ بدء التحديث الدورى للأدوية (مراجعة الأسعار والبيانات)...'
+          SLACK_MESSAGE: '⏩ بدء سد الفجوة: جلب الأدوية بالـID (ملف Excel شامل)...'
 
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -76,15 +80,14 @@ jobs:
       - name: Install dependencies
         run: pip install requests openpyxl
 
-      - name: Run periodic catalog refresh
+      - name: Run full-catalog ID sweep
         id: sweep
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT_ID: "9f7fd7dfef294f26d47d62df34726367"
           CF_D1_DB_ID: "77da23cd-a8cc-40bf-9c0f-f0effe7eeaa0"
         run: |
-          echo "RUN_START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
-          EXTRA="--periodic"
+          EXTRA=""
           if [ "${{ github.event.inputs.restart }}" = "true" ]; then EXTRA="--restart"; fi
           python3 scripts/dwaprices_gap_backfill.py \
             --apply --sync-sqlite --d1 \
@@ -123,11 +126,9 @@ jobs:
           CF_ACCOUNT_ID: "9f7fd7dfef294f26d47d62df34726367"
           CF_D1_DB_ID: "77da23cd-a8cc-40bf-9c0f-f0effe7eeaa0"
         run: |
-          # Full reconcile reads every D1 id (~33k row reads) — throttled to
-          # twice daily to stay inside the D1 free tier. --create-indexes adds
-          # idx_updated_at when missing (no-op once present) so incremental
-          # sync queries stop scanning the whole drugs table.
-          python3 scripts/dwaprices_reconcile_d1.py --apply --throttle-hours 12 --create-indexes | tee reports/dwaprices/backfill/reconcile_last.txt
+          # Full reconcile reads every D1 id (~30k row reads) — throttled to
+          # twice daily to stay inside the D1 free tier.
+          python3 scripts/dwaprices_reconcile_d1.py --apply --throttle-hours 12 | tee reports/dwaprices/backfill/reconcile_last.txt
 
       - name: Write job summary
         if: always()
@@ -178,26 +179,20 @@ jobs:
           SLACK_ICON_EMOJI: ${{ job.status == 'success' && ':white_check_mark:' || ':x:' }}
           SLACK_COLOR: ${{ job.status == 'success' && '#36a64f' || '#cc0000' }}
           SLACK_MESSAGE: |
-            ⏩ *التحديث الدورى للأدوية — ${{ job.status }}*
+            ⏩ *سد الفجوة بالـID — ${{ job.status }}*
             • تم جلب: ${{ steps.numbers.outputs.fetched || '0' }} | جديد: ${{ steps.numbers.outputs.inserted || '0' }} | محدّث: ${{ steps.numbers.outputs.updated || '0' }} | فشل: ${{ steps.numbers.outputs.failed || '0' }}
             • المؤشر وصل لـID: ${{ steps.numbers.outputs.cursor || '?' }} | المتبقي: ${{ steps.numbers.outputs.remaining || '?' }}
             • سجلات الـExcel الشامل: ${{ steps.numbers.outputs.captured || '?' }}
             • قاعدة البيانات: ${{ steps.numbers.outputs.csv || '?' }} | D1: ${{ steps.numbers.outputs.d1 || '?' }}
             • التحقق CSV/D1: `${{ steps.numbers.outputs.verify || '?' }}`
 
-      - name: Keep-alive — schedule the next cycle (every 2 hours)
+      - name: Keep-alive — schedule the next cycle (~30 min cadence)
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Exact 2-hour cadence from the start of this run, regardless of how
-          # long the sweep took (~15 min of fetching + the remaining sleep).
-          ELAPSED=$(( $(date +%s) - ${RUN_START_EPOCH:-$(date +%s)} ))
-          SLEEP_FOR=$(( 7200 - ELAPSED ))
-          if [ "$SLEEP_FOR" -gt 0 ]; then
-            echo "Sleeping ${SLEEP_FOR}s to keep a 2-hour cadence (elapsed ${ELAPSED}s)."
-            sleep "$SLEEP_FOR"
-          fi
+          # Pad the cadence: ~14-17 min of work + 12 min sleep ≈ a run every 30 min.
+          sleep 720
 
           # Own chain: dispatch unless a FRESH (<24h) run is already pending.
           # Old queued zombies are ignored and query failures fail OPEN.

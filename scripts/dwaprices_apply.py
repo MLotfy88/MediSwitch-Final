@@ -306,9 +306,15 @@ class ProductionApplier:
             writer.writerows(self.rows)
         os.replace(temporary, self.meds_path)
 
-    def sync_sqlite(self) -> list[dict[str, Any]]:
+    def sync_sqlite(self, ids: list[str] | None = None) -> list[dict[str, Any]]:
+        """Mirror rows into the bundled SQLite DBs.
+
+        When ``ids`` is given only those rows are upserted, so an unchanged
+        refresh does not rewrite the whole database file.
+        """
         reports: list[dict[str, Any]] = []
         self._backup()
+        target_rows = self.rows if ids is None else self.changed_rows(ids)
         for database in self.sqlite_paths:
             if not database.exists():
                 reports.append({"database": str(database), "status": "missing"})
@@ -324,12 +330,23 @@ class ProductionApplier:
                     f"ON CONFLICT(id) DO UPDATE SET {updates}"
                 )
                 with connection:
-                    connection.executemany(
-                        sql,
-                        [tuple(row.get(column, "") for column in CSV_COLUMNS) for row in self.rows],
-                    )
+                    if target_rows:
+                        connection.executemany(
+                            sql,
+                            [
+                                tuple(row.get(column, "") for column in CSV_COLUMNS)
+                                for row in target_rows
+                            ],
+                        )
                     count = connection.execute("SELECT COUNT(*) FROM drugs").fetchone()[0]
-                reports.append({"database": str(database), "status": "synced", "drugs": count})
+                reports.append(
+                    {
+                        "database": str(database),
+                        "status": "synced",
+                        "drugs": count,
+                        "rows_updated": len(target_rows),
+                    }
+                )
             finally:
                 connection.close()
         return reports

@@ -774,7 +774,7 @@ def main() -> int:
     d1_report: dict[str, Any] = {"status": "skipped"}
     if applier is not None:
         if all_changed or args.sync_sqlite:
-            sqlite_report = applier.sync_sqlite()
+            sqlite_report = applier.sync_sqlite(all_changed)
         if args.d1:
             # Retry IDs whose D1 upsert failed in an earlier run (quota/outage)
             # together with this run's changes; newest CSV values always win.

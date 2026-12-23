@@ -181,10 +181,23 @@ def run_iteration(
         # Apply atomically before marking any row as successfully seen.
         apply_report = applier.apply_records([record for _, record in verified])
         if sync_sqlite:
-            apply_report["sqlite"] = applier.sync_sqlite()
+            apply_report["sqlite"] = applier.sync_sqlite(apply_report["changed_ids"])
         if sync_d1:
             changed_rows = applier.changed_rows(apply_report["changed_ids"])
-            apply_report["d1"] = sync_rows_to_d1(changed_rows, required=require_d1)
+            try:
+                apply_report["d1"] = sync_rows_to_d1(changed_rows, required=require_d1)
+            except Exception as error:
+                if require_d1:
+                    raise
+                # D1 quota/outage must not crash the run: CSV and SQLite are
+                # already updated, and the reconcile safety-net heals D1 later.
+                apply_report["d1"] = {
+                    "status": "error",
+                    "error": str(error)[:500],
+                    "batches": 0,
+                    "records": 0,
+                }
+                print(f"WARN: D1 sync failed ({error}); CSV/SQLite already updated")
         apply_report["status"] = "applied"
     elif applier is not None:
         apply_report = {
