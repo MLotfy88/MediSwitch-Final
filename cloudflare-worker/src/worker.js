@@ -20,8 +20,15 @@ const corsHeaders = {
 };
 
 // ==========================================
-// Response Helpers
+// Cancelled-drug visibility filter
 // ==========================================
+// DwaPrices marks cancelled medicines by replacing their page with the
+// placeholder name "Aaa-<id>" and Arabic "ششش". These rows must STAY in the
+// databases (never delete them) but must never appear in any public surface
+// (app sync, search, lists, details, sitemap, stats). Admin endpoints stay
+// unfiltered so the owner can still inspect them.
+const VISIBLE_DRUGS_SQL = "trade_name NOT LIKE 'Aaa-%'";
+
 function jsonResponse(data, status = 200, cacheSeconds = 0) {
     return new Response(JSON.stringify({
         success: true,
@@ -591,6 +598,7 @@ async function handleRecentPriceChanges(request, DB) {
               AND last_price_update != '' 
               AND last_price_update != 'N/A'
               AND last_price_update != '2000-01-01'
+              AND ${VISIBLE_DRUGS_SQL}
             ORDER BY last_price_update DESC
             LIMIT ?
         `;
@@ -854,12 +862,12 @@ async function handleSyncDrugs(request, DB) {
     const offset = parseInt(url.searchParams.get('offset')) || 0;
 
     try {
-        let query = 'SELECT * FROM drugs';
+        let query = `SELECT * FROM drugs WHERE ${VISIBLE_DRUGS_SQL}`;
         const params = [];
         if (since > 0) {
             // updated_at is stored as a unix epoch integer; comparing the raw
             // column lets idx_updated_at serve incremental syncs cheaply.
-            query += ' WHERE updated_at > ?';
+            query += ' AND updated_at > ?';
             params.push(since);
         }
         query += ' ORDER BY id';
@@ -870,10 +878,10 @@ async function handleSyncDrugs(request, DB) {
 
         const { results } = await DB.prepare(query).bind(...params).all();
 
-        let countQuery = 'SELECT COUNT(*) as total FROM drugs';
+        let countQuery = `SELECT COUNT(*) as total FROM drugs WHERE ${VISIBLE_DRUGS_SQL}`;
         const countParams = [];
         if (since > 0) {
-            countQuery += ' WHERE updated_at > ?';
+            countQuery += ' AND updated_at > ?';
             countParams.push(since);
         }
         const countResult = await DB.prepare(countQuery).bind(...countParams).first();
@@ -2372,12 +2380,14 @@ async function handleWebDrug(DB, path) {
     const id = path.split('/').pop();
     if (!/^\d+$/.test(id)) return errorResponse('Invalid id', 400);
     try {
-        const drug = await DB.prepare(`SELECT ${WEB_DRUG_FIELDS} FROM drugs WHERE id = ?`).bind(id).first();
+        const drug = await DB.prepare(
+            `SELECT ${WEB_DRUG_FIELDS} FROM drugs WHERE id = ? AND ${VISIBLE_DRUGS_SQL}`
+        ).bind(id).first();
         if (!drug) return errorResponse('Drug not found', 404);
         let alternatives = [];
         if (drug.active) {
             const alt = await DB.prepare(
-                `SELECT ${WEB_LIST_FIELDS} FROM drugs WHERE active = ? AND id != ? ORDER BY visits DESC LIMIT 12`
+                `SELECT ${WEB_LIST_FIELDS} FROM drugs WHERE active = ? AND id != ? AND ${VISIBLE_DRUGS_SQL} ORDER BY visits DESC LIMIT 12`
             ).bind(drug.active, id).all();
             alternatives = alt.results || [];
         }
@@ -2428,7 +2438,7 @@ function buildCategoryFilter(categoryId) {
 
 async function liveWebStats(DB) {
     const row = await DB.prepare(
-        "SELECT (SELECT COUNT(*) FROM drugs WHERE last_price_update IN (strftime('%Y-%m-%d','now'), strftime('%d/%m/%Y','now'))) AS today_updates, (SELECT COUNT(*) FROM drugs) AS total_drugs"
+        `SELECT (SELECT COUNT(*) FROM drugs WHERE last_price_update IN (strftime('%Y-%m-%d','now'), strftime('%d/%m/%Y','now')) AND ${VISIBLE_DRUGS_SQL}) AS today_updates, (SELECT COUNT(*) FROM drugs WHERE ${VISIBLE_DRUGS_SQL}) AS total_drugs`
     ).first();
     return {
         today_updates: row?.today_updates || 0,
@@ -2438,14 +2448,14 @@ async function liveWebStats(DB) {
 
 async function liveWebRecent(DB, limit) {
     const res = await DB.prepare(
-        `SELECT ${WEB_LIST_FIELDS} FROM drugs WHERE last_price_update != '' ORDER BY last_price_update DESC, id DESC LIMIT ?`
+        `SELECT ${WEB_LIST_FIELDS} FROM drugs WHERE last_price_update != '' AND ${VISIBLE_DRUGS_SQL} ORDER BY last_price_update DESC, id DESC LIMIT ?`
     ).bind(limit).all();
     return res.results || [];
 }
 
 async function liveWebCategories(DB) {
     const res = await DB.prepare(
-        "SELECT category, COUNT(*) AS n FROM drugs WHERE category != '' GROUP BY category"
+        `SELECT category, COUNT(*) AS n FROM drugs WHERE category != '' AND ${VISIBLE_DRUGS_SQL} GROUP BY category`
     ).all();
     const totals = {};
     for (const row of res.results || []) {
@@ -2545,7 +2555,9 @@ async function handleWebSearch(DB, url) {
             conditions.push('(trade_name LIKE ? OR arabic_name LIKE ? OR active LIKE ?)');
             params.push(like, like, like);
         }
-        const where = conditions.length ? ` WHERE ${conditions.join(' AND ')}` : '';
+        const where = conditions.length
+            ? ` WHERE ${VISIBLE_DRUGS_SQL} AND ${conditions.join(' AND ')}`
+            : ` WHERE ${VISIBLE_DRUGS_SQL}`;
         // Fetch limit+1 rows instead of running a second COUNT(*) scan.
         const res = await DB.prepare(
             `SELECT ${WEB_LIST_FIELDS} FROM drugs${where} ORDER BY visits DESC LIMIT ? OFFSET ?`
@@ -2586,7 +2598,7 @@ async function handleWebPopular(DB, url) {
     const limit = Math.min(50, parseInt(url.searchParams.get('limit')) || 12);
     try {
         const res = await DB.prepare(
-            `SELECT ${WEB_LIST_FIELDS} FROM drugs ORDER BY visits DESC LIMIT ?`
+            `SELECT ${WEB_LIST_FIELDS} FROM drugs WHERE ${VISIBLE_DRUGS_SQL} ORDER BY visits DESC LIMIT ?`
         ).bind(limit).all();
         return webJson(res.results || [], 21600);
     } catch (e) {
@@ -2598,7 +2610,9 @@ async function handleWebPopular(DB, url) {
 async function handleWebSitemapIds(DB) {
     if (!DB) return errorResponse('Database not configured', 500);
     try {
-        const res = await DB.prepare('SELECT id, last_price_update FROM drugs ORDER BY id').all();
+        const res = await DB.prepare(
+            `SELECT id, last_price_update FROM drugs WHERE ${VISIBLE_DRUGS_SQL} ORDER BY id`
+        ).all();
         return webJson(res.results || [], 86400);
     } catch (e) {
         console.error('Web sitemap ids error:', e);

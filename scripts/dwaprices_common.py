@@ -433,6 +433,24 @@ def same_number(left: Any, right: Any, tolerance: float = 0.001) -> bool:
 PLACEHOLDER_TRADE_NAME = "متابعة تحديثات اسعار الادوية يوميا"
 PLACEHOLDER_ARABIC_NAME = "دليل دواء مصر"
 
+# DwaPrices marks cancelled medicines by replacing their page with the
+# placeholder name "Aaa-<id>" and Arabic "ششش". The row must STAY in the
+# databases (never delete it) but is hidden from every display surface.
+CANCELLED_TRADE_RE = re.compile(r"^Aaa[-\s]?\d*$", re.IGNORECASE)
+CANCELLED_ARABIC_PREFIX = "ششش"
+
+
+def is_cancelled_record(record: dict[str, Any]) -> bool:
+    """True for a cancelled DwaPrices drug ('Aaa-<id>' / 'ششش' with empty data)."""
+    trade = " ".join(str(record.get("trade_name") or "").split())
+    arabic = " ".join(str(record.get("arabic_name") or "").split())
+    trade_cancelled = bool(trade) and bool(CANCELLED_TRADE_RE.match(trade))
+    arabic_cancelled = arabic.startswith(CANCELLED_ARABIC_PREFIX)
+    if trade_cancelled and (arabic_cancelled or not arabic):
+        return True
+    # A "ششش" Arabic name with no real trade name is also a cancelled marker.
+    return arabic_cancelled and not trade
+
 
 def is_placeholder_record(record: dict[str, Any]) -> bool:
     """True for DwaPrices' repeated placeholder page served for IDs past the catalog.

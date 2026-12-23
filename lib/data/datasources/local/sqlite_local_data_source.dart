@@ -98,6 +98,20 @@ Future<String?> _updateDatabaseIsolate(Map<String, dynamic> args) async {
 // --- SqliteLocalDataSource Class ---
 class SqliteLocalDataSource {
   final DatabaseHelper dbHelper;
+
+  // DwaPrices marks cancelled medicines as "Aaa-<id>" (Arabic "ششش").
+  // The rows STAY in the database but are hidden from every screen.
+  static bool _isCancelledRow(Map<String, dynamic> row) {
+    final name = (row['trade_name'] ?? '').toString().trim().toUpperCase();
+    return name.startsWith('AAA-') || name == 'AAA';
+  }
+
+  static List<Map<String, dynamic>> _visibleRows(
+    List<Map<String, dynamic>> rows,
+  ) {
+    return rows.where((row) => !_isCancelledRow(row)).toList();
+  }
+
   final Completer<void> _seedingCompleter = Completer<void>();
   final FileLoggerService _logger;
 
@@ -571,9 +585,7 @@ class SqliteLocalDataSource {
         [limit],
       );
 
-      return List.generate(maps.length, (i) {
-        return MedicineModel.fromMap(maps[i]);
-      });
+      return _visibleRows(maps).map((e) => MedicineModel.fromMap(e)).toList();
     } catch (e, stackTrace) {
       _logger.e('[getHighRiskMedicines] ERROR', e, stackTrace);
       return [];
@@ -863,7 +875,7 @@ class SqliteLocalDataSource {
       );
     }
 
-    return maps.map((e) => MedicineModel.fromMap(e)).toList();
+    return _visibleRows(maps).map((e) => MedicineModel.fromMap(e)).toList();
   }
 
   Future<List<int>> getNewestDrugIds(int limit) async {
@@ -939,8 +951,9 @@ class SqliteLocalDataSource {
       where: 'id = ?',
       whereArgs: [id],
     );
-    if (maps.isNotEmpty) {
-      return MedicineModel.fromMap(maps.first);
+    final visible = _visibleRows(maps);
+    if (visible.isNotEmpty) {
+      return MedicineModel.fromMap(visible.first);
     }
     return null;
   }
@@ -957,7 +970,7 @@ class SqliteLocalDataSource {
       offset: offset,
       orderBy: 'tradenames',
     );
-    return maps.map((e) => MedicineModel.fromMap(e)).toList();
+    return _visibleRows(maps).map((e) => MedicineModel.fromMap(e)).toList();
   }
 
   Future<List<MedicineModel>> getRecentlyUpdatedMedicines(
@@ -975,7 +988,7 @@ class SqliteLocalDataSource {
       limit: limit,
       offset: offset,
     );
-    return maps.map((e) => MedicineModel.fromMap(e)).toList();
+    return _visibleRows(maps).map((e) => MedicineModel.fromMap(e)).toList();
   }
 
   Future<List<MedicineModel>> getRandomMedicines({int limit = 5}) async {
@@ -985,7 +998,7 @@ class SqliteLocalDataSource {
       'SELECT * FROM ${DatabaseHelper.medicinesTable} ORDER BY RANDOM() LIMIT ?',
       [limit],
     );
-    return maps.map((e) => MedicineModel.fromMap(e)).toList();
+    return _visibleRows(maps).map((e) => MedicineModel.fromMap(e)).toList();
   }
 
   Future<List<MedicineModel>> findSimilars(int medId) async {
@@ -1006,7 +1019,7 @@ class SqliteLocalDataSource {
         whereArgs: [med.active, medId],
         limit: 10,
       );
-      return maps.map((e) => MedicineModel.fromMap(e)).toList();
+      return _visibleRows(maps).map((e) => MedicineModel.fromMap(e)).toList();
     } catch (e) {
       // Log error or handle it appropriately
       return [];
@@ -1053,7 +1066,7 @@ class SqliteLocalDataSource {
         offset: offset,
       );
       if (maps.isNotEmpty)
-        return maps.map((e) => MedicineModel.fromMap(e)).toList();
+        return _visibleRows(maps).map((e) => MedicineModel.fromMap(e)).toList();
 
       return [];
     }
@@ -1069,7 +1082,7 @@ class SqliteLocalDataSource {
       limit: limit,
       offset: offset,
     );
-    return maps.map((e) => MedicineModel.fromMap(e)).toList();
+    return _visibleRows(maps).map((e) => MedicineModel.fromMap(e)).toList();
   }
 
   // Helper for DrugRepositoryImpl.saveDownloadedCsv
@@ -1163,7 +1176,7 @@ class SqliteLocalDataSource {
         orderBy: 'visits DESC',
         limit: limit,
       );
-      return maps.map((e) => MedicineModel.fromMap(e)).toList();
+      return _visibleRows(maps).map((e) => MedicineModel.fromMap(e)).toList();
     } catch (e) {
       return getRandomMedicines(limit: limit);
     }
@@ -1305,7 +1318,7 @@ class SqliteLocalDataSource {
       whereArgs: [active, tradeName],
       limit: 10,
     );
-    return maps.map((e) => MedicineModel.fromMap(e)).toList();
+    return _visibleRows(maps).map((e) => MedicineModel.fromMap(e)).toList();
   }
 
   Future<List<MedicineModel>> findAlternativesByAttributes(
@@ -1321,6 +1334,6 @@ class SqliteLocalDataSource {
       whereArgs: [category, active],
       limit: 10,
     );
-    return maps.map((e) => MedicineModel.fromMap(e)).toList();
+    return _visibleRows(maps).map((e) => MedicineModel.fromMap(e)).toList();
   }
 }

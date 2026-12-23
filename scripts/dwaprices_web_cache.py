@@ -20,6 +20,8 @@ from typing import Any
 
 import requests
 
+from dwaprices_common import is_cancelled_record
+
 WEB_CACHE_KEY = "web_cache"
 WEB_RECENT_LIMIT = 12
 
@@ -81,11 +83,16 @@ def build_web_cache(
     total_drugs: int | None = None,
     now: datetime | None = None,
 ) -> dict[str, Any]:
-    """Build the compact home payload from the full CSV rows."""
+    """Build the compact home payload from the full CSV rows.
+
+    Cancelled drugs ("Aaa-<id>" / "ششش") stay in the databases but are hidden
+    from every displayed number and list.
+    """
     now = now or datetime.now(timezone.utc)
     today_iso = now.date().isoformat()
     today_slash = now.strftime("%d/%m/%Y")
 
+    rows = [row for row in rows if not is_cancelled_record(row)]
     today_updates = 0
     category_counts: Counter[str] = Counter()
     dated: list[tuple[str, int, dict[str, Any]]] = []
@@ -118,7 +125,8 @@ def build_web_cache(
         "generated_at": now.replace(microsecond=0).isoformat(),
         "stats": {
             "today_updates": today_updates,
-            "total_drugs": int(total_drugs) if total_drugs is not None else len(rows),
+            # Visible drugs only (cancelled "Aaa" rows are excluded above).
+            "total_drugs": len(rows),
         },
         # Cheap server-side answer for /api/sync/version (1 row read, no scan).
         "sync_version": max_updated_at,

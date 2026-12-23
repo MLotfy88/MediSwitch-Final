@@ -46,6 +46,12 @@ ParsedMedicineData _parseCsvData(String rawCsv) {
       csvTable.map((row) {
         return MedicineModel.fromCsv(row);
       }).toList();
+  // Cancelled DwaPrices entries ("Aaa-<id>" / "ششش") stay in storage
+  // but are never shown anywhere in the app.
+  medicines.removeWhere((m) {
+    final name = m.tradeName.trim().toUpperCase();
+    return name.startsWith('AAA-') || name == 'AAA';
+  });
 
   print(
     'Parsed ${medicines.length} medicines from CSV in isolate. Building indices...',
