@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from dwaprices_apply import ProductionApplier, sync_rows_to_d1
+from dwaprices_web_cache import push_web_cache
 from dwaprices_common import (
     LATEST_FEED_URL,
     DwapricesHttpClient,
@@ -198,6 +199,10 @@ def run_iteration(
                     "records": 0,
                 }
                 print(f"WARN: D1 sync failed ({error}); CSV/SQLite already updated")
+            if (apply_report.get("d1") or {}).get("status") in ("synced", "no_changes"):
+                # Keep the single-row home cache fresh so the web worker never
+                # has to scan the drugs table (1 row write, best-effort).
+                apply_report["web_cache"] = push_web_cache(applier.rows)
         apply_report["status"] = "applied"
     elif applier is not None:
         apply_report = {

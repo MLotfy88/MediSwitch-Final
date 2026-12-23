@@ -1,10 +1,11 @@
 name: Daily Drug Price Update
 
-# Watches the rotating "latest changes" table on https://dwaprices.com/med.php
-# at close intervals (the table changes on every refresh), fetches every listed
-# medicine's full page, verifies table price == page price, and saves into our
-# databases: meds.csv, the bundled core SQLite DB, and Cloudflare D1.
-# Gap closing by ID happens in the separate Full Catalog Backfill workflow.
+# THE original periodic updater: watches the rotating "latest changes" table on
+# https://dwaprices.com/med.php (the table changes on every refresh), fetches
+# every listed medicine's full page, verifies table price == page price, and
+# saves into our databases: meds.csv, the bundled core SQLite DB, and D1.
+# The full-catalog ID sweep (gap-backfill.yml) is finished and stays disabled;
+# this workflow keeps the catalog fresh, running every 2 hours.
 
 on:
   workflow_dispatch:
@@ -22,7 +23,7 @@ permissions:
 # job finishes, so the cadence never depends on GitHub's (unreliable) cron
 # scheduler. Any manual dispatch re-seeds the chain.
 
-# Own group: the 30-minute backfill must never cancel these frequent runs.
+# Own group: overlapping dispatches queue up instead of cancelling a live run.
 # Shared files (meds.csv) are rebased with -X theirs, so overlap conflicts
 # resolve automatically instead of dropping either run.
 concurrency:
@@ -33,6 +34,9 @@ jobs:
   scrape-and-update:
     runs-on: ubuntu-latest
     steps:
+      - name: Record run start
+        run: echo "RUN_START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
+
       - name: Send Slack Notification - Start
         uses: rtCamp/action-slack-notify@v2
         continue-on-error: true
@@ -121,6 +125,18 @@ jobs:
               except Exception:
                   return "N/A"
 
+          def latest_last_price_update():
+              newest = ""
+              try:
+                  with open("assets/meds.csv", encoding="utf-8-sig", newline="") as f:
+                      for row in csv.DictReader(f):
+                          value = str(row.get("last_price_update") or "").strip()
+                          if len(value) == 10 and value[4] == "-" and value[7] == "-" and value > newest:
+                              newest = value
+              except Exception:
+                  pass
+              return newest or "N/A"
+
           stats = load("reports/dwaprices/public_sync/latest_iteration.json")
           apply_t = stats.get("apply") or {}
           d1_sync = apply_t.get("d1") or {}
@@ -150,6 +166,7 @@ jobs:
               "## 🔄 تقرير تحديث قاعدة بيانات الأدوية",
               "",
               f"- **وقت التشغيل:** {stats.get('finished_at', 'N/A')}",
+              f"- **آخر تاريخ تحديث سعر (last_price_update):** {latest_last_price_update()}",
               f"- **قاعدة البيانات قبل التحديث:** {apply_t.get('before_count', 'N/A')} دواء",
               f"- **قاعدة البيانات بعد التحديث:** {apply_t.get('after_count', 'N/A')} دواء",
               f"- **عدد التحديثات (أدوية محدثة):** {apply_t.get('updated', 0)} "
@@ -192,6 +209,7 @@ jobs:
               "new": apply_t.get("inserted", 0),
               "updated": apply_t.get("updated", 0),
               "csv": count_csv(),
+              "last_price_update": latest_last_price_update(),
               "match": match,
           }
           out = os.environ.get("GITHUB_OUTPUT")
@@ -215,16 +233,23 @@ jobs:
             🔄 *تحديث قاعدة بيانات الأدوية — ${{ job.status }}*
             • قاعدة البيانات: ${{ steps.summary.outputs.before || '?' }} → ${{ steps.summary.outputs.after || '?' }} دواء
             • جديد: ${{ steps.summary.outputs.new || '0' }} | محدّث: ${{ steps.summary.outputs.updated || '0' }}
+            • آخر تاريخ تحديث سعر (last_price_update): ${{ steps.summary.outputs.last_price_update || '?' }}
             • meds.csv الآن: ${{ steps.summary.outputs.csv || '?' }} دواء
             • مطابقة D1 مع meds.csv: ${{ steps.summary.outputs.match || '?' }}
 
-      - name: Keep-alive — schedule the next cycle (~20 min cadence)
-        if: always()
+      - name: Keep-alive — schedule the next cycle (every 2 hours)
+        if: always() && !cancelled()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Pad the cadence: ~2-4 min of work + 16 min sleep ≈ a run every 20 min.
-          sleep 960
+          # Exact 2-hour cadence measured from the start of this run: the table
+          # watch takes a few minutes, the remaining time is spent sleeping.
+          ELAPSED=$(( $(date +%s) - ${RUN_START_EPOCH:-$(date +%s)} ))
+          SLEEP_FOR=$(( 7200 - ELAPSED ))
+          if [ "$SLEEP_FOR" -gt 0 ]; then
+            echo "Sleeping ${SLEEP_FOR}s to keep a 2-hour cadence (elapsed ${ELAPSED}s)."
+            sleep "$SLEEP_FOR"
+          fi
 
           # Own chain: dispatch unless a FRESH (<24h) run is already pending.
           # Old queued zombies (seen live: a 7-month-old phantom) are ignored,
@@ -239,13 +264,4 @@ jobs:
             }
           else
             echo "Another fresh run is pending ($PENDING); chain continues there."
-          fi
-
-          # Watchdog: revive the backfill chain if it went quiet (>60 min).
-          LAST=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow gap-backfill.yml --limit 1 --json createdAt --jq '.[0].createdAt' 2>/dev/null)
-          if [ -n "$LAST" ]; then
-            AGE=$(( ($(date -u +%s) - $(date -u -d "$LAST" +%s)) / 60 ))
-            if [ "$AGE" -ge 60 ]; then
-              gh workflow run gap-backfill.yml --repo "$GITHUB_REPOSITORY" && echo "Backfill chain was stale (${AGE} min); re-seeded."
-            fi
           fi
