@@ -54,7 +54,12 @@ legitimate medical uses of hospital/clinic concepts:
 - Converts Sanity Portable Text to clean semantic HTML (`<p>`, `<h3>`, `<ul>/<ol>`, `<li>`,
   `<strong>`, `<em>`), handling markdown markers the old editor stored as literal text
   (`**bold**`, `*italic*`, `### heading`, `* bullet`, numbered lines).
-- Keeps the old `mainImage` URL/alt, external source links (`externalLinks`), and `publishedAt`.
+- Keeps the old `mainImage` alt, external source links (`externalLinks`), and `publishedAt`.
+- Since the export was migrated, article images have been **mirrored into the repo**
+  (`web/public/images/blog/`, 14 files) and `image_url` in D1 points at the local copies.
+  [`mirror_images.py`](./mirror_images.py) regenerates the mirror and
+  [`image_map.json`](./image_map.json) remaps URLs; the cleaner applies the same map
+  automatically when re-importing.
 
 The script runs an audit after cleaning and exits non-zero if any hospital/clinic promo term or
 stray markdown marker survives. Current run: **0 residual issues**.
