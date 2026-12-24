@@ -15,6 +15,8 @@ from datetime import date
 from pathlib import Path
 from xml.sax.saxutils import escape
 
+from dwaprices_common import is_cancelled_record, is_placeholder_record
+
 ROOT = Path(__file__).resolve().parents[1]
 MEDS = ROOT / "assets" / "meds.csv"
 POSTS = ROOT / "web" / "lib" / "posts.js"
@@ -42,6 +44,11 @@ def main() -> int:
 
     with MEDS.open(encoding="utf-8-sig", newline="") as handle:
         for row in csv.DictReader(handle):
+            # Cancelled ("Aaa-<id>") and placeholder rows stay in storage but
+            # are hidden from every display surface, so keep them out of the
+            # sitemap too (their detail pages intentionally return 404).
+            if is_placeholder_record(row) or is_cancelled_record(row):
+                continue
             drug_id = str(row.get("id") or "").strip()
             if not drug_id:
                 continue
