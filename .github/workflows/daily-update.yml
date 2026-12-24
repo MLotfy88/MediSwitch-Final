@@ -73,19 +73,29 @@ jobs:
         run: |
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git config user.name "github-actions[bot]"
-          # meds.csv only — the core DB is committed by the backfill workflow
-          # so the two runners never fight over a binary file.
-          git add assets/meds.csv changes_report.txt || true
-          if git diff --cached --quiet; then
+          # Commit the bundled SQLite DB together with meds.csv: the sync step
+          # updates both, and leaving the DB unstaged made `git pull --rebase`
+          # abort every time ("You have unstaged changes"), so the commit was
+          # never pushed while the step still reported success.
+          git add assets/meds.csv changes_report.txt assets/database/mediswitch_core.db || true
+          if git diff --staged --quiet; then
             echo "No changes in drug data"
             echo "has_git_changes=false" >> $GITHUB_OUTPUT
           else
             git commit -m "Auto-update: Daily drug database sync - $(date +'%Y-%m-%d')"
+            pushed=false
             for attempt in 1 2 3; do
-              git pull --rebase -X theirs origin main && git push && break
+              if git pull --rebase --autostash -X theirs origin main && git push origin HEAD:main; then
+                pushed=true
+                break
+              fi
               echo "Push attempt $attempt failed; retrying..."
               sleep 5
             done
+            if [ "$pushed" != "true" ]; then
+              echo "::error::Failed to push updated database after 3 attempts"
+              exit 1
+            fi
             echo "✅ Pushed updated database to repository"
             echo "has_git_changes=true" >> $GITHUB_OUTPUT
           fi
