@@ -1,6 +1,6 @@
 ## MediSwitch Drug Update Report
 
-- **Run time:** 2026-12-24T09:02:14+00:00
+- **Run time:** 2026-12-24T11:02:34+00:00
 - **Mode:** `production`
 - **Latest-table rows:** 10
 - **Changed rows in table:** 10
@@ -8,7 +8,7 @@
 - **Failed pages:** 0
 - **Records before:** 34001
 - **New records:** 0
-- **Updated records:** 10 (real price changes: 1 | metadata enrichment only: 9)
+- **Updated records:** 10 (real price changes: 0 | metadata enrichment only: 10)
 - **Unchanged source records:** 0
 - **Records after:** 34001
 - **CSV/SQLite/D1 pipeline:** `applied`
@@ -19,13 +19,13 @@
 
 | Status | ID | Name | Local old price | New price | Local old previous price | New old price | Last update |
 |---|---:|---|---:|---:|---:|---:|---|
-| price-change | 6728 | Unosept antiseptic shower gel / اونوسيبت شاور جل مطهر | 95 | 115 | 0 | 95 | 2026-12-24 |
-| metadata-update | 33393 | Pemetrexed synthon 1000 mg/40 ml i.v. inf. vial / بيميتريكسيد سينثون 1000مجم/40 مل فيال | 16314 | 16314 | 9072 | 9072 | 2026-03-11 |
-| metadata-update | 11070 | Follitone leave in cream 300 ml / فوليتون ليف ان كريم 300 مل | 350 | 350 | 0 | 0 | 2026-12-22 |
-| metadata-update | 28396 | Trandoged 2 mg 10 f.c. tabs / تراندوجيد 2مجم 10 اقراص | 10 | 10 | 0 | 0 | 2022-07-11 |
-| metadata-update | 2282 | B-clow 30 caps / بي كلو 30 كبسولة | 450 | 450 | 0 | 0 | 2026-12-21 |
-| metadata-update | 8334 | Mosapride 5mg 30 f.c.tab / موزابريد 5مجم 30 قرص | 132 | 132 | 91.5 | 91.5 | 2024-12-17 |
-| metadata-update | 32075 | Oralife care spray 30 ml / اورالايف كير سبراي 30 مل | 75 | 75 | 65 | 65 | 2026-12-23 |
-| metadata-update | 28044 | Tepedrone 20 tab / تبيدرون 20 اقراص | 5 | 5 | 0 | 0 | 2022-07-15 |
-| metadata-update | 9753 | Pepon 30 caps / بيبون 30 كبسولة | 60 | 60 | 35 | 35 | 2025-06-29 |
-| metadata-update | 26379 | Royal regime herbal tea 2 gm*50 filter bags / رويال ريجيم شاي اعشاب 2 جم 50 كيس | 55 | 55 | 45 | 45 | 2025-11-12 |
+| metadata-update | 25729 | Rasiroxpine 500mg 28 disp. tabs / رازيروكسبين 500مجم 28 اقراص | 2142 | 2142 | 0 | 0 | 2022-07-21 |
+| metadata-update | 14625 | Augmentin 156 mg/5 ml susp. 80 ml / اوجمنتين 156مجم/5مل معلق 80 مل | 99 | 99 | 69 | 69 | 2024-08-28 |
+| metadata-update | 31805 | Bovix 10 sachets / بوفيكس 10 أكياس | 130 | 130 | 100 | 100 | 2026-12-23 |
+| metadata-update | 27558 | Strattera 25mg 28 caps / ستراتيرا 25مجم 28 كبسولة | 530 | 530 | 0 | 0 | 2022-06-27 |
+| metadata-update | 7098 | Coveram 5/5mg 30 tabs / كوفيرام 5/5مجم 30 قرص | 247 | 247 | 0 | 0 | 2026-12-21 |
+| metadata-update | 27470 | Starville eye contour gel 30 gm / ستارفيل جل لمحيط العين آي كونتور 30 جرام | 250 | 250 | 220 | 220 | 2026-03-27 |
+| metadata-update | 14948 | Beauty gel 30 gm / بيوتي جل 30 جم | 12 | 12 | 0 | 0 | 2022-12-03 |
+| metadata-update | 3188 | Melano alpha extra cream 30 gm / ميلانو الفا اكسترا كريم 30 جم | 480 | 480 | 0 | 0 | 2024-05-28 |
+| metadata-update | 30318 | Clarimond whitening cream 50 ml / كلاريموند كريم تفتيح 50 مل | 320 | 320 | 300 | 300 | 2026-02-26 |
+| metadata-update | 26709 | Sekem baby calm drink 10 sachets / سيكيم بيبي كالم شراب 10 اكياس 5جم | 50 | 50 | 40 | 40 | 2026-12-22 |
