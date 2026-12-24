@@ -53,9 +53,21 @@ export default function AdSlot({ placement, format = "auto", label = "Advertisem
   const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
   const slotEnv = PLACEMENT_SLOT_ENV[placement];
   const slot = slotEnv ? process.env[slotEnv] : null;
+  // Test mode: while AdSense is not configured (or explicitly enabled via
+  // NEXT_PUBLIC_ADSENSE_TEST_MODE=1), render a visible dashed placeholder so
+  // every placement can be reviewed on the live site. Set the env to "0" to
+  // hide the placeholders completely.
+  const testMode =
+    process.env.NEXT_PUBLIC_ADSENSE_TEST_MODE !== "0";
   if (!client || !slot) {
-    return showFallback ? (
-      <div className="ad-slot ads-fallback">مساحة إعلانية — {placement}</div>
+    return showFallback || testMode ? (
+      <div className="ad-slot ads-fallback" data-placement={placement}>
+        <div className="ad-label">Advertisement — test space</div>
+        <div className="ad-placeholder">
+          <span className="ad-placeholder-name">{placement}</span>
+          <span className="ad-placeholder-note">مساحة إعلانية تجريبية</span>
+        </div>
+      </div>
     ) : null;
   }
   return (

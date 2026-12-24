@@ -99,8 +99,8 @@ export default function InteractionChecker() {
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search and add a medicine..."
-          aria-label="Search and add a medicine"
+          placeholder="ابحث وأضف دواء..."
+          aria-label="ابحث وأضف دواء"
           autoComplete="off"
         />
         <button type="submit" className="search-filter-btn" aria-label="Add medicine" title="Add medicine">
@@ -118,6 +118,19 @@ export default function InteractionChecker() {
               </button>
             </span>
           ))}
+          {selected.length >= 2 ? (
+            <button
+              type="button"
+              className="chip-clear"
+              onClick={() => {
+                setSelected([]);
+                setInteractions([]);
+                setSearched(false);
+              }}
+            >
+              مسح الكل
+            </button>
+          ) : null}
         </div>
       ) : null}
 
@@ -140,11 +153,27 @@ export default function InteractionChecker() {
       {!loading && searched && selected.length >= 2 ? (
         interactions.length ? (
           <>
+            <div className="ix-summary" role="status">
+              <span className="s-item s-major">
+                خطيرة <b>{interactions.filter((i) => severityClass(i.severity) === "major").length}</b>
+              </span>
+              <span className="s-item s-moderate">
+                متوسطة{" "}
+                <b>{interactions.filter((i) => severityClass(i.severity) === "moderate").length}</b>
+              </span>
+              <span className="s-item s-minor">
+                بسيطة <b>{interactions.filter((i) => severityClass(i.severity) === "minor").length}</b>
+              </span>
+              <span className="s-item s-total">الإجمالي {interactions.length}</span>
+            </div>
+
             {pairHits.length ? (
               <section className="cards-col">
                 <div className="section-head" style={{ padding: 0, marginBottom: 2 }}>
                   <div className="titles">
-                    <h2 style={{ fontSize: 15 }}>Interactions between selected medicines</h2>
+                    <h2 style={{ fontSize: 15, fontFamily: "Cairo, sans-serif" }}>
+                      تفاعلات بين الأدوية المختارة
+                    </h2>
                   </div>
                 </div>
                 {pairHits.map((item) => (
@@ -167,7 +196,9 @@ export default function InteractionChecker() {
               <section className="cards-col" style={{ marginTop: 16 }}>
                 <div className="section-head" style={{ padding: 0, marginBottom: 2 }}>
                   <div className="titles">
-                    <h2 style={{ fontSize: 15 }}>Related interactions</h2>
+                    <h2 style={{ fontSize: 15, fontFamily: "Cairo, sans-serif" }}>
+                      تفاعلات مرتبطة (مادة واحدة مختارة)
+                    </h2>
                   </div>
                 </div>
                 {relatedHits.slice(0, 20).map((item) => (
@@ -184,21 +215,21 @@ export default function InteractionChecker() {
             ) : null}
 
             {!pairHits.length && !relatedHits.length ? (
-              <div className="empty-state">
-                No recorded interactions between the selected medicines.
+              <div className="empty-state" style={{ fontFamily: "Cairo, sans-serif" }}>
+                لا توجد تفاعلات مسجلة بين الأدوية المختارة.
               </div>
             ) : null}
           </>
         ) : (
-          <div className="empty-state">
-            No recorded interactions between the selected medicines.
+          <div className="empty-state" style={{ fontFamily: "Cairo, sans-serif" }}>
+            لا توجد تفاعلات مسجلة بين الأدوية المختارة.
           </div>
         )
       ) : null}
 
       {!searched && selected.length < 2 ? (
-        <div className="empty-state">
-          Add at least two medicines to check interactions between them.
+        <div className="empty-state" style={{ fontFamily: "Cairo, sans-serif" }}>
+          أضف دواءين على الأقل لفحص التفاعلات بينهما.
         </div>
       ) : null}
     </div>

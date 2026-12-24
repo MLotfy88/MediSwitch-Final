@@ -7,9 +7,9 @@ import { CalculatorIcon } from "../../components/Icons";
 export const runtime = "edge";
 
 export const metadata = {
-  title: "Dosage Calculator",
+  title: "حاسبة الجرعات — للأطفال والبالغين",
   description:
-    "Clinical dosage calculator for children and adults: enter the medicine concentration and required dose to get the volume or number of tablets.",
+    "حاسبة جرعات إكلينيكية للأطفال والبالغين: أدخل تركيز الدواء والجرعة المطلوبة لتعرف الحجم بالمللي أو عدد الأقراص.",
   robots: { index: true },
 };
 
@@ -22,8 +22,8 @@ export default function CalculatorPage() {
           <SectionHeader
             icon={<CalculatorIcon size={21} />}
             tone="blue"
-            title="Dosage Calculator"
-            subtitle="Calculate dosage for children and adults"
+            title="حاسبة الجرعات"
+            subtitle="Dosage Calculator — للأطفال والبالغين"
           />
         </div>
         <AdSlot placement="toolTop" />

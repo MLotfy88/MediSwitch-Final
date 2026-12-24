@@ -7,9 +7,9 @@ import { CompareIcon } from "../../components/Icons";
 export const runtime = "edge";
 
 export const metadata = {
-  title: "Drug Interaction Checker",
+  title: "فاحص التفاعلات الدوائية",
   description:
-    "Check drug interactions between multiple medicines using a comprehensive interactions database.",
+    "افحص التفاعلات الدوائية بين أكثر من دواء عبر قاعدة بيانات تفاعلات شاملة: الخطورة، التأثير، والأدوية المرتبطة.",
   robots: { index: true },
 };
 
@@ -22,16 +22,16 @@ export default function InteractionsPage() {
           <SectionHeader
             icon={<CompareIcon size={21} />}
             tone="amber"
-            title="Interactions"
-            subtitle="Check conflicts between medicines"
+            title="فاحص التفاعلات الدوائية"
+            subtitle="Interaction Checker — بين أدوية المريض"
           />
         </div>
         <p
           className="tool-intro"
-          style={{ padding: "0 16px 12px", fontSize: 12.5, color: "var(--muted-foreground)", lineHeight: 1.65 }}
+          style={{ padding: "0 16px 12px", fontSize: 12.5, color: "var(--muted-foreground)", lineHeight: 1.65, fontFamily: "Cairo, sans-serif" }}
         >
-          Add the medicines a patient takes (two or more) to see the recorded interactions
-          between their active ingredients.
+          أضف الأدوية التي يتناولها المريض (اثنان أو أكثر) لعرض التفاعلات المسجلة بين
+          مادتها الفعالة، مع تمييز التفاعلات بين الأدوية المختارة نفسها.
         </p>
         <AdSlot placement="toolTop" />
         <InteractionChecker />

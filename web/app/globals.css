@@ -2108,9 +2108,129 @@ table.data-table td.price-cell {
 .ad-slot.ads-fallback {
   border: 1px dashed var(--border);
   border-radius: 16px;
-  padding: 14px;
+  padding: 10px 12px 12px;
   color: var(--muted-foreground);
   font-size: 12px;
+}
+.ad-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-height: 74px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 9px,
+    rgba(148, 163, 184, 0.06) 9px,
+    rgba(148, 163, 184, 0.06) 18px
+  );
+}
+.ad-placeholder-name {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  direction: ltr;
+  color: var(--primary);
+  background: var(--primary-soft);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.ad-placeholder-note {
+  font-size: 11px;
+  font-family: "Cairo", sans-serif;
+}
+
+/* ============ Calculator presets & interaction summary ============ */
+.calc-presets {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 9px;
+}
+.calc-presets button {
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  font-family: "Cairo", sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.calc-presets button:hover {
+  border-color: rgba(59, 130, 246, 0.5);
+}
+.calc-presets button.active {
+  background: var(--primary-soft);
+  border-color: transparent;
+  color: var(--primary);
+}
+.field-value {
+  float: left;
+  direction: ltr;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--primary);
+}
+.ix-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 16px 12px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.ix-summary .s-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: "Cairo", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+}
+.ix-summary .s-item b {
+  font-size: 12px;
+}
+.ix-summary .s-major {
+  background: var(--danger-soft);
+  color: #f87171;
+}
+.ix-summary .s-moderate {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+.ix-summary .s-minor {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.ix-summary .s-total {
+  background: var(--surface-2);
+  color: var(--foreground);
+}
+.chip-clear {
+  border: none;
+  background: transparent;
+  color: var(--danger);
+  font-family: "Cairo", sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 6px 8px;
+}
+.chip-clear:hover {
+  text-decoration: underline;
 }
 
 /* ============ Footer / disclaimer ============ */
@@ -2140,7 +2260,9 @@ table.data-table td.price-cell {
 .page-footer .footer-links {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   font-size: 11.5px;
   font-weight: 600;
 }

@@ -74,6 +74,9 @@ def main() -> int:
         (f"{SITE_URL}/", today, "daily", "1.0"),
         (f"{SITE_URL}/blog", today, "weekly", "0.6"),
         (f"{SITE_URL}/faq", today, "weekly", "0.7"),
+        (f"{SITE_URL}/about", today, "monthly", "0.3"),
+        (f"{SITE_URL}/contact", today, "monthly", "0.3"),
+        (f"{SITE_URL}/privacy", today, "monthly", "0.3"),
     ]
     for slug, post_date in parse_blog_slugs():
         urls.append((f"{SITE_URL}/blog/{slug}", post_date or today, "monthly", "0.5"))

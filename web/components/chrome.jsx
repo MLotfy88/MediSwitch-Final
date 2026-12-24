@@ -60,10 +60,13 @@ export function PageFooter() {
       </div>
       <footer className="page-footer">
         <div className="footer-links">
-          <Link href="/blog">Medical Blog</Link>
-          <Link href="/faq">FAQ</Link>
-          <Link href="/calculator">Calculator</Link>
-          <Link href="/interactions">Interactions</Link>
+          <Link href="/blog">المدونة</Link>
+          <Link href="/faq">الأسئلة الشائعة</Link>
+          <Link href="/calculator">الحاسبة</Link>
+          <Link href="/interactions">التفاعلات</Link>
+          <Link href="/about">من نحن</Link>
+          <Link href="/contact">اتصل بنا</Link>
+          <Link href="/privacy">الخصوصية</Link>
         </div>
         <div>MediSwitch © {new Date().getFullYear()}</div>
       </footer>
