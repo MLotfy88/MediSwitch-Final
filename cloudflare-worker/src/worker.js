@@ -226,6 +226,7 @@ export default {
             if (path === '/api/web/food-interactions' && method === 'GET') return handleWebFoodInteractions(INTERACTIONS_DB || DB, url);
             if (path === '/api/web/blog' && method === 'GET') return handleWebBlogList(DB, url);
             if (path.startsWith('/api/web/blog/') && method === 'GET') return handleWebBlogArticle(DB, path);
+            if (path === '/api/web/faqs' && method === 'GET') return handleWebFaqs(DB, url);
             if (path === '/api/web/stats' && method === 'GET') return handleWebStats(DB);
 
             // Generic Interaction Lookup (Public - Hybrid Split)
@@ -2783,6 +2784,63 @@ async function handleWebBlogArticle(DB, path) {
         return webJson({ article, related }, 21600);
     } catch (e) {
         console.error('Web blog article error:', e);
+        return errorResponse(e.message, 500);
+    }
+}
+
+const WEB_FAQ_LIST_FIELDS = "faq_id, question, answer_html, answer_text, category, updated_at";
+
+async function faqCategories(DB) {
+    const res = await DB.prepare(
+        "SELECT category, COUNT(*) AS count FROM faqs WHERE category != '' GROUP BY category ORDER BY count DESC, category ASC"
+    ).all();
+    return (res.results || []).map((row) => ({
+        name: row.category,
+        count: Number(row.count) || 0,
+    }));
+}
+
+async function handleWebFaqs(DB, url) {
+    if (!DB) return errorResponse('Database not configured', 500);
+    const q = (url.searchParams.get('q') || '').trim().replace(/\s+/g, ' ');
+    const category = (url.searchParams.get('category') || '').trim();
+    const page = Math.max(1, parseInt(url.searchParams.get('page')) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(url.searchParams.get('limit')) || 20));
+    const offset = (page - 1) * limit;
+    try {
+        const conditions = [];
+        const params = [];
+        if (category) {
+            conditions.push('category = ?');
+            params.push(category);
+        }
+        if (q) {
+            conditions.push(
+                "(question LIKE ? ESCAPE '\\' OR answer_text LIKE ? ESCAPE '\\' OR category LIKE ? ESCAPE '\\')"
+            );
+            const like = escapeLikePattern(q);
+            params.push(like, like, like);
+        }
+        const where = conditions.length ? ` WHERE ${conditions.join(' AND ')}` : '';
+        const [countRow, rowsRes, categories] = await Promise.all([
+            DB.prepare(`SELECT COUNT(*) AS total FROM faqs${where}`).bind(...params).first(),
+            DB.prepare(
+                `SELECT ${WEB_FAQ_LIST_FIELDS} FROM faqs${where} ORDER BY category ASC, faq_id ASC LIMIT ? OFFSET ?`
+            ).bind(...params, limit + 1, offset).all(),
+            faqCategories(DB),
+        ]);
+        const rows = rowsRes.results || [];
+        const hasMore = rows.length > limit;
+        return webJson({
+            faqs: hasMore ? rows.slice(0, limit) : rows,
+            total: Number(countRow?.total) || 0,
+            page,
+            limit,
+            has_more: hasMore,
+            categories,
+        }, 3600);
+    } catch (e) {
+        console.error('Web FAQ list error:', e);
         return errorResponse(e.message, 500);
     }
 }

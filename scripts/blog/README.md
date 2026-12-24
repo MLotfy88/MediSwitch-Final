@@ -6,8 +6,9 @@
 - **Studio editor URL:** <https://elobourhospital.sanity.studio/>
 - **Old frontend:** Lovable/Vite React app `MLotfy88/el-obour-hospital-onepage` on Cloudflare Pages,
   with Pages Functions proxying Sanity. The old site domain is no longer live.
-- **Content exported:** 897 published articles (0 drafts). The export also had image assets,
-  doctors and FAQ documents which were not migrated because only blog articles were in scope.
+- **Content exported:** 897 published articles (0 drafts). The FAQ documents in the same export
+  were migrated separately into the `faqs` table / `/faq` page (see
+  [`scripts/faq/`](../faq/README.md)). Image assets, doctors and other documents were not in scope.
 
 The Sanity export is read with the old project's `SANITY_API_TOKEN` (kept in the old untracked
 `External_source` folder, **never commit it**):

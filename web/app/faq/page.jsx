@@ -1,0 +1,255 @@
+import Link from "next/link";
+import AppHeader from "../../components/AppHeader";
+import { PageFooter } from "../../components/chrome";
+import AdSlot from "../../components/AdSlot";
+import { HelpCircleIcon, SearchIcon } from "../../components/Icons";
+import { api, SITE_URL } from "../../lib/site";
+
+export const runtime = "edge";
+export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "الأسئلة الشائعة — إجابات طبية مبسطة",
+  description:
+    "إجابات موثوقة لأكثر من 470 سؤالًا طبيًا شائعًا: الأمراض المزمنة، الجراحة، الأدوية، صحة الأطفال والنساء، والتغذية — بأسلوب مبسط وموثوق.",
+  alternates: { canonical: `${SITE_URL}/faq` },
+  openGraph: {
+    title: "الأسئلة الشائعة — إجابات طبية مبسطة | MediSwitch",
+    description:
+      "إجابات موثوقة لأكثر من 470 سؤالًا طبيًا شائعًا في مختلف التخصصات.",
+    url: `${SITE_URL}/faq`,
+    type: "website",
+    locale: "ar_EG",
+    siteName: "MediSwitch",
+  },
+};
+
+const PAGE_LIMIT = 20;
+const EMPTY_DATA = {
+  faqs: [],
+  total: 0,
+  page: 1,
+  limit: PAGE_LIMIT,
+  has_more: false,
+  categories: [],
+};
+
+function firstParam(value) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+function buildHref({ q = "", category = "", page = 1 } = {}) {
+  const params = new URLSearchParams();
+  if (q) params.set("q", q);
+  if (category) params.set("category", category);
+  if (page > 1) params.set("page", String(page));
+  const query = params.toString();
+  return query ? `/faq?${query}` : "/faq";
+}
+
+export default async function FaqPage({ searchParams }) {
+  const params = searchParams || {};
+  const q = String(firstParam(params.q) || "").trim();
+  const category = String(firstParam(params.category) || "").trim();
+  const page = Math.max(1, parseInt(firstParam(params.page), 10) || 1);
+
+  let data = EMPTY_DATA;
+  let loadError = null;
+
+  try {
+    const query = new URLSearchParams();
+    if (q) query.set("q", q);
+    if (category) query.set("category", category);
+    query.set("page", String(page));
+    query.set("limit", String(PAGE_LIMIT));
+    const result = await api(`/api/web/faqs?${query.toString()}`);
+    if (result) data = { ...EMPTY_DATA, ...result };
+  } catch (error) {
+    loadError = String(error);
+  }
+
+  const faqs = Array.isArray(data.faqs) ? data.faqs : [];
+  const categories = Array.isArray(data.categories) ? data.categories : [];
+  const total = Number(data.total) || 0;
+  const totalPages = Math.max(1, Math.ceil(total / (Number(data.limit) || PAGE_LIMIT)));
+  const hasMore = Boolean(data.has_more) || page < totalPages;
+  const hasFilters = Boolean(q || category);
+
+  const jsonLd = faqs.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: faq.answer_text || faq.answer_html || faq.question,
+          },
+        })),
+      }
+    : null;
+
+  return (
+    <>
+      {jsonLd ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
+      ) : null}
+      <AppHeader />
+      <div className="faq-page" dir="rtl">
+        <div className="section-head" style={{ paddingTop: 18, marginBottom: 14 }}>
+          <span className="icon-tile tone-blue">
+            <HelpCircleIcon size={21} />
+          </span>
+          <div className="titles">
+            <h1
+              style={{
+                fontFamily: "Cairo, sans-serif",
+                fontSize: 21,
+                fontWeight: 800,
+                lineHeight: 1.35,
+              }}
+            >
+              الأسئلة الشائعة
+            </h1>
+            <p>إجابات طبية مبسطة وموثوقة</p>
+          </div>
+        </div>
+
+        <form className="blog-search" action="/faq" method="get" role="search">
+          {category ? <input type="hidden" name="category" value={category} /> : null}
+          <SearchIcon size={19} />
+          <input
+            type="search"
+            name="q"
+            defaultValue={q}
+            placeholder="ابحث في الأسئلة الشائعة..."
+            aria-label="البحث في الأسئلة الشائعة"
+            autoComplete="off"
+            enterKeyHint="search"
+          />
+          <button type="submit" className="blog-search-btn">
+            بحث
+          </button>
+        </form>
+
+        {categories.length ? (
+          <div className="chip-scroll" aria-label="تصنيفات الأسئلة">
+            <Link
+              href={buildHref({ q })}
+              className={`cat-chip ${!category ? "active" : ""}`}
+              aria-current={!category ? "page" : undefined}
+            >
+              الكل
+            </Link>
+            {categories.map((cat) => (
+              <Link
+                key={cat.name}
+                href={buildHref({ q, category: cat.name })}
+                className={`cat-chip ${category === cat.name ? "active" : ""}`}
+                aria-current={category === cat.name ? "page" : undefined}
+                title={`${cat.count} سؤال`}
+              >
+                {cat.name}
+              </Link>
+            ))}
+          </div>
+        ) : null}
+
+        {!loadError ? (
+          <div className="blog-list-meta">
+            <span>
+              {total === 0
+                ? hasFilters
+                  ? "لا توجد أسئلة مطابقة"
+                  : "لا توجد أسئلة متاحة"
+                : `${total} سؤال${q ? ` عن "${q}"` : ""}${
+                    totalPages > 1 ? ` — صفحة ${page} من ${totalPages}` : ""
+                  }`}
+            </span>
+            {hasFilters ? (
+              <Link href="/faq">مسح الفلاتر</Link>
+            ) : (
+              <span>مرتبة حسب التصنيف</span>
+            )}
+          </div>
+        ) : null}
+
+        {loadError ? (
+          <div className="error-box">
+            <strong>تعذر تحميل الأسئلة الشائعة.</strong> {loadError}
+            <div style={{ marginTop: 8 }}>
+              <Link href={buildHref({ q, category, page })}>إعادة المحاولة</Link> ·{" "}
+              <Link href="/">العودة للرئيسية</Link>
+            </div>
+          </div>
+        ) : null}
+
+        {!loadError && faqs.length ? (
+          <section className="faq-list" aria-label="الأسئلة الشائعة">
+            {faqs.map((faq, index) => (
+              <details
+                key={faq.faq_id}
+                className="faq-item"
+                open={!hasFilters && page === 1 && index === 0}
+              >
+                <summary className="faq-question">
+                  <span className="faq-q-text">{faq.question}</span>
+                  <span className="faq-toggle" aria-hidden="true">
+                    +
+                  </span>
+                </summary>
+                <div className="faq-answer-wrap">
+                  {faq.category ? (
+                    <span className="blog-tag faq-category">{faq.category}</span>
+                  ) : null}
+                  <div
+                    className="faq-answer"
+                    dangerouslySetInnerHTML={{ __html: faq.answer_html }}
+                  />
+                </div>
+              </details>
+            ))}
+          </section>
+        ) : null}
+
+        {!loadError && hasFilters && !faqs.length ? (
+          <div className="empty-state">
+            لا توجد أسئلة مطابقة{q ? ` لـ "${q}"` : ""}.
+            <br />
+            <Link href="/faq" className="empty-cta">
+              تصفح كل الأسئلة
+            </Link>
+          </div>
+        ) : null}
+
+        {!loadError && (page > 1 || hasMore) ? (
+          <div className="pagination">
+            {page > 1 ? (
+              <Link className="page-btn" href={buildHref({ q, category, page: page - 1 })}>
+                السابق
+              </Link>
+            ) : null}
+            {hasMore ? (
+              <Link className="page-btn" href={buildHref({ q, category, page: page + 1 })}>
+                التالي
+              </Link>
+            ) : null}
+          </div>
+        ) : null}
+
+        <div className="disclaimer" style={{ marginTop: 16 }}>
+          ⚕️ المحتوى تعليمي معلوماتي ولا يُغني عن استشارة الطبيب أو الصيدلي.
+        </div>
+
+        <AdSlot placement="homeBottom" />
+      </div>
+      <PageFooter />
+    </>
+  );
+}

@@ -1914,6 +1914,154 @@ table.data-table td.price-cell {
   line-height: 1.7;
 }
 
+/* ============ FAQ ============ */
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 16px;
+}
+.faq-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+.faq-item[open] {
+  border-color: rgba(59, 130, 246, 0.45);
+}
+.faq-question {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px 16px;
+  font-family: "Cairo", "Inter", sans-serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--foreground);
+  line-height: 1.7;
+}
+.faq-question::-webkit-details-marker {
+  display: none;
+}
+.faq-q-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.faq-toggle {
+  flex-shrink: 0;
+  width: 27px;
+  height: 27px;
+  border-radius: 9px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  margin-top: 1px;
+  transition: transform 0.18s, background 0.18s;
+}
+.faq-item[open] .faq-toggle {
+  transform: rotate(45deg);
+}
+.faq-answer-wrap {
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--border);
+}
+.faq-category {
+  margin-bottom: 10px;
+}
+.faq-answer {
+  direction: rtl;
+  text-align: right;
+  font-family: "Cairo", "Inter", sans-serif;
+  font-size: 13.5px;
+  line-height: 1.95;
+  color: var(--foreground);
+}
+.faq-answer p {
+  margin-bottom: 10px;
+  opacity: 0.92;
+}
+.faq-answer p:last-child {
+  margin-bottom: 0;
+}
+.faq-answer strong {
+  font-weight: 800;
+  color: var(--foreground);
+}
+.faq-answer em {
+  font-style: italic;
+}
+.faq-answer h3 {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.6;
+  margin: 14px 0 8px;
+}
+.faq-answer ul,
+.faq-answer ol {
+  margin: 0 20px 10px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.faq-answer li {
+  opacity: 0.92;
+  overflow-wrap: anywhere;
+}
+.faq-answer li::marker {
+  color: var(--primary);
+  font-weight: 700;
+}
+.faq-answer li > ul,
+.faq-answer li > ol {
+  margin: 6px 20px 0 0;
+}
+.faq-table-wrap {
+  overflow-x: auto;
+  margin: 10px 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  -webkit-overflow-scrolling: touch;
+}
+.faq-answer table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+.faq-answer th,
+.faq-answer td {
+  padding: 9px 10px;
+  text-align: right;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+.faq-answer th {
+  background: var(--surface-2);
+  color: var(--foreground);
+  font-weight: 800;
+}
+.faq-answer td {
+  color: var(--muted-foreground);
+}
+.faq-answer td strong {
+  color: var(--foreground);
+}
+.faq-answer tr:last-child td {
+  border-bottom: none;
+}
+
 /* ============ Empty / error states ============ */
 .empty-state {
   text-align: center;
@@ -2315,6 +2463,55 @@ table.data-table td.price-cell {
   }
   .related-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* FAQ */
+  .faq-page {
+    max-width: 920px;
+    margin: 0 auto;
+  }
+  .faq-page .section-head {
+    padding-top: 24px !important;
+  }
+  .faq-page .blog-search {
+    margin: 0 0 12px;
+    max-width: 640px;
+  }
+  .faq-page .chip-scroll {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .faq-page .blog-list-meta {
+    padding: 0 0 12px;
+  }
+  .faq-list {
+    padding: 0;
+    gap: 12px;
+  }
+  .faq-question {
+    font-size: 15.5px;
+    padding: 17px 20px;
+  }
+  .faq-answer-wrap {
+    padding: 14px 20px 18px;
+  }
+  .faq-answer {
+    font-size: 14.5px;
+    line-height: 2;
+  }
+  .faq-answer ul,
+  .faq-answer ol {
+    gap: 8px;
+  }
+  .faq-page .disclaimer {
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .faq-page .error-box {
+    margin: 0;
+  }
+  .faq-page .empty-state {
+    padding: 48px 24px;
   }
 }
 

@@ -12,6 +12,7 @@ import {
   HeartIcon,
   UserIcon,
   BookOpenIcon,
+  HelpCircleIcon,
 } from "./Icons";
 import { formatShortDate } from "../lib/format";
 import fallback from "../data/fallback.json";
@@ -25,6 +26,7 @@ const NAV_ITEMS = [
   { href: "/favorites", label: "Favorites", Icon: HeartIcon },
   { href: "/profile", label: "Profile", Icon: UserIcon },
   { href: "/blog", label: "Blog", Icon: BookOpenIcon },
+  { href: "/faq", label: "FAQ", Icon: HelpCircleIcon },
 ];
 
 export default function AppHeader({ lastUpdate = "", todayUpdates = null }) {

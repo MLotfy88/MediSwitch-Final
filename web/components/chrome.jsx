@@ -61,6 +61,7 @@ export function PageFooter() {
       <footer className="page-footer">
         <div className="footer-links">
           <Link href="/blog">Medical Blog</Link>
+          <Link href="/faq">FAQ</Link>
           <Link href="/calculator">Calculator</Link>
           <Link href="/interactions">Interactions</Link>
         </div>
