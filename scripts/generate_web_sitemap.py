@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate web/public/sitemap.xml from assets/meds.csv + blog posts.
+"""Generate web/public/sitemap.xml from assets/meds.csv + migrated blog articles.
 
 Serving the sitemap as a static file avoids the worker having to scan all
 ~33k D1 drug rows (32k rows read per edge cache miss) whenever a crawler
@@ -9,6 +9,7 @@ requests /sitemap.xml.
 from __future__ import annotations
 
 import csv
+import json
 import os
 import re
 from datetime import date
@@ -19,12 +20,15 @@ from dwaprices_common import is_cancelled_record, is_placeholder_record
 
 ROOT = Path(__file__).resolve().parents[1]
 MEDS = ROOT / "assets" / "meds.csv"
-POSTS = ROOT / "web" / "lib" / "posts.js"
+BLOG_SLUGS = ROOT / "scripts" / "blog" / "blog_slugs.json"
+POSTS = ROOT / "web" / "lib" / "posts.js"  # legacy fallback if the migration index is absent
 OUTPUT = ROOT / "web" / "public" / "sitemap.xml"
 SITE_URL = (os.getenv("NEXT_PUBLIC_SITE_URL") or "https://mediswitch-web.pages.dev").rstrip("/")
+SLUG_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
-def parse_posts() -> list[tuple[str, str]]:
+def parse_legacy_posts() -> list[tuple[str, str]]:
     if not POSTS.exists():
         return []
     text = POSTS.read_text(encoding="utf-8")
@@ -33,13 +37,44 @@ def parse_posts() -> list[tuple[str, str]]:
     return [(slug, dates[index] if index < len(dates) else "") for index, slug in enumerate(slugs)]
 
 
+def parse_blog_slugs() -> list[tuple[str, str]]:
+    entries: list[tuple[object, object]] = []
+    if BLOG_SLUGS.exists():
+        try:
+            raw = json.loads(BLOG_SLUGS.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            raw = []
+        if isinstance(raw, list):
+            for item in raw:
+                if isinstance(item, (list, tuple)) and len(item) >= 2:
+                    entries.append((item[0], item[1]))
+                elif isinstance(item, dict):
+                    entries.append((item.get("slug"), item.get("date") or item.get("published_at")))
+    if not entries:
+        entries = parse_legacy_posts()
+
+    today = date.today().isoformat()
+    seen: set[str] = set()
+    result: list[tuple[str, str]] = []
+    for raw_slug, raw_date in entries:
+        slug = str(raw_slug or "").strip()
+        if not SLUG_RE.fullmatch(slug) or slug in seen:
+            continue
+        seen.add(slug)
+        lastmod = str(raw_date or "").strip()[:10]
+        if not DATE_RE.fullmatch(lastmod):
+            lastmod = today
+        result.append((slug, lastmod))
+    return result
+
+
 def main() -> int:
     today = date.today().isoformat()
     urls: list[tuple[str, str, str, str]] = [
         (f"{SITE_URL}/", today, "daily", "1.0"),
         (f"{SITE_URL}/blog", today, "weekly", "0.6"),
     ]
-    for slug, post_date in parse_posts():
+    for slug, post_date in parse_blog_slugs():
         urls.append((f"{SITE_URL}/blog/{slug}", post_date or today, "monthly", "0.5"))
 
     with MEDS.open(encoding="utf-8-sig", newline="") as handle:

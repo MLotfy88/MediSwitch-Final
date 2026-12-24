@@ -224,6 +224,8 @@ export default {
             if (path === '/api/web/categories' && method === 'GET') return handleWebCategories(DB);
             if (path === '/api/web/high-risk' && method === 'GET') return handleWebHighRisk(INTERACTIONS_DB || DB, url);
             if (path === '/api/web/food-interactions' && method === 'GET') return handleWebFoodInteractions(INTERACTIONS_DB || DB, url);
+            if (path === '/api/web/blog' && method === 'GET') return handleWebBlogList(DB, url);
+            if (path.startsWith('/api/web/blog/') && method === 'GET') return handleWebBlogArticle(DB, path);
             if (path === '/api/web/stats' && method === 'GET') return handleWebStats(DB);
 
             // Generic Interaction Lookup (Public - Hybrid Split)
@@ -2669,6 +2671,120 @@ async function handleWebHighRisk(DB, url) {
 async function handleWebFoodInteractions(DB, url) {
     const limit = Math.min(30, parseInt(url.searchParams.get('limit')) || 10);
     return webJson(WEB_FOOD_INTERACTIONS.slice(0, limit), 86400);
+}
+
+// ==========================================
+// Public Blog (migrated from the old Sanity blog)
+// ==========================================
+const WEB_BLOG_LIST_FIELDS = "slug, title, category, article_type, excerpt, image_url, image_alt, published_at, source";
+
+function parseJsonArray(value) {
+    try {
+        const parsed = JSON.parse(value || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function escapeLikePattern(term) {
+    return `%${String(term).replace(/[\\%_]/g, '\\$&')}%`;
+}
+
+async function blogCategories(DB) {
+    const res = await DB.prepare(
+        "SELECT category, COUNT(*) AS count FROM blog_articles WHERE category != '' GROUP BY category ORDER BY count DESC, category ASC"
+    ).all();
+    return (res.results || []).map((row) => ({
+        name: row.category,
+        count: Number(row.count) || 0,
+    }));
+}
+
+async function handleWebBlogList(DB, url) {
+    if (!DB) return errorResponse('Database not configured', 500);
+    const q = (url.searchParams.get('q') || '').trim().replace(/\s+/g, ' ');
+    const category = (url.searchParams.get('category') || '').trim();
+    const page = Math.max(1, parseInt(url.searchParams.get('page')) || 1);
+    const limit = Math.min(48, Math.max(1, parseInt(url.searchParams.get('limit')) || 12));
+    const offset = (page - 1) * limit;
+    try {
+        const conditions = [];
+        const params = [];
+        if (category) {
+            conditions.push('category = ?');
+            params.push(category);
+        }
+        if (q) {
+            conditions.push(
+                "(title LIKE ? ESCAPE '\\' OR excerpt LIKE ? ESCAPE '\\' OR content_text LIKE ? ESCAPE '\\' OR category LIKE ? ESCAPE '\\')"
+            );
+            const like = escapeLikePattern(q);
+            params.push(like, like, like, like);
+        }
+        const where = conditions.length ? ` WHERE ${conditions.join(' AND ')}` : '';
+        const [countRow, rowsRes, categories] = await Promise.all([
+            DB.prepare(`SELECT COUNT(*) AS total FROM blog_articles${where}`).bind(...params).first(),
+            DB.prepare(
+                `SELECT ${WEB_BLOG_LIST_FIELDS} FROM blog_articles${where} ORDER BY published_at DESC, slug ASC LIMIT ? OFFSET ?`
+            ).bind(...params, limit + 1, offset).all(),
+            blogCategories(DB),
+        ]);
+        const rows = rowsRes.results || [];
+        const hasMore = rows.length > limit;
+        return webJson({
+            articles: hasMore ? rows.slice(0, limit) : rows,
+            total: Number(countRow?.total) || 0,
+            page,
+            limit,
+            has_more: hasMore,
+            categories,
+        }, 1800);
+    } catch (e) {
+        console.error('Web blog list error:', e);
+        return errorResponse(e.message, 500);
+    }
+}
+
+async function handleWebBlogArticle(DB, path) {
+    if (!DB) return errorResponse('Database not configured', 500);
+    let slug = path.slice('/api/web/blog/'.length);
+    try {
+        slug = decodeURIComponent(slug);
+    } catch (e) {
+        return errorResponse('Article not found', 404);
+    }
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+        return errorResponse('Article not found', 404);
+    }
+    try {
+        const row = await DB.prepare('SELECT * FROM blog_articles WHERE slug = ?').bind(slug).first();
+        if (!row) return errorResponse('Article not found', 404);
+        const article = {
+            ...row,
+            seo_keywords: parseJsonArray(row.seo_keywords),
+            external_links: parseJsonArray(row.external_links),
+        };
+        let related = [];
+        if (row.category) {
+            const res = await DB.prepare(
+                `SELECT ${WEB_BLOG_LIST_FIELDS} FROM blog_articles WHERE category = ? AND slug != ? ORDER BY published_at DESC, slug ASC LIMIT 3`
+            ).bind(row.category, slug).all();
+            related = res.results || [];
+        }
+        if (related.length < 3) {
+            const exclude = [slug, ...related.map((item) => item.slug)];
+            const placeholders = exclude.map(() => '?').join(', ');
+            const res = await DB.prepare(
+                `SELECT ${WEB_BLOG_LIST_FIELDS} FROM blog_articles WHERE slug NOT IN (${placeholders}) ORDER BY published_at DESC, slug ASC LIMIT ?`
+            ).bind(...exclude, 3 - related.length).all();
+            related = related.concat(res.results || []);
+        }
+        return webJson({ article, related }, 21600);
+    } catch (e) {
+        console.error('Web blog article error:', e);
+        return errorResponse(e.message, 500);
+    }
 }
 
 async function handleWebStats(DB) {
