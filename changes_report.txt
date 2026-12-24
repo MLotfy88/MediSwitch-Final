@@ -1,6 +1,6 @@
 ## MediSwitch Drug Update Report
 
-- **Run time:** 2026-12-24T17:03:25+00:00
+- **Run time:** 2026-12-24T19:03:35+00:00
 - **Mode:** `production`
 - **Latest-table rows:** 10
 - **Changed rows in table:** 10
@@ -19,13 +19,13 @@
 
 | Status | ID | Name | Local old price | New price | Local old previous price | New old price | Last update |
 |---|---:|---|---:|---:|---:|---:|---|
-| metadata-update | 24321 | Medcloud lotion 100 ml / ميدكلاود لوشن 100 مل | 85 | 85 | 75 | 75 | 2026-12-22 |
-| metadata-update | 32375 | Alejon hand and nail cream 75 gm / اليجون هاند اند نيل كريم 75 جم | 180 | 180 | 140 | 140 | 2025-06-24 |
-| metadata-update | 32262 | Samanta sachets 10 sachets 100 gm / سامنتا اكياس 10 اكياس 100جم | 75 | 75 | 60 | 60 | 2023-12-20 |
-| metadata-update | 6639 | Actemra 162mg/0.9ml 4 syringes / اكتيمرا 162مجم/0.9مل 4 سرنجات | 28000 | 28000 | 0 | 0 | 2026-02-16 |
-| metadata-update | 19095 | Flamofenac 0.09% eye drops 5 ml / فلاموفيناك قطرة عين 5 مل | 40 | 40 | 25.75 | 25.75 | 2024-03-12 |
-| metadata-update | 1247 | Everyouth restorative hair mask 250 gm / ايفريوث ريستوريتف ماسك للشعر 250 جم | 460 | 460 | 410 | 410 | 2026-12-21 |
-| metadata-update | 21690 | Lemox 30 tabs. jar / ليموكس 30 قرص | 115 | 115 | 95 | 95 | 2026-12-22 |
-| metadata-update | 5796 | Agarstin oral drops 15 ml / اجارستين نقط فم 15 مل | 100 | 100 | 90 | 90 | 2026-12-21 |
-| metadata-update | 21914 | D. k duo 400 iu oral drops 15 ml / دي كيه ديو 400 وحدة دولية نقط بالفم 15 مل | 85 | 85 | 75 | 75 | 2026-12-22 |
-| metadata-update | 33900 | Wellocryptase 100mg/5ml pd. for oral susp. 60 ml / ويلوكريبتاز 100مجم /5مل معلق 60 مل | 39 | 39 | 27.5 | 27.5 | 2024-08-02 |
+| metadata-update | 32420 | Andovit iron plus susp. 100 ml / اندوفيت ايرون بلس 100 مل | 130 | 130 | 120 | 120 | 2025-11-11 |
+| metadata-update | 7947 | Somazina supra 7 sachets / سومازينا سوبرا 7 اكياس | 680 | 680 | 585 | 585 | 2026-12-21 |
+| metadata-update | 5015 | Flumox 500mg vial / فلوموكس 500مجم فيال | 18 | 18 | 18 | 18 | 2025-01-14 |
+| metadata-update | 27987 | Tekliva 0.004% eye drops 2.5 ml / تيكليفا 0.004% قطرة للعين 2.5مل | 79 | 79 | 48 | 48 | 2025-09-22 |
+| metadata-update | 28719 | Unibisol 10 mg 30 f.c. tab / يونيبيسول 10مجم 30 قرص | 84 | 84 | 21 | 21 | 2025-06-10 |
+| metadata-update | 4735 | Fatestatin 80mg 10 f.c. tab / فاتستاتين 80 مجم 10 أقراص | 52.5 | 52.5 | 53 | 53 | 2026-12-21 |
+| metadata-update | 2773 | Inzonem 1 gm vial / انزونيم 1 جم فيال | 271 | 271 | 0 | 0 | 2026-12-21 |
+| metadata-update | 5798 | Lithiomod 400 mg 30 prolonged rel. tabs / ليثيومود 400مجم 30 قرص | 162 | 162 | 147 | 147 | 2026-12-21 |
+| metadata-update | 28093 | Teveten plus 600/12.5mg 14 f.c.tab / تيفيتين بلس 600/12.5 مجم 14 قرص | 70 | 70 | 0 | 0 | 2022-12-13 |
+| metadata-update | 4839 | Ferrotron 30 caps / فيروترون 30 كبسولة | 180 | 180 | 159 | 159 | 2026-02-24 |
