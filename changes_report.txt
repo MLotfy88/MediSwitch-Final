@@ -1,6 +1,6 @@
 ## MediSwitch Drug Update Report
 
-- **Run time:** 2026-12-24T13:03:14+00:00
+- **Run time:** 2026-12-24T15:03:12+00:00
 - **Mode:** `production`
 - **Latest-table rows:** 10
 - **Changed rows in table:** 10
@@ -19,13 +19,13 @@
 
 | Status | ID | Name | Local old price | New price | Local old previous price | New old price | Last update |
 |---|---:|---|---:|---:|---:|---:|---|
-| metadata-update | 25358 | Propamethone top. cream. 20 gm / بروباميثون كريم 20 جم | 30 | 30 | 20.5 | 20.5 | 2024-11-07 |
-| metadata-update | 17984 | Durogesic 50mcg/hr 5 transdermal patch / ديوروجيسيك 50 مكجم 5 لصقات للجلد | 1017 | 1017 | 711 | 711 | 2024-11-27 |
-| metadata-update | 29275 | Vichy purete thermale 3 in1 one step cleanser micellar solution 200 ml / فيتشي بيوريت 3في1 محلول 200مل | 229 | 229 | 0 | 0 | 2022-08-17 |
-| metadata-update | 12222 | Veratens 80mg 10 f.c. tab / فيراتنس 80مجم 10 اقراص | 4.75 | 4.75 | 5 | 5 | 2026-12-22 |
-| metadata-update | 20218 | Hairowth hair lotion 150 ml / هيروث غسول للشعر 150 مل | 115 | 115 | 0 | 0 | 2022-07-30 |
-| metadata-update | 3935 | Rotamag bisglycinate 30 h.g. caps / روتاماج بيس جليسينات 30 كبسولة | 270 | 270 | 210 | 210 | 2026-12-21 |
-| metadata-update | 14330 | Aptamil ha1 milk 400 gm / ابتاميل اتش اي 1 لبن 400 جم | 130 | 130 | 0 | 0 | 2022-07-25 |
-| metadata-update | 29413 | Virustat 400mg/5ml susp. 120 ml / فيروستات 400مجم/5مل معلق شرب 120 مل | 75 | 75 | 70 | 70 | 2025-06-22 |
-| metadata-update | 31538 | Uriage age protect intensive serum 30 ml / يورياج ايج بروتكسيون سيرم للتجاعيد 30 مل | 535 | 535 | 0 | 0 | 2026-12-22 |
-| metadata-update | 18140 | Elasticin 30 caps / ايلاستيسين 30 كبسولة | 25.2 | 25.2 | 25 | 25 | 2026-12-22 |
+| metadata-update | 5712 | Grand-vit ca & honey 120 ml syrup / جراند فيت بالعسل والكالسيوم شراب 120 مل | 18 | 18 | 0 | 0 | 2023-06-08 |
+| metadata-update | 19817 | Gleptomet 50/1000mg 30 f.c.tabs / جليبتوميت 50/1000مجم 30 قرص | 157.5 | 157.5 | 120 | 120 | 2026-12-22 |
+| metadata-update | 4270 | Epigen vaginal spray 60 ml / ابيجين بخاخ مهبلي 60 مل | 145 | 145 | 0 | 0 | 2023-04-28 |
+| metadata-update | 20299 | Hectronin 200mg/100ml i.v. vial 200 ml / هيكترونين 200 مجم / 100 مل فيال 200 مل | 48.75 | 48.75 | 49 | 49 | 2026-12-22 |
+| metadata-update | 14819 | Azithrotreat 2gm/60ml pd. for oral susp / ازيثروتريت 2 جم / 60 مل | 44 | 44 | 0 | 0 | 2022-07-08 |
+| metadata-update | 15507 | Panthowaves 50 gm cream / بانثوويفز كريم 50 جم | 120 | 120 | 0 | 0 | 2024-08-16 |
+| metadata-update | 16359 | Ulcebismo 120 mg 56 tabs / السيبيزمو 120 مجم 56 قرص | 208 | 208 | 0 | 0 | 2026-12-22 |
+| metadata-update | 8537 | Nactalia 1 milk 400 gm / نكتاليا 1 لبن اطفال 400 جم | 280 | 280 | 255 | 255 | 2026-12-21 |
+| metadata-update | 6212 | Humalog 100i.u./ml (5 cartridges) / هومالوج 100وحدة دولية/مل 5 خرطوشات | 904 | 904 | 693 | 693 | 2024-11-10 |
+| metadata-update | 10125 | Ivy-ral 120 ml syrup / ايفي رال شراب 120 مل | 60 | 60 | 48 | 48 | 2026-03-04 |
