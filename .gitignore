@@ -136,6 +136,7 @@ scripts/wikem_scraper/*.log
 scripts/wikem_scraper/*.sql
 *.sql
 !d1_sql_chunks/*.sql
+!scripts/d1_search_index.sql
 *.bak.*
 
 # Generated DwaPrices public-sync reports, downloaded PDFs, and checkpoints

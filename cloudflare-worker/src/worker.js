@@ -27,7 +27,9 @@ const corsHeaders = {
 // databases (never delete them) but must never appear in any public surface
 // (app sync, search, lists, details, sitemap, stats). Admin endpoints stay
 // unfiltered so the owner can still inspect them.
-const VISIBLE_DRUGS_SQL = "trade_name NOT LIKE 'Aaa-%'";
+const PLACEHOLDER_TRADE_NAME = 'متابعة تحديثات اسعار الادوية يوميا';
+const VISIBLE_DRUGS_SQL = `trade_name NOT LIKE 'Aaa-%' AND trade_name != '${PLACEHOLDER_TRADE_NAME}'`;
+const VISIBLE_DRUGS_D_SQL = `d.trade_name NOT LIKE 'Aaa-%' AND d.trade_name != '${PLACEHOLDER_TRADE_NAME}'`;
 
 function jsonResponse(data, status = 200, cacheSeconds = 0) {
     return new Response(JSON.stringify({
@@ -870,7 +872,9 @@ async function handleSyncDrugs(request, DB) {
             query += ' AND updated_at > ?';
             params.push(since);
         }
-        query += ' ORDER BY id';
+        // Incremental syncs must walk idx_updated_at; ORDER BY id would force a
+        // full table scan (34k rows read) to find the few changed rows.
+        query += since > 0 ? ' ORDER BY updated_at, id' : ' ORDER BY id';
         if (limit > 0) {
             query += ' LIMIT ? OFFSET ?';
             params.push(limit, offset);
@@ -2424,16 +2428,21 @@ function cachedCategories(cache) {
         .sort((a, b) => b.count - a.count);
 }
 
-function buildCategoryFilter(categoryId) {
+function buildCategoryFilter(categoryId, column = 'category') {
     const keywords = CATEGORY_KEYWORDS[categoryId];
     if (!keywords || !keywords.length) return null;
     const clauses = [];
     const params = [];
     for (const kw of keywords) {
-        clauses.push('category LIKE ?');
+        clauses.push(`${column} LIKE ?`);
         params.push(`%${kw}%`);
     }
     return { sql: `(${clauses.join(' OR ')})`, params };
+}
+
+// FTS5 string literal: wrap in double quotes, doubling any embedded quote.
+function ftsPhrase(value) {
+    return `"${String(value).replace(/"/g, '""')}"`;
 }
 
 async function liveWebStats(DB) {
@@ -2522,45 +2531,63 @@ async function handleWebSearch(DB, url) {
     const limit = Math.min(50, parseInt(url.searchParams.get('limit')) || 20);
     if (!q && !category) return webJson({ results: [], total: 0, page, limit, has_more: false }, 300);
     const offset = (page - 1) * limit;
+    // Same wildcard neutralisation as the old LIKE query, then collapse spaces.
+    const qClean = q.replace(/[%_]/g, ' ').replace(/\s+/g, ' ').trim();
     try {
         const conditions = [];
         const params = [];
         let categoryTotal = null;
+        let fromSql = 'FROM drugs d';
         if (category) {
             // Map the specialty to exact category strings from the cached
-            // distinct list, then let idx_category do the filtering.
+            // distinct list, then let the category index do the filtering.
             const cache = await readWebCache(DB);
             const allCategories = Object.keys(cache?.category_counts || {});
             const matched = allCategories.filter(
                 (value) => mapCategoryToSpecialty(value) === category
             );
             if (matched.length) {
-                conditions.push(`category IN (${matched.map(() => '?').join(',')})`);
-                params.push(...matched);
-                if (!q && cache?.category_counts) {
+                // Categories come from our own cached category_counts, but embed
+                // them as escaped literals: some specialties match hundreds of
+                // category strings, which blows D1's 100-bound-parameter limit.
+                const categoryList = matched
+                    .map((value) => `'${String(value).replace(/'/g, "''")}'`)
+                    .join(',');
+                conditions.push(`d.category IN (${categoryList})`);
+                if (!qClean && cache?.category_counts) {
                     categoryTotal = matched.reduce(
                         (sum, value) => sum + (Number(cache.category_counts[value]) || 0),
                         0
                     );
                 }
             } else {
-                const filter = buildCategoryFilter(category);
+                const filter = buildCategoryFilter(category, 'd.category');
                 if (!filter) return webJson({ results: [], total: 0, page, limit, has_more: false }, 300);
                 conditions.push(filter.sql);
                 params.push(...filter.params);
             }
         }
-        if (q) {
-            const like = `%${q.replace(/[%_]/g, ' ')}%`;
-            conditions.push('(trade_name LIKE ? OR arabic_name LIKE ? OR active LIKE ?)');
-            params.push(like, like, like);
+        if (qClean) {
+            // Index-driven search (one row read per matching drug, not 34k/query):
+            //  * >= 3 chars -> trigram FTS5 substring match (same semantics as LIKE %q%)
+            //  * 1-2 chars  -> unicode61 token-prefix match on trade / Arabic names
+            if (qClean.length >= 3) {
+                fromSql = 'FROM drugs_fts JOIN drugs d ON d.id = drugs_fts.rowid';
+                conditions.push('drugs_fts MATCH ?');
+                params.push(ftsPhrase(qClean));
+            } else {
+                fromSql = 'FROM drugs_fts_prefix JOIN drugs d ON d.id = drugs_fts_prefix.rowid';
+                conditions.push('drugs_fts_prefix MATCH ?');
+                params.push(`{trade_name arabic_name} : ${ftsPhrase(qClean)}*`);
+            }
         }
         const where = conditions.length
-            ? ` WHERE ${VISIBLE_DRUGS_SQL} AND ${conditions.join(' AND ')}`
-            : ` WHERE ${VISIBLE_DRUGS_SQL}`;
+            ? ` WHERE ${VISIBLE_DRUGS_D_SQL} AND ${conditions.join(' AND ')}`
+            : ` WHERE ${VISIBLE_DRUGS_D_SQL}`;
         // Fetch limit+1 rows instead of running a second COUNT(*) scan.
+        const listFields = WEB_LIST_FIELDS.split(',').map((field) => `d.${field.trim()}`).join(', ');
         const res = await DB.prepare(
-            `SELECT ${WEB_LIST_FIELDS} FROM drugs${where} ORDER BY visits DESC LIMIT ? OFFSET ?`
+            `SELECT ${listFields} ${fromSql}${where} ORDER BY d.visits DESC LIMIT ? OFFSET ?`
         ).bind(...params, limit + 1, offset).all();
         const rows = res.results || [];
         const hasMore = rows.length > limit;

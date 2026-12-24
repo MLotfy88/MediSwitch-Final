@@ -25,7 +25,7 @@ from typing import Any
 import requests
 
 from dwaprices_apply import sync_rows_to_d1
-from dwaprices_common import load_meds_csv, same_number, write_json_atomic
+from dwaprices_common import load_meds_csv, same_number, utc_now_iso, write_json_atomic
 from dwaprices_web_cache import push_web_cache
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,7 +60,8 @@ SELECT_FIELDS = ("id",) + COMPARE_FIELDS
 
 REQUIRED_INDEXES = (
     ("idx_active", "CREATE INDEX IF NOT EXISTS idx_active ON drugs(active)"),
-    ("idx_category", "CREATE INDEX IF NOT EXISTS idx_category ON drugs(category)"),
+    ("idx_drugs_category_visits", "CREATE INDEX IF NOT EXISTS idx_drugs_category_visits ON drugs(category, visits DESC)"),
+    ("idx_drugs_visits", "CREATE INDEX IF NOT EXISTS idx_drugs_visits ON drugs(visits DESC)"),
     ("idx_updated_at", "CREATE INDEX IF NOT EXISTS idx_updated_at ON drugs(updated_at)"),
 )
 
@@ -242,13 +243,27 @@ def main() -> int:
 
     pending_ids = pending_queue_ids(args.pending)
     if pending_ids:
-        # The sweeper already queues every changed row and retries them as a
-        # batch; a full pass now would upsert the same rows twice (write quota).
-        print(
-            f"reconcile_skipped: {len(pending_ids)} IDs still pending in the "
-            f"sweeper D1 queue ({args.pending.name})"
+        # Drain the sweeper's retry queue from the CSV (newest data wins) instead
+        # of skipping forever: a disabled sweeper used to leave this queue
+        # non-empty and block every full reconcile indefinitely.
+        rows = load_meds_csv(args.meds)
+        by_id = {str(row["id"]): row for row in rows}
+        pending_rows = [by_id[source_id] for source_id in pending_ids if source_id in by_id]
+        if not args.apply:
+            print(f"pending_dry_run: {len(pending_rows)} of {len(pending_ids)} queued IDs found in CSV")
+            return 0
+        try:
+            result = sync_rows_to_d1(pending_rows, required=True)
+            result.pop("ids", None)
+        except Exception as error:
+            print(f"reconcile_skipped: {len(pending_ids)} pending IDs; D1 retry failed ({str(error)[:300]})")
+            return 0
+        write_json_atomic(
+            args.pending,
+            {"ids": [], "updated_at": utc_now_iso(), "pending_drained": len(pending_rows)},
         )
-        print("local_csv_drugs: (skipped)")
+        print(f"pending_drained: {len(pending_rows)} rows -> D1 {result}")
+        print(f"web_cache: {push_web_cache(rows)}")
         return 0
 
     rows = load_meds_csv(args.meds)
