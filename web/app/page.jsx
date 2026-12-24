@@ -5,6 +5,7 @@ import { categoryVisual } from "../lib/catalog";
 import AppHeader from "../components/AppHeader";
 import { SearchBar, SectionHeader, GridDivider, PageFooter } from "../components/chrome";
 import DrugCard from "../components/DrugCard";
+import Marquee from "../components/Marquee";
 import AdSlot from "../components/AdSlot";
 import {
   CategoryIcon,
@@ -78,114 +79,132 @@ export default async function HomePage() {
       </div>
 
       {categories.length ? (
-        <section aria-label="Medical Categories">
+        <section aria-label="Medical Categories" className="home-section">
           <SectionHeader
             icon={<GridIcon size={21} />}
             tone="blue"
             title="Medical Categories"
             subtitle="Browse by category"
           />
-          <div className="h-scroll">
-            {categories.map((cat) => {
+          <Marquee
+            label="Medical categories"
+            items={categories}
+            duration={44}
+            delay={0}
+            renderItem={(cat, _index, isDuplicate) => {
               const v = categoryVisual(cat.id);
               return (
                 <Link
-                  key={cat.id}
+                  key={`${cat.id}-${isDuplicate ? "d" : "o"}`}
                   href={`/search?category=${encodeURIComponent(cat.id)}`}
                   className="cat-card"
+                  tabIndex={isDuplicate ? -1 : undefined}
                   style={{ background: v.bg, borderColor: v.border }}
                 >
                   <span className="cat-tile" style={{ background: v.tile, color: v.main }}>
-                    <CategoryIcon name={v.icon} size={22} />
+                    <CategoryIcon name={v.icon} size={21} />
                   </span>
                   <span className="cat-name">{cat.short_name || cat.name}</span>
                   <span className="cat-count">{formatCount(cat.count)} drugs</span>
                 </Link>
               );
-            })}
-          </div>
+            }}
+          />
         </section>
       ) : null}
 
       <GridDivider />
 
-      <div className="home-split">
-        {highRisk.length ? (
-          <section aria-label="High Risk Ingredients" style={{ marginBottom: 18 }}>
-            <SectionHeader
-              icon={<AlertTriangleIcon size={20} />}
-              tone="red"
-              title="High Risk Ingredients"
-              subtitle="Drugs with known interactions"
-              actionHref="/interactions"
-            />
-            <div className="h-scroll">
-              {highRisk.map((item) => (
-                <Link
-                  key={item.name}
-                  href={`/search?q=${encodeURIComponent(item.name)}`}
-                  className="risk-card risk-red"
-                >
-                  <span className="risk-tile">
-                    <SkullIcon size={21} />
-                  </span>
-                  <span className="risk-name">{item.name}</span>
-                  <span className="risk-sub">Active Ingredient</span>
-                  <span className="risk-pill">
-                    <AlertTriangleIcon size={11} />
-                    <span>{formatCount(item.count)} interactions</span>
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </section>
-        ) : null}
+      {highRisk.length ? (
+        <section aria-label="High Risk Ingredients" className="home-section">
+          <SectionHeader
+            icon={<AlertTriangleIcon size={20} />}
+            tone="red"
+            title="High Risk Ingredients"
+            subtitle="Drugs with known interactions"
+            actionHref="/interactions"
+          />
+          <Marquee
+            label="High risk ingredients"
+            items={highRisk}
+            duration={54}
+            delay={17}
+            renderItem={(item, _index, isDuplicate) => (
+              <Link
+                key={`${item.name}-${isDuplicate ? "d" : "o"}`}
+                href={`/search?q=${encodeURIComponent(item.name)}`}
+                className="risk-card risk-red"
+                tabIndex={isDuplicate ? -1 : undefined}
+              >
+                <span className="risk-tile">
+                  <SkullIcon size={21} />
+                </span>
+                <span className="risk-name">{item.name}</span>
+                <span className="risk-sub">Active Ingredient</span>
+                <span className="risk-pill">
+                  <AlertTriangleIcon size={11} />
+                  <span>{formatCount(item.count)} interactions</span>
+                </span>
+              </Link>
+            )}
+          />
+        </section>
+      ) : null}
 
-        {food.length ? (
-          <section aria-label="Food Interactions" style={{ marginBottom: 18 }}>
-            <SectionHeader
-              icon={<AppleIcon size={20} />}
-              tone="amber"
-              title="Food Interactions"
-              subtitle="Drugs requiring dietary caution"
-              actionHref="/interactions"
-            />
-            <div className="h-scroll">
-              {food.map((item) => (
-                <Link
-                  key={item.name}
-                  href={`/search?q=${encodeURIComponent(item.name)}`}
-                  className="risk-card risk-amber"
-                >
-                  <span className="risk-tile">
-                    <AlertTriangleIcon size={21} />
-                  </span>
-                  <span className="risk-name">{item.name}</span>
-                  <span className="risk-sub">Interacts w/ Food</span>
-                  <span className="risk-pill">
-                    <AlertTriangleIcon size={11} />
-                    <span>{formatCount(item.count)} interactions</span>
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </section>
-        ) : null}
-      </div>
+      {food.length ? (
+        <section aria-label="Food Interactions" className="home-section">
+          <SectionHeader
+            icon={<AppleIcon size={20} />}
+            tone="amber"
+            title="Food Interactions"
+            subtitle="Drugs requiring dietary caution"
+            actionHref="/interactions"
+          />
+          <Marquee
+            label="Food interactions"
+            items={food}
+            duration={60}
+            delay={34}
+            renderItem={(item, _index, isDuplicate) => (
+              <Link
+                key={`${item.name}-${isDuplicate ? "d" : "o"}`}
+                href={`/search?q=${encodeURIComponent(item.name)}`}
+                className="risk-card risk-amber"
+                tabIndex={isDuplicate ? -1 : undefined}
+              >
+                <span className="risk-tile">
+                  <AlertTriangleIcon size={21} />
+                </span>
+                <span className="risk-name">{item.name}</span>
+                <span className="risk-sub">Interacts w/ Food</span>
+                <span className="risk-pill">
+                  <AlertTriangleIcon size={11} />
+                  <span>{formatCount(item.count)} interactions</span>
+                </span>
+              </Link>
+            )}
+          />
+        </section>
+      ) : null}
 
       {recent.length ? (
-        <section aria-label="Recently Added">
+        <section aria-label="Recently Added" className="home-section">
           <SectionHeader
             icon={<SparklesIcon size={20} />}
             tone="green"
             title="Recently Added"
             subtitle="New drugs this week"
           />
-          <div className="cards-col">
-            {recent.map((drug) => (
-              <DrugCard key={drug.id} drug={drug} />
-            ))}
-          </div>
+          <Marquee
+            label="Recently added drugs"
+            className="recent-marquee"
+            items={recent}
+            duration={66}
+            delay={51}
+            renderItem={(drug, _index, isDuplicate) => (
+              <DrugCard key={`${drug.id}-${isDuplicate ? "d" : "o"}`} drug={drug} />
+            )}
+          />
         </section>
       ) : null}
 
