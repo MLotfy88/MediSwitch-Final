@@ -1,6 +1,6 @@
 ## MediSwitch Drug Update Report
 
-- **Run time:** 2026-12-24T07:01:56+00:00
+- **Run time:** 2026-12-24T09:02:14+00:00
 - **Mode:** `production`
 - **Latest-table rows:** 10
 - **Changed rows in table:** 10
@@ -8,7 +8,7 @@
 - **Failed pages:** 0
 - **Records before:** 34001
 - **New records:** 0
-- **Updated records:** 10 (real price changes: 0 | metadata enrichment only: 10)
+- **Updated records:** 10 (real price changes: 1 | metadata enrichment only: 9)
 - **Unchanged source records:** 0
 - **Records after:** 34001
 - **CSV/SQLite/D1 pipeline:** `applied`
@@ -19,13 +19,13 @@
 
 | Status | ID | Name | Local old price | New price | Local old previous price | New old price | Last update |
 |---|---:|---|---:|---:|---:|---:|---|
-| metadata-update | 8174 | Migriza 10mg 5 tab / ميجريزا 10 مجم 5 اقراص | 30 | 30 | 0 | 0 | 2026-12-21 |
-| metadata-update | 23364 | Neo-gelco susp. 120ml / نيو-جيلكو شراب معلق 120 مل | 3.85 | 3.85 | 4 | 4 | 2026-12-22 |
-| metadata-update | 25964 | Revivogen pro dry shampoo 118 ml / ريفيفوجين برو شامبو للشعر الجاف 118مل | 568 | 568 | 0 | 0 | 2022-08-02 |
-| metadata-update | 23140 | Mustela stretch marks recovery serum 45 ml / موستلا لعلاج اثار الحمل وعلامات التمدد سيرم 75مل | 525 | 525 | 0 | 0 | 2022-07-27 |
-| metadata-update | 19514 | Futarhomal 200mg 20 f.c. tabs / فوتارهومال 200 مجم 20 قرص | 40 | 40 | 0 | 0 | 2022-06-16 |
-| metadata-update | 15858 | Cardivo-care 5/12.5mg 30 f.c.tab / كارديفو كير 5/12.5مجم 30 قرص | 36 | 36 | 24 | 24 | 2025-01-02 |
-| metadata-update | 26064 | Riboepi 50mg vial for i.v. inj./inf. 25ml / ريبوبي 50مجم امبول 25مل | 270 | 270 | 0 | 0 | 2022-07-26 |
-| metadata-update | 851 | Aphthtab 2mg 20 buccal bioadhesive tab / افثتاب 2مجم 20 قرص لاصق بالفم | 46 | 46 | 0 | 0 | 2022-12-02 |
-| metadata-update | 16758 | Contraplan ii 0.75 mg 4 caps / كونترابلان ii 0.75مجم 4 كبسولات | 40 | 40 | 24 | 24 | 2025-07-23 |
-| metadata-update | 18492 | Vavra d3 10 000 iu 30 caps / فافرا دي 3 10000 وحدة دولية 30 كبسولة | 150 | 150 | 126 | 126 | 2025-01-22 |
+| price-change | 6728 | Unosept antiseptic shower gel / اونوسيبت شاور جل مطهر | 95 | 115 | 0 | 95 | 2026-12-24 |
+| metadata-update | 33393 | Pemetrexed synthon 1000 mg/40 ml i.v. inf. vial / بيميتريكسيد سينثون 1000مجم/40 مل فيال | 16314 | 16314 | 9072 | 9072 | 2026-03-11 |
+| metadata-update | 11070 | Follitone leave in cream 300 ml / فوليتون ليف ان كريم 300 مل | 350 | 350 | 0 | 0 | 2026-12-22 |
+| metadata-update | 28396 | Trandoged 2 mg 10 f.c. tabs / تراندوجيد 2مجم 10 اقراص | 10 | 10 | 0 | 0 | 2022-07-11 |
+| metadata-update | 2282 | B-clow 30 caps / بي كلو 30 كبسولة | 450 | 450 | 0 | 0 | 2026-12-21 |
+| metadata-update | 8334 | Mosapride 5mg 30 f.c.tab / موزابريد 5مجم 30 قرص | 132 | 132 | 91.5 | 91.5 | 2024-12-17 |
+| metadata-update | 32075 | Oralife care spray 30 ml / اورالايف كير سبراي 30 مل | 75 | 75 | 65 | 65 | 2026-12-23 |
+| metadata-update | 28044 | Tepedrone 20 tab / تبيدرون 20 اقراص | 5 | 5 | 0 | 0 | 2022-07-15 |
+| metadata-update | 9753 | Pepon 30 caps / بيبون 30 كبسولة | 60 | 60 | 35 | 35 | 2025-06-29 |
+| metadata-update | 26379 | Royal regime herbal tea 2 gm*50 filter bags / رويال ريجيم شاي اعشاب 2 جم 50 كيس | 55 | 55 | 45 | 45 | 2025-11-12 |
