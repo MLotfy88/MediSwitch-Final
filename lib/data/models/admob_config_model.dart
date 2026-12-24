@@ -20,11 +20,15 @@ class AdMobConfigModel extends AdMobConfigEntity {
     required super.rewardedTestMode,
     required super.nativeEnabled,
     required super.nativeTestMode,
+    required super.homeTopEnabled,
+    required super.homeMidEnabled,
     required super.homeBottomEnabled,
     required super.searchBottomEnabled,
+    required super.drugDetailsTopEnabled,
     required super.drugDetailsBottomEnabled,
     required super.betweenSearchResultsEnabled,
     required super.betweenAlternativesEnabled,
+    required super.otherBottomEnabled,
     required super.interstitialAdFrequency,
   });
 
@@ -58,20 +62,27 @@ class AdMobConfigModel extends AdMobConfigEntity {
       rewardedTestMode: parseBool(json['rewarded_test_mode'], false),
       nativeEnabled: parseBool(json['native_enabled'], true),
       nativeTestMode: parseBool(json['native_test_mode'], false),
+      homeTopEnabled: parseBool(json['ad_placement_home_top'], true),
+      homeMidEnabled: parseBool(json['ad_placement_home_mid'], true),
       homeBottomEnabled: parseBool(json['ad_placement_home_bottom'], true),
       searchBottomEnabled: parseBool(json['ad_placement_search_bottom'], true),
+      drugDetailsTopEnabled: parseBool(
+        json['ad_placement_drug_details_top'],
+        true,
+      ),
       drugDetailsBottomEnabled: parseBool(
         json['ad_placement_drug_details_bottom'],
         true,
       ),
       betweenSearchResultsEnabled: parseBool(
         json['ad_placement_between_search_results'],
-        false,
+        true,
       ),
       betweenAlternativesEnabled: parseBool(
         json['ad_placement_between_alternatives'],
-        false,
+        true,
       ),
+      otherBottomEnabled: parseBool(json['ad_placement_other_bottom'], true),
       interstitialAdFrequency:
           int.tryParse(json['interstitial_ad_frequency']?.toString() ?? '10') ??
           10,
@@ -97,11 +108,15 @@ class AdMobConfigModel extends AdMobConfigEntity {
       'rewarded_test_mode': rewardedTestMode,
       'native_enabled': nativeEnabled,
       'native_test_mode': nativeTestMode,
+      'ad_placement_home_top': homeTopEnabled,
+      'ad_placement_home_mid': homeMidEnabled,
       'ad_placement_home_bottom': homeBottomEnabled,
       'ad_placement_search_bottom': searchBottomEnabled,
+      'ad_placement_drug_details_top': drugDetailsTopEnabled,
       'ad_placement_drug_details_bottom': drugDetailsBottomEnabled,
       'ad_placement_between_search_results': betweenSearchResultsEnabled,
       'ad_placement_between_alternatives': betweenAlternativesEnabled,
+      'ad_placement_other_bottom': otherBottomEnabled,
       'interstitial_ad_frequency': interstitialAdFrequency,
     };
   }

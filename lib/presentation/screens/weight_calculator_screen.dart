@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mediswitch/presentation/widgets/banner_ad_widget.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -85,6 +86,9 @@ class _WeightCalculatorScreenState extends State<WeightCalculatorScreen> {
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
+      bottomNavigationBar: const SafeArea(
+        child: BannerAdWidget(placement: BannerAdPlacement.otherBottom),
+      ),
       body: CustomScrollView(
         slivers: [
           _buildHeader(context, l10n, isRTL),

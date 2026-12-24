@@ -19,11 +19,15 @@ class AdMobConfigEntity extends Equatable {
   final bool rewardedTestMode;
   final bool nativeEnabled;
   final bool nativeTestMode;
+  final bool homeTopEnabled;
+  final bool homeMidEnabled;
   final bool homeBottomEnabled;
   final bool searchBottomEnabled;
+  final bool drugDetailsTopEnabled;
   final bool drugDetailsBottomEnabled;
   final bool betweenSearchResultsEnabled;
   final bool betweenAlternativesEnabled;
+  final bool otherBottomEnabled;
   final int interstitialAdFrequency; // e.g., show after every N uses
 
   const AdMobConfigEntity({
@@ -45,11 +49,15 @@ class AdMobConfigEntity extends Equatable {
     required this.rewardedTestMode,
     required this.nativeEnabled,
     required this.nativeTestMode,
+    required this.homeTopEnabled,
+    required this.homeMidEnabled,
     required this.homeBottomEnabled,
     required this.searchBottomEnabled,
+    required this.drugDetailsTopEnabled,
     required this.drugDetailsBottomEnabled,
     required this.betweenSearchResultsEnabled,
     required this.betweenAlternativesEnabled,
+    required this.otherBottomEnabled,
     required this.interstitialAdFrequency,
   });
 
@@ -74,11 +82,15 @@ class AdMobConfigEntity extends Equatable {
       rewardedTestMode: false,
       nativeEnabled: true,
       nativeTestMode: false,
+      homeTopEnabled: true,
+      homeMidEnabled: true,
       homeBottomEnabled: true,
       searchBottomEnabled: true,
+      drugDetailsTopEnabled: true,
       drugDetailsBottomEnabled: true,
       betweenSearchResultsEnabled: false,
       betweenAlternativesEnabled: false,
+      otherBottomEnabled: true,
       interstitialAdFrequency: 10, // Default frequency
     );
   }
@@ -103,11 +115,15 @@ class AdMobConfigEntity extends Equatable {
     rewardedTestMode,
     nativeEnabled,
     nativeTestMode,
+    homeTopEnabled,
+    homeMidEnabled,
     homeBottomEnabled,
     searchBottomEnabled,
+    drugDetailsTopEnabled,
     drugDetailsBottomEnabled,
     betweenSearchResultsEnabled,
     betweenAlternativesEnabled,
+    otherBottomEnabled,
     interstitialAdFrequency,
   ];
 }

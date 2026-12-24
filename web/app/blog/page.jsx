@@ -120,6 +120,8 @@ export default async function BlogPage({ searchParams }) {
         </div>
       ) : null}
 
+      {!loadError ? <AdSlot placement="blogListTop" /> : null}
+
       {!loadError ? (
         <div className="blog-list-meta">
           <span>
@@ -203,7 +205,7 @@ export default async function BlogPage({ searchParams }) {
         </div>
       ) : null}
 
-      <AdSlot placement="homeBottom" />
+      <AdSlot placement="blogListBottom" />
       <PageFooter />
     </>
   );

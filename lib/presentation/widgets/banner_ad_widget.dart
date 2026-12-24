@@ -6,7 +6,19 @@ import 'package:provider/provider.dart';
 
 import '../bloc/ad_config_provider.dart';
 
-enum BannerAdPlacement { homeBottom, searchBottom, drugDetailsBottom, generic }
+enum BannerAdPlacement {
+  homeTop,
+  homeMid,
+  homeBottom,
+  searchTop,
+  searchBottom,
+  drugDetailsTop,
+  drugDetailsBottom,
+  betweenSearchResults,
+  betweenAlternatives,
+  otherBottom,
+  generic,
+}
 
 class BannerAdWidget extends StatefulWidget {
   final BannerAdPlacement placement;
@@ -38,22 +50,7 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
     if (!adConfig.bannerEnabled) return;
 
     // Check placement-specific setting
-    bool placementEnabled = true;
-    switch (widget.placement) {
-      case BannerAdPlacement.homeBottom:
-        placementEnabled = adConfig.homeBottomEnabled;
-        break;
-      case BannerAdPlacement.searchBottom:
-        placementEnabled = adConfig.searchBottomEnabled;
-        break;
-      case BannerAdPlacement.drugDetailsBottom:
-        placementEnabled = adConfig.drugDetailsBottomEnabled;
-        break;
-      case BannerAdPlacement.generic:
-        placementEnabled = true;
-        break;
-    }
-
+    final bool placementEnabled = _isPlacementEnabled(adConfig);
     if (!placementEnabled) return;
 
     final String adUnitId =
@@ -92,6 +89,32 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
     )..load();
   }
 
+  bool _isPlacementEnabled(AdConfigProvider adConfig) {
+    switch (widget.placement) {
+      case BannerAdPlacement.homeTop:
+        return adConfig.homeTopEnabled;
+      case BannerAdPlacement.homeMid:
+        return adConfig.homeMidEnabled;
+      case BannerAdPlacement.homeBottom:
+        return adConfig.homeBottomEnabled;
+      case BannerAdPlacement.searchTop:
+      case BannerAdPlacement.searchBottom:
+        return adConfig.searchBottomEnabled;
+      case BannerAdPlacement.drugDetailsTop:
+        return adConfig.drugDetailsTopEnabled;
+      case BannerAdPlacement.drugDetailsBottom:
+        return adConfig.drugDetailsBottomEnabled;
+      case BannerAdPlacement.betweenSearchResults:
+        return adConfig.betweenSearchResultsEnabled;
+      case BannerAdPlacement.betweenAlternatives:
+        return adConfig.betweenAlternativesEnabled;
+      case BannerAdPlacement.otherBottom:
+        return adConfig.otherBottomEnabled;
+      case BannerAdPlacement.generic:
+        return true;
+    }
+  }
+
   @override
   void dispose() {
     _bannerAd?.dispose();
@@ -103,23 +126,7 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
     // Listen to changes in ad config (e.g. if user disables ads in real-time)
     final adConfig = context.watch<AdConfigProvider>();
 
-    bool shouldShow = adConfig.bannerEnabled;
-    if (shouldShow) {
-      switch (widget.placement) {
-        case BannerAdPlacement.homeBottom:
-          shouldShow = adConfig.homeBottomEnabled;
-          break;
-        case BannerAdPlacement.searchBottom:
-          shouldShow = adConfig.searchBottomEnabled;
-          break;
-        case BannerAdPlacement.drugDetailsBottom:
-          shouldShow = adConfig.drugDetailsBottomEnabled;
-          break;
-        case BannerAdPlacement.generic:
-          shouldShow = true;
-          break;
-      }
-    }
+    final bool shouldShow = adConfig.bannerEnabled && _isPlacementEnabled(adConfig);
 
     if (shouldShow && _isAdLoaded && _bannerAd != null) {
       return Container(

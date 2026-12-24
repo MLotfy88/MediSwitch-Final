@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mediswitch/presentation/widgets/banner_ad_widget.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:mediswitch/core/utils/dosage_parser.dart';
@@ -47,6 +48,9 @@ class _StandAlonePediatricCalculatorScreenState
     final appColors = theme.appColors;
 
     return Scaffold(
+      bottomNavigationBar: const SafeArea(
+        child: BannerAdWidget(placement: BannerAdPlacement.otherBottom),
+      ),
       appBar: AppBar(
         title: const Text('Clinical Dose Calculator'),
         centerTitle: true,

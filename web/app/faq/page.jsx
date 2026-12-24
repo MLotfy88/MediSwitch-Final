@@ -121,6 +121,8 @@ export default async function FaqPage({ searchParams }) {
           </div>
         </div>
 
+        <AdSlot placement="faqTop" />
+
         <form className="blog-search" action="/faq" method="get" role="search">
           {category ? <input type="hidden" name="category" value={category} /> : null}
           <SearchIcon size={19} />
@@ -247,7 +249,7 @@ export default async function FaqPage({ searchParams }) {
           ⚕️ المحتوى تعليمي معلوماتي ولا يُغني عن استشارة الطبيب أو الصيدلي.
         </div>
 
-        <AdSlot placement="homeBottom" />
+        <AdSlot placement="faqBottom" />
       </div>
       <PageFooter />
     </>

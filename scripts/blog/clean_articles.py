@@ -758,7 +758,24 @@ def main() -> int:
     parser.add_argument("--sql-out", required=True, help="Output D1 seed SQL path")
     parser.add_argument("--slugs-out", default=str(HERE / "blog_slugs.json"))
     parser.add_argument("--rewrites-out", default="")
+    parser.add_argument(
+        "--image-map",
+        default=str(HERE / "image_map.json"),
+        help="JSON mapping remote Sanity image URLs to bundled local paths",
+    )
     args = parser.parse_args()
+
+    image_map: dict[str, str] = {}
+    image_map_path = Path(args.image_map)
+    if image_map_path.exists():
+        try:
+            loaded = json.loads(image_map_path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                image_map = {str(k): str(v) for k, v in loaded.items() if v}
+        except (OSError, ValueError):
+            image_map = {}
+        if image_map:
+            print(f"Image map loaded: {image_map_path} ({len(image_map)} entries)")
 
     export_path = Path(args.input)
     raw_rows = []
@@ -809,6 +826,17 @@ def main() -> int:
             raise SystemExit(f"Duplicate slug with MediSwitch posts: {slug}")
         seen_slugs.add(slug)
         articles.append(article)
+
+    # Point images at the bundled mirror instead of the (possibly deactivated)
+    # Sanity CDN. See scripts/blog/mirror_images.py.
+    remapped = 0
+    for article in articles:
+        local = image_map.get(article["image_url"])
+        if local:
+            article["image_url"] = local
+            remapped += 1
+    if image_map:
+        print(f"Image URLs remapped to the local mirror: {remapped}")
 
     articles.sort(key=lambda a: (a["published_at"], a["slug"]), reverse=True)
 

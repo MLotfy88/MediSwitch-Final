@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mediswitch/presentation/widgets/banner_ad_widget.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -126,6 +127,9 @@ class _InteractionCheckerScreenState extends State<InteractionCheckerScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
+      bottomNavigationBar: const SafeArea(
+        child: BannerAdWidget(placement: BannerAdPlacement.otherBottom),
+      ),
       body: CustomScrollView(
         slivers: [
           _buildHeader(context, l10n, isRTL),

@@ -47,6 +47,8 @@ export default async function HomePage() {
         <span className="pill">+{formatCount(todayUpdates)} drugs</span>
       </Link>
 
+      <AdSlot placement="homeTop" />
+
       <div className="tools-grid">
         <Link href="/interactions" className="tool-card tool-orange">
           <span className="tile">
@@ -112,6 +114,8 @@ export default async function HomePage() {
           />
         </section>
       ) : null}
+
+      <AdSlot placement="homeMid" />
 
       <GridDivider />
 

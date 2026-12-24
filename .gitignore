@@ -112,6 +112,8 @@ ddinter-database (1).zip
 ddinter_data/
 *.zip
 *.jpg
+# Bundled blog images mirrored from the old CMS (see scripts/blog/mirror_images.py)
+!web/public/images/blog/*.jpg
 *.log
 drugs.json
 mediswitch.db

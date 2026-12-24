@@ -28,16 +28,22 @@ class AdConfigProvider extends ChangeNotifier {
   bool get adsEnabled => _config?.adsEnabled ?? false;
 
   // Placement getters
+  bool get homeTopEnabled => adsEnabled && (_config?.homeTopEnabled ?? true);
+  bool get homeMidEnabled => adsEnabled && (_config?.homeMidEnabled ?? true);
   bool get homeBottomEnabled =>
       adsEnabled && (_config?.homeBottomEnabled ?? true);
   bool get searchBottomEnabled =>
       adsEnabled && (_config?.searchBottomEnabled ?? true);
+  bool get drugDetailsTopEnabled =>
+      adsEnabled && (_config?.drugDetailsTopEnabled ?? true);
   bool get drugDetailsBottomEnabled =>
       adsEnabled && (_config?.drugDetailsBottomEnabled ?? true);
   bool get betweenSearchResultsEnabled =>
-      adsEnabled && (_config?.betweenSearchResultsEnabled ?? false);
+      adsEnabled && (_config?.betweenSearchResultsEnabled ?? true);
   bool get betweenAlternativesEnabled =>
-      adsEnabled && (_config?.betweenAlternativesEnabled ?? false);
+      adsEnabled && (_config?.betweenAlternativesEnabled ?? true);
+  bool get otherBottomEnabled =>
+      adsEnabled && (_config?.otherBottomEnabled ?? true);
 
   // Granular control getters
   bool get bannerEnabled => adsEnabled && (_config?.bannerEnabled ?? true);

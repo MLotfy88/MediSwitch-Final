@@ -13,6 +13,7 @@ import 'package:mediswitch/presentation/bloc/medicine_provider.dart';
 import 'package:mediswitch/presentation/theme/app_colors_extension.dart';
 import 'package:mediswitch/presentation/widgets/cards/interaction_card.dart';
 import 'package:mediswitch/presentation/widgets/cards/modern_drug_card.dart';
+import 'package:mediswitch/presentation/widgets/banner_ad_widget.dart';
 import 'package:mediswitch/presentation/widgets/details/dosage_tab.dart'
     hide SizedBox;
 import 'package:mediswitch/presentation/widgets/interaction_bottom_sheet.dart';
@@ -97,6 +98,8 @@ class _DrugDetailsScreenState extends State<DrugDetailsScreen>
       body: Column(
         children: [
           _buildHeader(context, isRTL, colorScheme),
+          // Dense ad layout: top banner under the header
+          const BannerAdWidget(placement: BannerAdPlacement.drugDetailsTop),
           // TabBar with proper padding (px-4 py-3)
           Container(
             decoration: BoxDecoration(
@@ -159,6 +162,8 @@ class _DrugDetailsScreenState extends State<DrugDetailsScreen>
               ],
             ),
           ),
+          // Dense ad layout: bottom banner under the tabs
+          const BannerAdWidget(placement: BannerAdPlacement.drugDetailsBottom),
         ],
       ),
     );
@@ -581,9 +586,15 @@ class _DrugDetailsScreenState extends State<DrugDetailsScreen>
 
         return ListView.separated(
           padding: const EdgeInsets.all(16),
-          itemCount: alternatives.length,
+          itemCount: alternatives.length + 1,
           separatorBuilder: (_, __) => const SizedBox(height: 12),
           itemBuilder: (context, index) {
+            if (index >= alternatives.length) {
+              // Dense ad layout: banner at the end of the alternatives list
+              return const BannerAdWidget(
+                placement: BannerAdPlacement.betweenAlternatives,
+              );
+            }
             final drug = alternatives[index];
             final isFav = Provider.of<MedicineProvider>(
               context,

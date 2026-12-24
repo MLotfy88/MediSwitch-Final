@@ -26,10 +26,11 @@ export default function CalculatorPage() {
             subtitle="Calculate dosage for children and adults"
           />
         </div>
+        <AdSlot placement="toolTop" />
         <div className="calc-wrap">
           <DosageCalculator />
         </div>
-        <AdSlot placement="drugDetailsBottom" />
+        <AdSlot placement="toolBottom" />
       </div>
       <PageFooter />
     </>

@@ -294,6 +294,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
         const SliverToBoxAdapter(child: SizedBox(height: 16)),
 
+        // Home top banner (dense ad layout)
+        const SliverToBoxAdapter(
+          child: BannerAdWidget(placement: BannerAdPlacement.homeTop),
+        ),
+
+        const SliverToBoxAdapter(child: SizedBox(height: 16)),
+
         // Quick Tools Grid
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -347,7 +354,14 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
 
-        const SliverToBoxAdapter(child: SizedBox(height: 24)),
+        const SliverToBoxAdapter(child: SizedBox(height: 16)),
+
+        // Home mid banner (dense ad layout)
+        const SliverToBoxAdapter(
+          child: BannerAdWidget(placement: BannerAdPlacement.homeMid),
+        ),
+
+        const SliverToBoxAdapter(child: SizedBox(height: 16)),
 
         // Medical Specialties
         _buildCategoriesSection(context, l10n, medicineProvider.categories),

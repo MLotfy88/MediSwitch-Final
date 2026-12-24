@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mediswitch/presentation/widgets/banner_ad_widget.dart';
 import 'package:flutter/services.dart'; // For input formatters
 import 'package:provider/provider.dart';
 import '../bloc/dose_calculator_provider.dart'; // Import the provider
@@ -34,6 +35,9 @@ class _DoseComparisonScreenState extends State<DoseComparisonScreen> {
 
     return Scaffold(
       // Changed AppBar title to reflect comparison screen purpose
+      bottomNavigationBar: const SafeArea(
+        child: BannerAdWidget(placement: BannerAdPlacement.otherBottom),
+      ),
       appBar: AppBar(title: const Text('مقارنة الجرعات'), centerTitle: true),
       body: Padding(
         padding: const EdgeInsets.all(16.0),

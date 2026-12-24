@@ -3,6 +3,7 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:mediswitch/core/di/locator.dart';
 import 'package:mediswitch/domain/entities/drug_entity.dart';
+import 'package:mediswitch/presentation/bloc/ad_config_provider.dart';
 import 'package:mediswitch/presentation/bloc/medicine_provider.dart';
 import 'package:mediswitch/presentation/screens/details/drug_details_screen.dart';
 import 'package:mediswitch/presentation/services/ad_service.dart';
@@ -395,23 +396,63 @@ class _SearchScreenState extends State<SearchScreen> {
       });
     }
 
+    // Dense ad layout: a top banner above the results plus one in-feed banner
+    // after every 8 result cards (both remote-toggleable from /api/config).
+    final drugs = provider.filteredMedicines;
+    const int bannerEvery = 8;
+    final bool showBetweenBanners =
+        context.read<AdConfigProvider>().betweenSearchResultsEnabled;
+    final int betweenCount =
+        (showBetweenBanners && drugs.length > bannerEvery)
+        ? ((drugs.length - 1) ~/ bannerEvery)
+        : 0;
+    const int topBannerCount = 1;
+    final int extraCount = topBannerCount + betweenCount;
+
     return ListView.builder(
       controller: _scrollController,
       padding: const EdgeInsets.all(16),
       physics:
           const AlwaysScrollableScrollPhysics(), // Ensure scrollable even if short
       itemCount:
-          provider.filteredMedicines.length + (provider.isLoadingMore ? 1 : 0),
+          drugs.length + extraCount + (provider.isLoadingMore ? 1 : 0),
       itemBuilder: (context, index) {
-        if (index >= provider.filteredMedicines.length) {
-          return const Center(
-            child: Padding(
-              padding: EdgeInsets.all(16),
-              child: CircularProgressIndicator(),
-            ),
+        if (index < topBannerCount) {
+          return const Padding(
+            padding: EdgeInsets.only(bottom: 12),
+            child: BannerAdWidget(placement: BannerAdPlacement.searchTop),
           );
         }
-        final drug = provider.filteredMedicines[index];
+
+        final int seq = index - topBannerCount;
+        final int fullGroups = seq ~/ (bannerEvery + 1);
+        final int rem = seq % (bannerEvery + 1);
+
+        if (rem == bannerEvery) {
+          final int firstDrugOfNextGroup = fullGroups * bannerEvery + bannerEvery;
+          if (firstDrugOfNextGroup < drugs.length) {
+            return const Padding(
+              padding: EdgeInsets.only(bottom: 12),
+              child: BannerAdWidget(
+                placement: BannerAdPlacement.betweenSearchResults,
+              ),
+            );
+          }
+        }
+
+        final int drugIndex = fullGroups * bannerEvery + rem;
+        if (drugIndex >= drugs.length) {
+          if (provider.isLoadingMore) {
+            return const Center(
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: CircularProgressIndicator(),
+              ),
+            );
+          }
+          return const SizedBox.shrink();
+        }
+        final drug = drugs[drugIndex];
         // Add Animation
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),

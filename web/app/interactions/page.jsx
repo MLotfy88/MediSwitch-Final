@@ -33,8 +33,9 @@ export default function InteractionsPage() {
           Add the medicines a patient takes (two or more) to see the recorded interactions
           between their active ingredients.
         </p>
+        <AdSlot placement="toolTop" />
         <InteractionChecker />
-        <AdSlot placement="drugDetailsBottom" />
+        <AdSlot placement="toolBottom" />
       </div>
       <PageFooter />
     </>

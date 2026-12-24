@@ -133,6 +133,8 @@ export default async function BlogPostPage({ params }) {
 
         {article.excerpt ? <p className="article-lead">{article.excerpt}</p> : null}
 
+        <AdSlot placement="articleTop" />
+
         <div
           className="article-body"
           dir="rtl"
@@ -172,6 +174,8 @@ export default async function BlogPostPage({ params }) {
           ⚕️ المحتوى تعليمي معلوماتي ولا يُغني عن استشارة الطبيب أو الصيدلي.
         </div>
 
+        <AdSlot placement="articleBottom" />
+
         {related.length ? (
           <section className="related" dir="rtl" aria-label="مقالات ذات صلة">
             <h2 className="related-title">مقالات ذات صلة</h2>
@@ -193,7 +197,6 @@ export default async function BlogPostPage({ params }) {
           </section>
         ) : null}
       </article>
-      <AdSlot placement="drugDetailsBottom" />
       <PageFooter />
     </>
   );

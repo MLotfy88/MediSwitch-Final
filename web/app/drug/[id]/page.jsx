@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { api, formatPrice, SITE_URL } from "../../../lib/site";
 import AppHeader from "../../../components/AppHeader";
 import DrugTabs from "../../../components/DrugTabs";
+import AdSlot from "../../../components/AdSlot";
 import { ChevronLeftIcon, SearchIcon } from "../../../components/Icons";
 
 export const runtime = "edge";
@@ -110,6 +111,8 @@ export default async function DrugPage({ params }) {
           <SearchIcon size={18} />
         </Link>
       </div>
+
+      <AdSlot placement="drugDetailsTop" />
 
       <DrugTabs drug={drug} alternatives={alternatives} interactions={interactions} />
     </>

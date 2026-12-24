@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mediswitch/presentation/widgets/banner_ad_widget.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_spacing.dart'; // Import spacing constants
@@ -37,6 +38,9 @@ class _AlternativesScreenState extends State<AlternativesScreen> {
     final theme = Theme.of(context); // Get theme for consistent styling
 
     return Scaffold(
+      bottomNavigationBar: const SafeArea(
+        child: BannerAdWidget(placement: BannerAdPlacement.otherBottom),
+      ),
       appBar: AppBar(
         // Match general AppBar style (assuming it's defined in main theme)
         // backgroundColor: theme.colorScheme.surface, // Inherited from theme

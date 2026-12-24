@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mediswitch/presentation/widgets/banner_ad_widget.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -19,6 +20,9 @@ class FoodInteractionsListScreen extends StatelessWidget {
     final isRTL = Directionality.of(context) == TextDirection.rtl;
 
     return Scaffold(
+      bottomNavigationBar: const SafeArea(
+        child: BannerAdWidget(placement: BannerAdPlacement.otherBottom),
+      ),
       appBar: AppBar(
         title: Text(l10n.foodInteractionsTitle),
         elevation: 0,

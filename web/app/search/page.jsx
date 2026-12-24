@@ -94,6 +94,8 @@ export default async function SearchPage({ searchParams }) {
         </div>
       ) : null}
 
+      {q || category ? <AdSlot placement="searchTop" /> : null}
+
       {loadError ? (
         <div className="error-box">
           <strong>Could not load results.</strong> {loadError}
