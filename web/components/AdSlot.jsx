@@ -58,21 +58,21 @@ const PLACEMENT_LABEL_AR = {
   toolBottom: "أسفل الأداة",
 };
 
+export const ADSENSE_CLIENT =
+  process.env.NEXT_PUBLIC_ADSENSE_CLIENT || "ca-pub-9205645408617227";
+
 export function AdSenseLoader() {
-  const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
-  if (!client) return null;
   return (
-    <Script
+    <script
       async
-      src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}`}
+      src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
       crossOrigin="anonymous"
-      strategy="afterInteractive"
     />
   );
 }
 
 export default function AdSlot({ placement, format = "auto", label = "Advertisement", showFallback = false }) {
-  const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
+  const client = ADSENSE_CLIENT;
   const slotEnv = PLACEMENT_SLOT_ENV[placement];
   const slot = slotEnv ? process.env[slotEnv] : null;
   // Test mode: while AdSense is not configured (or explicitly enabled via
@@ -109,7 +109,7 @@ export default function AdSlot({ placement, format = "auto", label = "Advertisem
             <span className="ad-test-copy">
               <strong>{placementLabel}</strong>
               <span>
-                مساحة مخصصة لإعلانات Google AdSense — ستظهر هنا إعلانات حقيقية بعد ربط الحساب
+                مساحة مخصصة لإعلانات Google AdSense — ستظهر هنا إعلانات حقيقية بعد الموافقة على الحساب
               </span>
             </span>
           </div>

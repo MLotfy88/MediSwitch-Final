@@ -33,4 +33,7 @@ npx wrangler pages deploy .vercel/output/static --project-name mediswitch-web
 ## متغيرات البيئة (تُضبط في إعدادات Pages)
 - `NEXT_PUBLIC_API_BASE` = https://mediswitch-api.m-m-lotfy-88.workers.dev
 - `NEXT_PUBLIC_SITE_URL` = دومين الموقع النهائي
-- `NEXT_PUBLIC_ADSENSE_CLIENT` = ca-app-pub-XXXX (يُترك فارغًا حتى تفعيل AdSense)
+- `NEXT_PUBLIC_ADSENSE_CLIENT` = ca-pub-9205645408617227 (افتراضي داخل الكود؛ يمكن تجاوزه من إعدادات Pages)
+- `NEXT_PUBLIC_ADSENSE_SLOT_*` = أرقام الوحدات الإعلانية من AdSense (اختياري — بدونها تعمل الإعلانات التلقائية Auto ads وتظهر لافتات تجريبية في الأماكن المحجوزة)
+- `NEXT_PUBLIC_ADSENSE_TEST_MODE` = `0` لإخفاء اللافتات التجريبية
+- `web/public/ads.txt` يحتوي على ناشر AdSense `pub-9205645408617227`

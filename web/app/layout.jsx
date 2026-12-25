@@ -1,6 +1,6 @@
 import "./globals.css";
 import BottomNav from "../components/BottomNav";
-import { AdSenseLoader } from "../components/AdSlot";
+import { ADSENSE_CLIENT, AdSenseLoader } from "../components/AdSlot";
 
 export const runtime = "edge";
 
@@ -26,6 +26,9 @@ export const metadata = {
   icons: {
     icon: "/icon-512.png",
     apple: "/icon-192.png",
+  },
+  other: {
+    "google-adsense-account": ADSENSE_CLIENT,
   },
 };
 
