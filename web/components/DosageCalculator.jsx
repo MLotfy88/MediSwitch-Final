@@ -5,12 +5,9 @@ import { calculate, parseConcentration } from "../lib/dosage";
 import {
   CalculatorIcon,
   CheckIcon,
-  DropletIcon,
   FlaskIcon,
-  PillIcon,
   RepeatIcon,
   ShieldCheckIcon,
-  SparklesIcon,
 } from "./Icons";
 
 function fmt(n) {
@@ -108,7 +105,7 @@ export default function DosageCalculator({ defaultConcentration = "", medName })
   }
 
   let emptyMessage = "أكمل البيانات لعرض النتيجة";
-  if (!parsed) emptyMessage = "أدخل تركيز الدواء أولًا (مثل 250mg/5ml)";
+  if (!parsed) emptyMessage = "أدخل تركيز الدواء أولًا — مثال: 250mg/5ml";
   else if (result?.error === "invalid_weight") emptyMessage = "أدخل وزن الطفل لحساب الجرعة";
   else if (result?.error === "invalid_dose") emptyMessage = "أدخل جرعة صحيحة أكبر من صفر";
 
@@ -173,7 +170,7 @@ export default function DosageCalculator({ defaultConcentration = "", medName })
                   setConcentration(e.target.value);
                   setCopied(false);
                 }}
-                placeholder="250mg/5ml"
+                placeholder="مثال: 250mg/5ml"
                 dir="ltr"
                 autoComplete="off"
                 spellCheck="false"
@@ -331,7 +328,9 @@ export default function DosageCalculator({ defaultConcentration = "", medName })
         >
           <div className="calc-result-head">
             <div className="calc-panel-head" style={{ marginBottom: 0 }}>
-              <span className="calc-step">٤</span>
+              <span className="calc-step calc-step-icon" aria-hidden="true">
+                <CalculatorIcon size={16} />
+              </span>
               <div>
                 <h2>النتيجة</h2>
                 <p>تتحدّث تلقائيًا مع كل تغيير</p>
@@ -436,12 +435,6 @@ export default function DosageCalculator({ defaultConcentration = "", medName })
             <li>في الشراب: رجّ الزجاجة جيدًا واستخدم سرنجة القياس المرفقة.</li>
             <li>راجع الصيدلي أو الطبيب قبل تبديل شكل الدواء أو تركيزه.</li>
           </ul>
-        </div>
-
-        <div className="calc-feature-row" aria-hidden="true">
-          <span><DropletIcon size={14} /> شراب</span>
-          <span><PillIcon size={14} /> أقراص وكبسولات</span>
-          <span><SparklesIcon size={14} /> حساب فوري</span>
         </div>
       </aside>
     </div>

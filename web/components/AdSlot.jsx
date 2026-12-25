@@ -86,27 +86,27 @@ export default function AdSlot({ placement, format = "auto", label = "Advertisem
     if (!showFallback && !testMode) return null;
     return (
       <div
-        className="ad-slot ads-fallback"
+        className="slot-preview"
+        data-preview-slot="true"
         data-placement={placement}
-        data-ad-test="true"
         role="complementary"
         aria-label={`مساحة إعلانية تجريبية: ${placementLabel}`}
       >
-        <div className="ad-test-banner">
-          <div className="ad-test-top">
-            <span className="ad-test-badge">
+        <div className="preview-banner">
+          <div className="preview-top">
+            <span className="preview-badge">
               <SparklesIcon size={12} />
               إعلان تجريبي · TEST AD
             </span>
-            <span className="ad-test-placement" dir="ltr">
+            <span className="preview-placement" dir="ltr">
               {placement}
             </span>
           </div>
-          <div className="ad-test-main">
-            <span className="ad-test-icon" aria-hidden="true">
+          <div className="preview-main">
+            <span className="preview-icon" aria-hidden="true">
               <SparklesIcon size={22} />
             </span>
-            <span className="ad-test-copy">
+            <span className="preview-copy">
               <strong>{placementLabel}</strong>
               <span>
                 مساحة مخصصة لإعلانات Google AdSense — ستظهر هنا إعلانات حقيقية بعد الموافقة على الحساب

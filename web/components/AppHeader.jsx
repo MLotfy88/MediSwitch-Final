@@ -16,6 +16,7 @@ import {
 } from "./Icons";
 import ThemeToggle from "./ThemeToggle";
 import { formatShortDate } from "../lib/format";
+import { API_BASE } from "../lib/site";
 import fallback from "../data/fallback.json";
 
 const FALLBACK_DATE = formatShortDate(fallback.generated_at);
@@ -34,6 +35,7 @@ export default function AppHeader({ lastUpdate = "", todayUpdates = null }) {
   const pathname = usePathname() || "/";
   const [notifOpen, setNotifOpen] = useState(false);
   const [dateLabel, setDateLabel] = useState(FALLBACK_DATE);
+  const [liveStats, setLiveStats] = useState(null);
 
   useEffect(() => {
     if (lastUpdate) {
@@ -42,7 +44,36 @@ export default function AppHeader({ lastUpdate = "", todayUpdates = null }) {
     }
   }, [lastUpdate]);
 
-  const updates = todayUpdates === null || todayUpdates === undefined ? fallback.today_updates || 0 : todayUpdates;
+  useEffect(() => {
+    if (lastUpdate) return undefined;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/web/stats`, {
+          headers: { Accept: "application/json" },
+        });
+        if (!res.ok) return;
+        const payload = await res.json();
+        const data = payload && payload.data;
+        if (!data || cancelled) return;
+        const formatted = formatShortDate(data.last_update || "");
+        if (formatted) setDateLabel(formatted);
+        if (Number.isFinite(Number(data.today_updates))) {
+          setLiveStats(data);
+        }
+      } catch {}
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [lastUpdate]);
+
+  const updates =
+    todayUpdates === null || todayUpdates === undefined
+      ? liveStats
+        ? Number(liveStats.today_updates) || 0
+        : fallback.today_updates || 0
+      : todayUpdates;
 
   return (
     <header className="app-header">

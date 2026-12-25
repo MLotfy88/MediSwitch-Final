@@ -1413,6 +1413,11 @@ table.data-table td.price-cell {
   font-size: 13px;
   font-weight: 800;
 }
+.calc-step.calc-step-icon {
+  background: linear-gradient(135deg, #2563eb, #0ea5e9);
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28);
+}
 .calc-panel-head h2 {
   font-family: "Cairo", sans-serif;
   font-size: 14px;
@@ -1874,26 +1879,6 @@ table.data-table td.price-cell {
   height: 6px;
   border-radius: 50%;
   background: var(--primary);
-}
-.calc-feature-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.calc-feature-row span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--muted-foreground);
-  font-family: "Cairo", sans-serif;
-  font-size: 10.5px;
-  font-weight: 600;
 }
 
 .chips-row {
@@ -2598,7 +2583,8 @@ table.data-table td.price-cell {
 }
 
 /* ============ Ad slots ============ */
-.ad-slot {
+.ad-slot,
+.slot-preview {
   margin: 14px 16px;
   text-align: center;
 }
@@ -2607,13 +2593,15 @@ table.data-table td.price-cell {
   color: var(--muted-foreground);
   margin-bottom: 2px;
 }
-.ad-slot.ads-fallback {
+/* Preview placeholders intentionally avoid "ad" in class names so generic
+   ad-blocker cosmetic filters don't hide the test spaces while reviewing them. */
+.slot-preview {
   padding: 0;
   border: 0;
   color: var(--muted-foreground);
   font-size: 12px;
 }
-.ad-test-banner {
+.preview-banner {
   position: relative;
   overflow: hidden;
   display: flex;
@@ -2630,7 +2618,7 @@ table.data-table td.price-cell {
   text-align: right;
   direction: rtl;
 }
-.ad-test-banner::after {
+.preview-banner::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -2641,18 +2629,18 @@ table.data-table td.price-cell {
     rgba(59, 130, 246, 0.06) 16px 32px
   );
 }
-.ad-test-banner > * {
+.preview-banner > * {
   position: relative;
   z-index: 1;
 }
-.ad-test-top {
+.preview-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
 }
-.ad-test-badge {
+.preview-badge {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -2666,7 +2654,7 @@ table.data-table td.price-cell {
   line-height: 1.4;
   box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
 }
-.ad-test-placement {
+.preview-placement {
   padding: 3px 9px;
   border-radius: 8px;
   border: 1px solid var(--border);
@@ -2677,12 +2665,12 @@ table.data-table td.price-cell {
   font-weight: 700;
   direction: ltr;
 }
-.ad-test-main {
+.preview-main {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-.ad-test-icon {
+.preview-icon {
   flex-shrink: 0;
   width: 46px;
   height: 46px;
@@ -2694,30 +2682,30 @@ table.data-table td.price-cell {
   color: #fff;
   box-shadow: 0 6px 18px rgba(37, 99, 235, 0.3);
 }
-.ad-test-copy {
+.preview-copy {
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
   font-family: "Cairo", sans-serif;
 }
-.ad-test-copy strong {
+.preview-copy strong {
   color: var(--foreground);
   font-size: 14px;
   font-weight: 800;
   line-height: 1.45;
 }
-.ad-test-copy span {
+.preview-copy span {
   color: var(--muted-foreground);
   font-size: 11.5px;
   line-height: 1.65;
 }
-.dark .ad-test-banner {
+.dark .preview-banner {
   background:
     radial-gradient(120% 160% at 100% 0%, rgba(59, 130, 246, 0.22), transparent 55%),
     linear-gradient(135deg, rgba(37, 99, 235, 0.18), rgba(14, 165, 233, 0.08) 45%, rgba(139, 92, 246, 0.18));
 }
-.dark .ad-test-banner::after {
+.dark .preview-banner::after {
   background: repeating-linear-gradient(
     -45deg,
     transparent 0 16px,
@@ -2759,9 +2747,12 @@ table.data-table td.price-cell {
 
 /* ============ Responsive calculator layout ============ */
 @media (min-width: 960px) {
+  .tool-page.calc-page {
+    max-width: 1160px;
+  }
   .calc-hero {
     margin: 22px 0 6px;
-    padding: 24px 28px;
+    padding: 24px 30px;
     border-radius: 28px;
   }
   .calc-hero-icon {
@@ -2770,31 +2761,32 @@ table.data-table td.price-cell {
     border-radius: 21px;
   }
   .calc-hero h1 {
-    font-size: 28px;
+    font-size: 29px;
   }
   .calc-hero p {
     font-size: 13.5px;
+    max-width: 620px;
   }
   .calc-wrap {
     padding: 0;
   }
   .calc-layout {
-    grid-template-columns: minmax(0, 1.12fr) minmax(340px, 0.88fr);
+    grid-template-columns: minmax(0, 1.18fr) minmax(360px, 0.82fr);
     align-items: start;
-    gap: 16px;
+    gap: 18px;
   }
   .calc-result-col {
     position: sticky;
     top: calc(var(--header-h) + 16px);
   }
   .calc-panel {
-    padding: 18px 20px;
+    padding: 20px 22px;
   }
   .calc-result-card {
-    padding: 18px 20px;
+    padding: 20px 22px;
   }
   .calc-result-hero .num {
-    font-size: 44px;
+    font-size: 46px;
   }
 }
 
@@ -3111,7 +3103,8 @@ table.data-table td.price-cell {
     margin-left: 0;
     margin-right: 0;
   }
-  .ad-slot {
+  .ad-slot,
+  .slot-preview {
     margin: 18px 0;
   }
   .disclaimer {
