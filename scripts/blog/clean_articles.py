@@ -15,7 +15,7 @@ What this script does
   3. Converts the Portable Text blocks to clean semantic HTML. The old editor
      stored markdown markers (``**bold**``, ``*italic*``, ``### heading``,
      ``* bullet``) inside plain spans, so those are rendered properly too.
-  4. Adds the two native MediSwitch posts from ``mediswitch_posts.json``.
+  4. Optionally adds native MediSwitch posts from ``mediswitch_posts.json`` (currently empty).
   5. Emits a SQL seed file (``DELETE`` + ``INSERT`` per article) and a small
      ``blog_slugs.json`` (slug/date pairs) for the static sitemap generator.
 
@@ -642,7 +642,7 @@ def load_mediswitch_posts(path: Path) -> list[dict]:
         content_html = "\n".join(f"<p>{inline_html(p)}</p>" for p in paragraphs)
         content_text = re.sub(r"\s+", " ", " ".join(plain_inline(p) for p in paragraphs)).strip()
         title = post["title"]
-        category = post.get("category") or "أدوية وأسعار"
+        category = post.get("category") or "صحة عامة"
         excerpt = post.get("excerpt") or content_text[:180]
         date = post["date"]
         published_at = date if "T" in date else f"{date}T00:00:00.000Z"

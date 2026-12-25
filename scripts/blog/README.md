@@ -32,8 +32,8 @@ The web pages `/blog` and `/blog/<slug>` consume those endpoints, and
 [`scripts/generate_web_sitemap.py`](../generate_web_sitemap.py) reads
 [`blog_slugs.json`](./blog_slugs.json) to include every article in `web/public/sitemap.xml`.
 
-The two native MediSwitch guides (originally in `web/lib/posts.js`) are seeded from
-[`mediswitch_posts.json`](./mediswitch_posts.json) so their old URLs keep working. Total: **899 rows**.
+(The two native MediSwitch guides that previously lived in `web/lib/posts.js` were removed
+from the blog and from `blog_slugs.json`.) Total: **897 rows**.
 
 ## Cleaning applied by `clean_articles.py`
 

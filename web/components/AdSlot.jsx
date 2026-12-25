@@ -1,4 +1,5 @@
 import Script from "next/script";
+import { SparklesIcon } from "./Icons";
 
 /**
  * Ad slots matching the app's AdConfigProvider placements (dense layout — the
@@ -12,8 +13,9 @@ import Script from "next/script";
  * faqTop | faqBottom
  * toolTop | toolBottom
  *
- * AdSense unit IDs come from env (one per placement). Nothing renders until
- * NEXT_PUBLIC_ADSENSE_CLIENT is configured in Cloudflare Pages.
+ * AdSense unit IDs come from env (one per placement). Until they are set (or
+ * while NEXT_PUBLIC_ADSENSE_TEST_MODE !== "0"), a clearly visible test banner
+ * is rendered so every placement can be reviewed on the live site.
  */
 
 const PLACEMENT_SLOT_ENV = {
@@ -36,6 +38,26 @@ const PLACEMENT_SLOT_ENV = {
   toolBottom: "NEXT_PUBLIC_ADSENSE_SLOT_TOOL_BOTTOM",
 };
 
+const PLACEMENT_LABEL_AR = {
+  homeTop: "أعلى الصفحة الرئيسية",
+  homeMid: "منتصف الصفحة الرئيسية",
+  homeBottom: "أسفل الصفحة الرئيسية",
+  searchTop: "أعلى نتائج البحث",
+  searchBottom: "أسفل نتائج البحث",
+  betweenSearchResults: "بين نتائج البحث",
+  drugDetailsTop: "أعلى صفحة الدواء",
+  drugDetailsBottom: "أسفل صفحة الدواء",
+  betweenAlternatives: "بين البدائل",
+  blogListTop: "أعلى قائمة المقالات",
+  blogListBottom: "أسفل قائمة المقالات",
+  articleTop: "أعلى المقال",
+  articleBottom: "أسفل المقال",
+  faqTop: "أعلى الأسئلة الشائعة",
+  faqBottom: "أسفل الأسئلة الشائعة",
+  toolTop: "أعلى الأداة",
+  toolBottom: "أسفل الأداة",
+};
+
 export function AdSenseLoader() {
   const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
   if (!client) return null;
@@ -54,22 +76,48 @@ export default function AdSlot({ placement, format = "auto", label = "Advertisem
   const slotEnv = PLACEMENT_SLOT_ENV[placement];
   const slot = slotEnv ? process.env[slotEnv] : null;
   // Test mode: while AdSense is not configured (or explicitly enabled via
-  // NEXT_PUBLIC_ADSENSE_TEST_MODE=1), render a visible dashed placeholder so
-  // every placement can be reviewed on the live site. Set the env to "0" to
-  // hide the placeholders completely.
-  const testMode =
-    process.env.NEXT_PUBLIC_ADSENSE_TEST_MODE !== "0";
+  // NEXT_PUBLIC_ADSENSE_TEST_MODE=1), render a visible test banner so every
+  // placement can be reviewed on the live site. Set the env to "0" to hide
+  // the test banners completely.
+  const testMode = process.env.NEXT_PUBLIC_ADSENSE_TEST_MODE !== "0";
+  const placementLabel = PLACEMENT_LABEL_AR[placement] || placement;
+
   if (!client || !slot) {
-    return showFallback || testMode ? (
-      <div className="ad-slot ads-fallback" data-placement={placement}>
-        <div className="ad-label">Advertisement — test space</div>
-        <div className="ad-placeholder">
-          <span className="ad-placeholder-name">{placement}</span>
-          <span className="ad-placeholder-note">مساحة إعلانية تجريبية</span>
+    if (!showFallback && !testMode) return null;
+    return (
+      <div
+        className="ad-slot ads-fallback"
+        data-placement={placement}
+        data-ad-test="true"
+        role="complementary"
+        aria-label={`مساحة إعلانية تجريبية: ${placementLabel}`}
+      >
+        <div className="ad-test-banner">
+          <div className="ad-test-top">
+            <span className="ad-test-badge">
+              <SparklesIcon size={12} />
+              إعلان تجريبي · TEST AD
+            </span>
+            <span className="ad-test-placement" dir="ltr">
+              {placement}
+            </span>
+          </div>
+          <div className="ad-test-main">
+            <span className="ad-test-icon" aria-hidden="true">
+              <SparklesIcon size={22} />
+            </span>
+            <span className="ad-test-copy">
+              <strong>{placementLabel}</strong>
+              <span>
+                مساحة مخصصة لإعلانات Google AdSense — ستظهر هنا إعلانات حقيقية بعد ربط الحساب
+              </span>
+            </span>
+          </div>
         </div>
       </div>
-    ) : null;
+    );
   }
+
   return (
     <div className="ad-slot">
       <div className="ad-label">{label}</div>

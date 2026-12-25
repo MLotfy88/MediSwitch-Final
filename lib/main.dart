@@ -86,8 +86,12 @@ Future<void> main() async {
     logger.i("main: Starting application setup...");
 
     logger.i("main: Initializing Mobile Ads SDK...");
-    MobileAds.instance.initialize();
-    logger.i("main: Mobile Ads SDK initialized.");
+    try {
+      await MobileAds.instance.initialize();
+      logger.i("main: Mobile Ads SDK initialized.");
+    } catch (e) {
+      logger.e("main: Failed to initialize Mobile Ads SDK", e);
+    }
 
     // --- Background Sync Initialization ---
     logger.i("main: Initializing Workmanager for background sync...");
