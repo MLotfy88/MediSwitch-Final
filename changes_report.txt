@@ -1,6 +1,6 @@
 ## MediSwitch Drug Update Report
 
-- **Run time:** 2026-12-25T09:06:20+00:00
+- **Run time:** 2026-12-25T11:06:16+00:00
 - **Mode:** `production`
 - **Latest-table rows:** 10
 - **Changed rows in table:** 10
@@ -19,13 +19,13 @@
 
 | Status | ID | Name | Local old price | New price | Local old previous price | New old price | Last update |
 |---|---:|---|---:|---:|---:|---:|---|
-| metadata-update | 4195 | Hanzatab 30 tabs / هانزاتاب 30 قرص | 180 | 180 | 120 | 120 | 2025-07-15 |
-| metadata-update | 2117 | Carnivita forte 30 f.c. tab / كارنيفيتا فورت 30 قرص | 177 | 177 | 120 | 120 | 2024-08-09 |
-| metadata-update | 9262 | One alpha 0.5 mcg 30 caps / ون الفا 0.5مكجم 30 كبسولة | 178 | 178 | 123 | 123 | 2024-08-25 |
-| metadata-update | 18098 | Effaclar unclogging purifying anti-shine mask 100 ml / ايفاكلار قناع تنقية مضاد للمعان 100 مل | 325 | 325 | 0 | 0 | 2022-08-06 |
-| metadata-update | 19418 | Froben 100mg 16 tab / فروبن 100 مجم 16 قرص | 7.45 | 7.45 | 7 | 7 | 2026-12-22 |
-| metadata-update | 24693 | Pentaviton 30 f.c. tab / بنتافيتون 30 قرص | 27 | 27 | 0 | 0 | 2022-12-26 |
-| metadata-update | 3211 | Cyclona 250mg/2ml 3 amp / سيكلونا 250 مجم /2 مل 3 امبولات | 6 | 6 | 0 | 0 | 2026-12-21 |
-| metadata-update | 14222 | Anthelmin 100mg/5ml susp. 30ml / انثيلمين 100مجم/5مل معلق 30 مل | 3.5 | 3.5 | 4 | 4 | 2026-12-22 |
-| metadata-update | 25016 | Plutial gel 60 gm / بلوتيال جل 60 جم | 45 | 45 | 0 | 0 | 2022-09-16 |
-| metadata-update | 14709 | Avene micellar lotion cleanser and make-up remover 200ml / افين ميسيلار منظف ​200 مل | 185 | 185 | 0 | 0 | 2022-08-03 |
+| metadata-update | 5482 | Corvizim 30 e.c.tabs / كورفيزيم 30 قرص | 180 | 180 | 0 | 0 | 2026-12-21 |
+| metadata-update | 10679 | Soluvit n i.v. infusion 10 vial / سوليوفيت ان 10 فيال وريد | 630 | 630 | 0 | 0 | 2026-12-22 |
+| metadata-update | 26783 | Sensitelial emollient care 200 ml / سينستيليال اميولنت كير 200مل | 149 | 149 | 0 | 0 | 2022-08-01 |
+| metadata-update | 22119 | Lunal 10 sachets / لونال 10 اكياس | 45 | 45 | 0 | 0 | 2022-05-14 |
+| metadata-update | 15837 | Cardiket 5mg 20 sublingual tab / كارديكت 5 مجم 20 قرص | 1.7 | 1.7 | 2 | 2 | 2026-12-22 |
+| metadata-update | 24618 | Pearly hair oil 200 ml / بيرلي زيت شعر 200 مل | 139.95 | 139.95 | 104.95 | 104.95 | 2026-12-22 |
+| metadata-update | 8178 | Ferrocal forte 20 sg caps / فيروكال فورت 20 كبسولة | 170 | 170 | 0 | 0 | 2025-12-05 |
+| metadata-update | 925 | Arepexane 10mg 20 f.c. tab / اريبكسان 10مجم 20 قرص | 108 | 108 | 80 | 80 | 2025-09-06 |
+| metadata-update | 15619 | Calazol cream 20 gm / كالازول كريم 20 جم | 5 | 5 | 0 | 0 | 2022-07-15 |
+| metadata-update | 19161 | Floxepci 400mg 10 f.c. tab / فلوكسيبسي 400مجم 10 اقراص | 176 | 176 | 120 | 120 | 2024-07-02 |
