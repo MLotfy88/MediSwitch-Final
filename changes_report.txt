@@ -1,6 +1,6 @@
 ## MediSwitch Drug Update Report
 
-- **Run time:** 2026-12-25T21:07:52+00:00
+- **Run time:** 2026-12-25T23:08:11+00:00
 - **Mode:** `production`
 - **Latest-table rows:** 10
 - **Changed rows in table:** 10
@@ -19,13 +19,13 @@
 
 | Status | ID | Name | Local old price | New price | Local old previous price | New old price | Last update |
 |---|---:|---|---:|---:|---:|---:|---|
-| metadata-update | 23300 | Natry facial cleanser wash 250 ml / ناتري غسول وجه منظف 250 مل | 185 | 185 | 165 | 165 | 2026-02-14 |
-| metadata-update | 26520 | Sanso hematinic 28 tabs / سانسو هيماتينيك 28 قرص | 220 | 220 | 80 | 80 | 2026-12-22 |
-| metadata-update | 30263 | Capecitabine-viatris 500 mg 120 tabs / كابيسيتابين فيتاريس 500مجم 120 قرص | 4320 | 4320 | 2819 | 2819 | 2025-02-04 |
-| metadata-update | 31939 | Art q facial cleanser 200 ml / ارت كيو منظف وجه 200 مل | 80 | 80 | 0 | 0 | 2023-03-08 |
-| metadata-update | 15559 | Bumexazole 0.5% vial 100 ml / بوميكسازول 0.5% فيال 100 مل | 37 | 37 | 20 | 20 | 2024-12-11 |
-| metadata-update | 4529 | Pedalase syrup 120 ml / بيداليز شراب 120 مل | 65 | 65 | 0 | 0 | 2025-06-17 |
-| metadata-update | 242 | Akneroxid-5 5% gel 20 gm / اكنيروكسيد-5 5% جيل 20 جم | 4.25 | 4.25 | 4 | 4 | 2026-12-21 |
-| metadata-update | 26108 | Rilastil xeralaude 18 cream 100 ml / ريلاستيل زيرولود 18 كريم 100مل | 256 | 256 | 0 | 0 | 2022-08-06 |
-| metadata-update | 4350 | Norvasc val 5/80mg 30 f.c.tabs / نورفاسك فال 5/80 مجم 30 قرص | 132 | 132 | 0 | 0 | 2025-06-17 |
-| metadata-update | 15493 | Brintellix 10 mg 14 f.c. tab / برنتيليكس 10 مجم 14 قرص | 364 | 364 | 278.5 | 278.5 | 2024-07-27 |
+| metadata-update | 32742 | Dextrose 5% & sodium chloride 0.45% (el nasr) i.v. inf. 500 ml / دكستروز 5% و صوديوم كلورايد 0.45% النصر محلول وريدي 500 مل | 4.1 | 4.1 | 0 | 0 | 2026-12-21 |
+| metadata-update | 14910 | Banod 10 sachets / بانود 10 اكياس | 168 | 168 | 148 | 148 | 2026-12-22 |
+| metadata-update | 14419 | Arozole 100mg 14 caps / اروزول 100مجم 14 كبسولة | 62 | 62 | 0 | 0 | 2022-12-03 |
+| metadata-update | 17280 | Depiderm white lightening eye contour care 15 ml / ديبيديرم وايت لتفتيح محيط العين 15 مل | 335 | 335 | 0 | 0 | 2022-07-14 |
+| metadata-update | 24002 | Olazine 10mg 7 scored f.c.tab / اولازين 10مجم 7 اقراص | 35 | 35 | 0 | 0 | 2022-07-13 |
+| metadata-update | 3515 | Alpha trypsopen 30 tabs / الفا تريبسوبين 30 قرص | 144 | 144 | 0 | 0 | 2025-04-06 |
+| metadata-update | 33260 | Neorub spray 100 ml / نيوروب سبراى 100 مل | 150 | 150 | 120 | 120 | 2026-12-23 |
+| metadata-update | 19052 | Fiori deep cream 40 gm / فيوري ديب كريم 40 جم | 32 | 32 | 0 | 0 | 2026-12-22 |
+| metadata-update | 12594 | Wealthy topical lotion 120 ml / ويلثي لوشن موضعي 120 مل | 150 | 150 | 105 | 105 | 2025-04-03 |
+| metadata-update | 13698 | Blincorest 125 mg 30 chew. tabs / بلنكورست 125مجم 30 قرص مضغ | 69 | 69 | 43.5 | 43.5 | 2024-07-28 |
