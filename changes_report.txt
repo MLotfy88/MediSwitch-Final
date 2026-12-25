@@ -1,6 +1,6 @@
 ## MediSwitch Drug Update Report
 
-- **Run time:** 2026-12-25T03:05:09+00:00
+- **Run time:** 2026-12-25T05:05:15+00:00
 - **Mode:** `production`
 - **Latest-table rows:** 10
 - **Changed rows in table:** 10
@@ -19,13 +19,13 @@
 
 | Status | ID | Name | Local old price | New price | Local old previous price | New old price | Last update |
 |---|---:|---|---:|---:|---:|---:|---|
-| metadata-update | 16630 | Colgimor 10 sachets 12 gm / كلوجيمور 12جم 10 اكياس | 120 | 120 | 0 | 0 | 2022-07-07 |
-| metadata-update | 6575 | Irenypathic 150mg 20 caps / ارينيباثيك 150مجم 20 كبسولة | 96 | 96 | 0 | 0 | 2022-12-06 |
-| metadata-update | 3513 | Deslorat 5mg 20 f.c. tab / ديسلورات 10اقراص مغلفة | 70 | 70 | 20 | 20 | 2024-09-25 |
-| metadata-update | 4923 | Flash act 50mg 9 sachets / فلاش اكت 5 اكياس | 30 | 30 | 21 | 21 | 2024-10-30 |
-| metadata-update | 9766 | Pepzol 40mg 7 caps / بيبزول 40مجم 7 كبسولات | 51 | 51 | 51 | 51 | 2026-12-21 |
-| metadata-update | 26957 | Silden 100 mg 4 f.c. tabs / سيلدين 100مجم 4 اقراص | 33 | 33 | 23 | 23 | 2024-10-16 |
-| metadata-update | 21537 | Lactocal 30 tabs / لاكتوكال 30 قرص | 30 | 30 | 0 | 0 | 2022-12-06 |
-| metadata-update | 30978 | Nerhapezil 5 mg 14 orodispersible films / نيرهابيزيل 5مجم 14 فيلم | 98 | 98 | 77 | 77 | 2024-07-12 |
-| metadata-update | 17258 | Depacom 500mg 30 extended release f.c.tab / ديباكوم 500 مجم 30 قرص | 36 | 36 | 0 | 0 | 2022-07-11 |
-| metadata-update | 10802 | Spiramycin 1.5 m.i.u. 10 tab / سبيراميسين 1.5 مليون وحدة دولية 10 قرص | 20 | 20 | 0 | 0 | 2022-12-09 |
+| metadata-update | 5909 | Hyacarenol eye drops 10 ml / هياكارينول قطرة عين 10 مل | 56 | 56 | 37.5 | 37.5 | 2024-06-08 |
+| metadata-update | 25964 | Revivogen pro dry shampoo 118 ml / ريفيفوجين برو شامبو للشعر الجاف 118مل | 568 | 568 | 0 | 0 | 2022-08-02 |
+| metadata-update | 33719 | Superkids detangling spray 120 ml / سوبركيدز سبراى 120 مل | 80 | 80 | 0 | 0 | 2026-12-20 |
+| metadata-update | 5489 | Liposomal iron 30 tablets / ليبوزومال ايرون 30 قرص | 180 | 180 | 0 | 0 | 2026-12-21 |
+| metadata-update | 5356 | Gast-reg 50mg/5ml i.v./i.m. 3 amp / جاست ريج 50 مجم/5مل 3 امبولات | 33 | 33 | 27 | 27 | 2025-08-02 |
+| metadata-update | 33284 | Nody care serum 100 ml / نودي كير سيروم 100 مل | 268 | 268 | 147 | 147 | 2024-01-28 |
+| metadata-update | 33221 | Moratx syrup 120 ml / موراتكس شراب 120 مل | 69 | 69 | 43.9 | 43.9 | 2025-08-03 |
+| metadata-update | 32281 | Caroptal 250 ml intimate feminine wash / كاروبتال 250 مل غسول نسائي | 85 | 85 | 85 | 85 | 2025-02-11 |
+| metadata-update | 4482 | Curcutake 30 caps / كوركوتيك 30 كبسولة | 195 | 195 | 0 | 0 | 2024-07-07 |
+| metadata-update | 13265 | Aberto cream 75 gm / ابيرتو كريم 75 جرام | 150 | 150 | 49.9 | 49.9 | 2025-04-26 |
