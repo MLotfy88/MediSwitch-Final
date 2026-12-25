@@ -1,6 +1,6 @@
 ## MediSwitch Drug Update Report
 
-- **Run time:** 2026-12-25T05:05:15+00:00
+- **Run time:** 2026-12-25T07:05:44+00:00
 - **Mode:** `production`
 - **Latest-table rows:** 10
 - **Changed rows in table:** 10
@@ -19,13 +19,13 @@
 
 | Status | ID | Name | Local old price | New price | Local old previous price | New old price | Last update |
 |---|---:|---|---:|---:|---:|---:|---|
-| metadata-update | 5909 | Hyacarenol eye drops 10 ml / هياكارينول قطرة عين 10 مل | 56 | 56 | 37.5 | 37.5 | 2024-06-08 |
-| metadata-update | 25964 | Revivogen pro dry shampoo 118 ml / ريفيفوجين برو شامبو للشعر الجاف 118مل | 568 | 568 | 0 | 0 | 2022-08-02 |
-| metadata-update | 33719 | Superkids detangling spray 120 ml / سوبركيدز سبراى 120 مل | 80 | 80 | 0 | 0 | 2026-12-20 |
-| metadata-update | 5489 | Liposomal iron 30 tablets / ليبوزومال ايرون 30 قرص | 180 | 180 | 0 | 0 | 2026-12-21 |
-| metadata-update | 5356 | Gast-reg 50mg/5ml i.v./i.m. 3 amp / جاست ريج 50 مجم/5مل 3 امبولات | 33 | 33 | 27 | 27 | 2025-08-02 |
-| metadata-update | 33284 | Nody care serum 100 ml / نودي كير سيروم 100 مل | 268 | 268 | 147 | 147 | 2024-01-28 |
-| metadata-update | 33221 | Moratx syrup 120 ml / موراتكس شراب 120 مل | 69 | 69 | 43.9 | 43.9 | 2025-08-03 |
-| metadata-update | 32281 | Caroptal 250 ml intimate feminine wash / كاروبتال 250 مل غسول نسائي | 85 | 85 | 85 | 85 | 2025-02-11 |
-| metadata-update | 4482 | Curcutake 30 caps / كوركوتيك 30 كبسولة | 195 | 195 | 0 | 0 | 2024-07-07 |
-| metadata-update | 13265 | Aberto cream 75 gm / ابيرتو كريم 75 جرام | 150 | 150 | 49.9 | 49.9 | 2025-04-26 |
+| metadata-update | 15405 | Bobai tanning oil 200 ml / بوباي تاننج اويل 200 مل | 165 | 165 | 150 | 150 | 2024-05-26 |
+| metadata-update | 8413 | Mucosol adult 250mg/5ml syrup 120ml / ميوكوسول شراب كبار 250مجم/5مل زجاجة 120 مل | 30 | 30 | 17 | 17 | 2024-12-18 |
+| metadata-update | 1266 | Kin-d3 10ml oral drops / كين د3 نقط فم 10 مل | 50 | 50 | 45 | 45 | 2026-02-10 |
+| metadata-update | 4312 | Nanobacillus 10 ml oral drops / نانوباسيلس نقط فم 10 مل | 85 | 85 | 0 | 0 | 2025-06-16 |
+| metadata-update | 29174 | Verocro 30 sachets / فيروكرو 30 كيس | 150 | 150 | 0 | 0 | 2022-05-29 |
+| metadata-update | 11656 | Esomesalix 40mg 14 caps / ايزوميساليكس 40مجم 14 كبسولة | 71 | 71 | 0 | 0 | 2024-07-15 |
+| metadata-update | 14996 | Beesline deo whitening elder rose spray 150 ml / بيزلين ديو بخاخ لتفتيح البشرة برائحة الورد 150 مل | 225 | 225 | 195 | 195 | 2025-08-07 |
+| metadata-update | 825 | Servi light 30 caps / سيرفي لايت 30 كبسولة | 330 | 330 | 295 | 295 | 2026-12-21 |
+| metadata-update | 6039 | Herba caf syrup 80 ml / هيربا كاف شراب 80 مل | 15.3 | 15.3 | 15 | 15 | 2026-12-21 |
+| metadata-update | 25565 | Quitcool xr 300mg 30 ext. rel. f.c. tabs / كويتكول اكس ار 300مجم 30 اقراص | 336 | 336 | 256.5 | 256.5 | 2025-02-09 |
