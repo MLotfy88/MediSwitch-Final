@@ -1,6 +1,6 @@
 ## MediSwitch Drug Update Report
 
-- **Run time:** 2026-12-26T09:09:42+00:00
+- **Run time:** 2026-12-26T11:10:07+00:00
 - **Mode:** `production`
 - **Latest-table rows:** 10
 - **Changed rows in table:** 10
@@ -19,13 +19,13 @@
 
 | Status | ID | Name | Local old price | New price | Local old previous price | New old price | Last update |
 |---|---:|---|---:|---:|---:|---:|---|
-| metadata-update | 15059 | Bendafolin 50mg soln. for i.m./i.v. inj. or inf / بندافولين 50 مجم / مل | 37.5 | 37.5 | 38 | 38 | 2026-12-22 |
-| metadata-update | 5047 | Fluvirin inj / فلوفيرين لقاح فيال | 20 | 20 | 0 | 0 | 2026-12-21 |
-| metadata-update | 27379 | Spectral.lash eye lash stimulator solutlon 2.4 ml / سبيكترال محلول للعين 2.4مل | 500 | 500 | 0 | 0 | 2022-08-03 |
-| metadata-update | 4976 | Fluby-x 20 tab / مارنيز رويال بروفيت 5000 - 20 زجاجة بالفم 11 مل | 700 | 700 | 0 | 0 | 2022-08-22 |
-| metadata-update | 22460 | Mega calm lotion 120 ml / ميجا كالم لوشن 120مل | 12.9 | 12.9 | 13 | 13 | 2026-12-22 |
-| metadata-update | 12315 | Vinosin cream 50 gm / فينوسين كريم 50 جم | 130 | 130 | 120 | 120 | 2026-12-22 |
-| metadata-update | 18006 | Easyron 30 tablets / ايزيرون 30 قرص | 140 | 140 | 105 | 105 | 2026-01-28 |
-| metadata-update | 8658 | Daflofix 30 tabs / دافلوفيكس 30 قرص | 216 | 216 | 180 | 180 | 2026-01-12 |
-| metadata-update | 20821 | Inflacam 10 mg 20 dispersible tab / انفلاكام 10 مجم 20 قرص | 20 | 20 | 9 | 9 | 2024-10-26 |
-| metadata-update | 8511 | Myofen 30 caps / ميوفين 30 كبسولة | 54 | 54 | 34.5 | 34.5 | 2024-08-06 |
+| metadata-update | 3435 | Focustin 500 mg 20 caps / فوكاستين 500مجم 20 كبسولة | 330 | 330 | 280 | 280 | 2024-05-14 |
+| metadata-update | 18293 | Emudil hair lotion 120 ml / ايموديل لوشن للشعر 120 مل | 39 | 39 | 0 | 0 | 2022-06-02 |
+| metadata-update | 19555 | Ganvir 0.15% ophthalmic gel 10 gm / جانفير جل للعين 10 جم | 55 | 55 | 42 | 42 | 2023-09-08 |
+| metadata-update | 2645 | Systane complete lubricant eye drops 10 ml / سيستان كومبليت قطرة مرطبة للعين 10 مل | 785 | 785 | 0 | 0 | 2026-12-21 |
+| metadata-update | 5600 | Glucolight xr 1000mg 30 ex. rel .f.c. tab / جلوكولايت اكس ار 1000مجم 30 قرص | 72 | 72 | 54 | 54 | 2026-12-21 |
+| metadata-update | 13990 | Amofluxin 1 gm vial i.m/i.v / اموفلوكسين 1 جم فيال وريد.عضل | 6 | 6 | 0 | 0 | 2022-07-21 |
+| metadata-update | 19695 | Genove fluidbase eye contour gel 20ml / جينوفي جل كونتور للعين 20 مل | 134 | 134 | 0 | 0 | 2022-07-27 |
+| metadata-update | 32323 | Flexastra 100 gm massage gel / فليكساسترا مساج جل 100 جم | 65 | 65 | 0 | 0 | 2023-04-23 |
+| metadata-update | 3541 | Dexapanthen cream 15 gm / ديكسابانتين كريم 15 جم | 6 | 6 | 0 | 0 | 2022-12-04 |
+| metadata-update | 26617 | Schizoswab 1mg/ml 15 unidose oral soln.* 10 ml / شيزوسواب 1مجم/مل 15 محلول 10مل | 36 | 36 | 0 | 0 | 2022-07-15 |
