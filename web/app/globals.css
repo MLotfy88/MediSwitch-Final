@@ -3129,6 +3129,285 @@ table.data-table td.price-cell {
 }
 
 /* ============================================================
+   SEO intro / keyword content blocks
+   ============================================================ */
+.seo-intro {
+  margin: 14px 16px 0;
+  padding: 15px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  font-family: "Cairo", "Inter", sans-serif;
+  text-align: right;
+}
+.seo-intro h1 {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.55;
+  color: var(--foreground);
+}
+.seo-intro p {
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.9;
+  color: var(--muted-foreground);
+}
+.seo-intro strong {
+  color: var(--foreground);
+  font-weight: 700;
+}
+.drug-seo-summary {
+  margin: 0 16px 12px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  font-family: "Cairo", "Inter", sans-serif;
+  font-size: 12.5px;
+  line-height: 1.9;
+  color: var(--muted-foreground);
+  text-align: right;
+}
+.drug-seo-summary strong {
+  color: var(--foreground);
+  font-weight: 700;
+}
+.seo-related {
+  margin: 0 16px 14px;
+  font-family: "Cairo", "Inter", sans-serif;
+}
+.seo-related h2 {
+  font-size: 15px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  color: var(--foreground);
+  text-align: right;
+}
+.seo-related-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+.seo-related-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 12.5px;
+  color: var(--foreground);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.seo-related-link:hover {
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+.seo-related-link .ar-name {
+  color: var(--muted-foreground);
+  font-size: 11.5px;
+  margin-top: 1px;
+}
+.seo-related-link .price {
+  color: var(--success);
+  font-weight: 700;
+  white-space: nowrap;
+  font-family: "Inter", "Cairo", sans-serif;
+  direction: ltr;
+}
+.seo-related-more {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+/* ============================================================
+   FAQ detail page
+   ============================================================ */
+.faq-detail {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 20px 16px 8px;
+  font-family: "Cairo", "Inter", sans-serif;
+}
+.faq-detail .crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  margin-bottom: 12px;
+}
+.faq-detail .crumb a {
+  color: var(--primary);
+}
+.faq-detail h1 {
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.6;
+  color: var(--foreground);
+}
+.faq-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 14px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.faq-detail-answer {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px 18px;
+  font-size: 14.5px;
+  line-height: 2;
+  color: var(--foreground);
+}
+.faq-detail-answer p + p {
+  margin-top: 10px;
+}
+.faq-detail-answer ul,
+.faq-detail-answer ol {
+  margin: 8px 0 0;
+  padding-right: 20px;
+  display: grid;
+  gap: 6px;
+}
+.faq-detail-answer a {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.faq-detail .faq-related {
+  margin-top: 20px;
+}
+.faq-detail .faq-related h2 {
+  font-size: 15px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.faq-detail .faq-related-list {
+  display: grid;
+  gap: 8px;
+}
+.faq-detail .faq-related-link {
+  display: block;
+  padding: 11px 13px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--foreground);
+}
+.faq-detail .faq-related-link:hover {
+  border-color: var(--primary);
+}
+.faq-item-link {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary);
+}
+.faq-detail .disclaimer {
+  margin: 16px 0;
+}
+
+/* ============================================================
+   404 page
+   ============================================================ */
+.not-found-page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 48px 20px 24px;
+  text-align: center;
+  font-family: "Cairo", "Inter", sans-serif;
+}
+.not-found-code {
+  font-family: "Inter", sans-serif;
+  font-size: 64px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -2px;
+  color: var(--primary);
+  opacity: 0.35;
+}
+.not-found-page h1 {
+  margin-top: 10px;
+  font-size: 22px;
+  font-weight: 800;
+}
+.not-found-page p {
+  margin: 10px auto 0;
+  max-width: 460px;
+  font-size: 13.5px;
+  line-height: 1.95;
+  color: var(--muted-foreground);
+}
+.not-found-actions {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.not-found-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.not-found-btn.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+@media (min-width: 860px) {
+  .seo-intro {
+    margin: 18px 0 0;
+    padding: 18px 22px;
+  }
+  .seo-intro h1 {
+    font-size: 21px;
+  }
+  .seo-intro p {
+    font-size: 13.5px;
+  }
+  .drug-seo-summary {
+    margin: 0 0 16px;
+    padding: 14px 18px;
+    font-size: 13.5px;
+  }
+  .seo-related {
+    margin: 0 0 18px;
+  }
+  .seo-related-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .faq-detail {
+    padding: 26px 0 10px;
+  }
+  .faq-detail h1 {
+    font-size: 26px;
+  }
+}
+
+/* ============================================================
    Reduced motion: marquee strips become plain swipeable rows
    (no auto-scroll, no icon bounce, duplicate copy removed).
    ============================================================ */
