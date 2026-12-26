@@ -1,6 +1,6 @@
 ## MediSwitch Drug Update Report
 
-- **Run time:** 2026-12-26T01:08:36+00:00
+- **Run time:** 2026-12-26T03:08:48+00:00
 - **Mode:** `production`
 - **Latest-table rows:** 10
 - **Changed rows in table:** 10
@@ -19,13 +19,13 @@
 
 | Status | ID | Name | Local old price | New price | Local old previous price | New old price | Last update |
 |---|---:|---|---:|---:|---:|---:|---|
-| metadata-update | 19527 | G.doux hair serum 100 ml / جي دوكس هير سيرم 100 مل | 149 | 149 | 0 | 0 | 2022-07-08 |
-| metadata-update | 15076 | Benylin paed.syrup 120 ml / بينيلين شراب 120 مل | 6.5 | 6.5 | 7 | 7 | 2026-12-22 |
-| metadata-update | 27048 | Sinomarin cold & flu nasal spray 30ml / سينومارين كولد اند فلو سبراي للانف 30مل | 115 | 115 | 108 | 108 | 2023-08-18 |
-| metadata-update | 4119 | Emeral 20 tab. / ايميرال 20 قرص | 4 | 4 | 0 | 0 | 2023-05-01 |
-| metadata-update | 5529 | Docavarico 60 mg/2ml 5 i.v. amps / دوكافاريكو 60مجم/5مل 5 امبولات وريد | 535 | 535 | 124.5 | 124.5 | 2026-12-21 |
-| metadata-update | 9453 | Otathromb 75mg 10 tab / اوتاثرومب 75مجم 10 اقراص | 9 | 9 | 0 | 0 | 2026-12-21 |
-| metadata-update | 7758 | Tebofortin forte 80mg 30 f.c. tab / تيبوفورتين فورت 80مجم 30 قرص | 240 | 240 | 165 | 165 | 2026-12-21 |
-| metadata-update | 13637 | Alcaftapro 0.25% eye drops 3 ml / الكافتابرو 0.25% نقط للعين 3 مل | 95.5 | 95.5 | 96 | 96 | 2026-12-22 |
-| metadata-update | 32576 | Boninno syrup 120 ml / بونينو شراب 120 مل | 89 | 89 | 78 | 78 | 2026-12-23 |
-| metadata-update | 1147 | Semical intra articular gel b90mg/3ml syringe / سيميكال جل للحقن بالمفصل بي 90مجم/3مل سرنجة | 7000 | 7000 | 6400 | 6400 | 2026-12-21 |
+| metadata-update | 1882 | Prevaxinal 5mg 30 f.c. tabs / بريفاكسينال 5مجم 30 قرص | 268.5 | 268.5 | 269 | 269 | 2026-12-21 |
+| metadata-update | 31071 | Panthydex cream 40 gm / بانثيديكس كريم 40 جم | 24 | 24 | 0 | 0 | 2026-12-22 |
+| metadata-update | 33113 | Logipact hair repair serum 50 ml / لوجيباكت هير ريبير سيروم 50 مل | 255 | 255 | 225 | 225 | 2025-07-04 |
+| metadata-update | 13434 | Actolind gel 30 ml / اكتوليند جل 30 مل | 270 | 270 | 0 | 0 | 2022-07-31 |
+| metadata-update | 19030 | Fexostadine 60 mg 20 tabs / فيكسوستادين 60 مجم 20 قرص | 12 | 12 | 0 | 0 | 2022-12-05 |
+| metadata-update | 14771 | Avivavasc 10/160mg 28 f.c. tab / افيفافاسك 10/160مجم 28 قرص | 140 | 140 | 100 | 100 | 2024-08-13 |
+| metadata-update | 16833 | Cosantox 30 f.c. tabs / كوزانتوكس 30 قرص | 225 | 225 | 60 | 60 | 2023-10-22 |
+| metadata-update | 2996 | Xeracent skin moisturizing ointment 50 ml / زيارسنت مرهم ترطيب البشرة 50 مل | 150 | 150 | 0 | 0 | 2026-12-21 |
+| metadata-update | 26432 | Sabotaz 0.1 % top. gel 15 gm / سابوتاز 0.1% جل 15جم | 20 | 20 | 0 | 0 | 2022-07-12 |
+| metadata-update | 25607 | Rabezole 10mg 7 enteric coated tab / رابيبرازول 10مجم 7 اقراص | 12 | 12 | 0 | 0 | 2022-12-08 |
