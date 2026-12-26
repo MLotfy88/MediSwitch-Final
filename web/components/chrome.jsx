@@ -25,12 +25,21 @@ export function SearchBar({ defaultValue = "", autoFocus = false }) {
   );
 }
 
-export function SectionHeader({ icon, tone = "blue", title, subtitle, actionHref, actionLabel = "See all" }) {
+export function SectionHeader({
+  icon,
+  tone = "blue",
+  title,
+  subtitle,
+  actionHref,
+  actionLabel = "See all",
+  titleAs: TitleTag = "h2",
+  titleId,
+}) {
   return (
     <div className="section-head">
       <span className={`icon-tile tone-${tone}`}>{icon}</span>
       <div className="titles">
-        <h2>{title}</h2>
+        <TitleTag id={titleId}>{title}</TitleTag>
         {subtitle ? <p>{subtitle}</p> : null}
       </div>
       {actionHref ? (

@@ -2,26 +2,39 @@ import Link from "next/link";
 import AppHeader from "../../components/AppHeader";
 import { PageFooter } from "../../components/chrome";
 import AdSlot from "../../components/AdSlot";
+import JsonLd from "../../components/JsonLd";
 import { HelpCircleIcon, SearchIcon } from "../../components/Icons";
 import { api, SITE_URL } from "../../lib/site";
+import { pageOpenGraph, pageTwitter } from "../../lib/seo";
 
 export const runtime = "edge";
 export const dynamic = "force-dynamic";
 
+const FAQ_TITLE = "الأسئلة الشائعة — إجابات طبية مبسطة";
+const FAQ_DESCRIPTION =
+  "إجابات موثوقة لأكثر من 470 سؤالًا طبيًا شائعًا: الأمراض المزمنة، الجراحة، الأدوية، صحة الأطفال والنساء، والتغذية — بأسلوب مبسط وموثوق.";
+
 export const metadata = {
-  title: "الأسئلة الشائعة — إجابات طبية مبسطة",
-  description:
-    "إجابات موثوقة لأكثر من 470 سؤالًا طبيًا شائعًا: الأمراض المزمنة، الجراحة، الأدوية، صحة الأطفال والنساء، والتغذية — بأسلوب مبسط وموثوق.",
+  title: FAQ_TITLE,
+  description: FAQ_DESCRIPTION,
+  keywords: [
+    "الأسئلة الشائعة",
+    "أسئلة طبية شائعة",
+    "إجابات طبية",
+    "معلومات طبية مبسطة",
+    "أسئلة وأجوبة طبية",
+    "ثقافة طبية",
+  ],
   alternates: { canonical: `${SITE_URL}/faq` },
-  openGraph: {
+  openGraph: pageOpenGraph({
     title: "الأسئلة الشائعة — إجابات طبية مبسطة | MediSwitch",
-    description:
-      "إجابات موثوقة لأكثر من 470 سؤالًا طبيًا شائعًا في مختلف التخصصات.",
-    url: `${SITE_URL}/faq`,
-    type: "website",
-    locale: "ar_EG",
-    siteName: "MediSwitch",
-  },
+    description: FAQ_DESCRIPTION,
+    path: "/faq",
+  }),
+  twitter: pageTwitter({
+    title: "الأسئلة الشائعة — إجابات طبية مبسطة | MediSwitch",
+    description: "إجابات موثوقة لأكثر من 470 سؤالًا طبيًا شائعًا في مختلف التخصصات.",
+  }),
 };
 
 const PAGE_LIMIT = 20;
@@ -92,16 +105,9 @@ export default async function FaqPage({ searchParams }) {
 
   return (
     <>
-      {jsonLd ? (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-          }}
-        />
-      ) : null}
+      {jsonLd ? <JsonLd data={jsonLd} /> : null}
       <AppHeader />
-      <div className="faq-page" dir="rtl">
+      <div className="faq-page" dir="rtl" lang="ar">
         <div className="section-head" style={{ paddingTop: 18, marginBottom: 14 }}>
           <span className="icon-tile tone-blue">
             <HelpCircleIcon size={21} />
@@ -214,6 +220,9 @@ export default async function FaqPage({ searchParams }) {
                     className="faq-answer"
                     dangerouslySetInnerHTML={{ __html: faq.answer_html }}
                   />
+                  <Link href={`/faq/${faq.faq_id}`} className="faq-item-link">
+                    صفحة السؤال ←
+                  </Link>
                 </div>
               </details>
             ))}

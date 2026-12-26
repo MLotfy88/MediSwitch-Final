@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Generate web/public/sitemap.xml from assets/meds.csv + migrated blog articles.
 
-Serving the sitemap as a static file avoids the worker having to scan all
-~33k D1 drug rows (32k rows read per edge cache miss) whenever a crawler
-requests /sitemap.xml.
+Serving the sitemap as a static file avoids the worker having to scan the whole
+D1 drug table whenever a crawler requests /sitemap.xml. Includes static pages,
+tool pages, blog articles, FAQ answer pages and all visible drug pages.
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ from dwaprices_common import is_cancelled_record, is_placeholder_record
 ROOT = Path(__file__).resolve().parents[1]
 MEDS = ROOT / "assets" / "meds.csv"
 BLOG_SLUGS = ROOT / "scripts" / "blog" / "blog_slugs.json"
+FAQ_SLUGS = ROOT / "scripts" / "faqs" / "faq_slugs.json"
 POSTS = ROOT / "web" / "lib" / "posts.js"  # legacy fallback if the migration index is absent
 OUTPUT = ROOT / "web" / "public" / "sitemap.xml"
 SITE_URL = (os.getenv("NEXT_PUBLIC_SITE_URL") or "https://mediswitch-web.pages.dev").rstrip("/")
@@ -68,10 +69,39 @@ def parse_blog_slugs() -> list[tuple[str, str]]:
     return result
 
 
+def parse_faq_slugs() -> list[tuple[str, str]]:
+    entries: list[tuple[object, object]] = []
+    if FAQ_SLUGS.exists():
+        try:
+            raw = json.loads(FAQ_SLUGS.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            raw = []
+        if isinstance(raw, list):
+            for item in raw:
+                if isinstance(item, dict):
+                    entries.append((item.get("slug"), item.get("date") or item.get("updated_at")))
+
+    today = date.today().isoformat()
+    seen: set[str] = set()
+    result: list[tuple[str, str]] = []
+    for raw_slug, raw_date in entries:
+        slug = str(raw_slug or "").strip()
+        if not SLUG_RE.fullmatch(slug) or slug in seen:
+            continue
+        seen.add(slug)
+        lastmod = str(raw_date or "").strip()[:10]
+        if not DATE_RE.fullmatch(lastmod):
+            lastmod = today
+        result.append((slug, lastmod))
+    return result
+
+
 def main() -> int:
     today = date.today().isoformat()
     urls: list[tuple[str, str, str, str]] = [
         (f"{SITE_URL}/", today, "daily", "1.0"),
+        (f"{SITE_URL}/calculator", today, "monthly", "0.8"),
+        (f"{SITE_URL}/interactions", today, "monthly", "0.8"),
         (f"{SITE_URL}/blog", today, "weekly", "0.6"),
         (f"{SITE_URL}/faq", today, "weekly", "0.7"),
         (f"{SITE_URL}/about", today, "monthly", "0.3"),
@@ -80,6 +110,8 @@ def main() -> int:
     ]
     for slug, post_date in parse_blog_slugs():
         urls.append((f"{SITE_URL}/blog/{slug}", post_date or today, "monthly", "0.5"))
+    for slug, faq_date in parse_faq_slugs():
+        urls.append((f"{SITE_URL}/faq/{slug}", faq_date or today, "monthly", "0.6"))
 
     with MEDS.open(encoding="utf-8-sig", newline="") as handle:
         for row in csv.DictReader(handle):

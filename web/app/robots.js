@@ -8,9 +8,10 @@ export default function robots() {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/search"],
+        disallow: ["/search", "/favorites", "/history", "/profile"],
       },
     ],
+    host: SITE_URL,
     sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

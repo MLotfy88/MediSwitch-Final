@@ -227,6 +227,7 @@ export default {
             if (path === '/api/web/blog' && method === 'GET') return handleWebBlogList(DB, url);
             if (path.startsWith('/api/web/blog/') && method === 'GET') return handleWebBlogArticle(DB, path);
             if (path === '/api/web/faqs' && method === 'GET') return handleWebFaqs(DB, url);
+            if (path.startsWith('/api/web/faq/') && method === 'GET') return handleWebFaqArticle(DB, path);
             if (path === '/api/web/stats' && method === 'GET') return handleWebStats(DB);
 
             // Generic Interaction Lookup (Public - Hybrid Split)
@@ -2841,6 +2842,36 @@ async function handleWebFaqs(DB, url) {
         }, 3600);
     } catch (e) {
         console.error('Web FAQ list error:', e);
+        return errorResponse(e.message, 500);
+    }
+}
+
+async function handleWebFaqArticle(DB, path) {
+    if (!DB) return errorResponse('Database not configured', 500);
+    let faqId = path.slice('/api/web/faq/'.length);
+    try {
+        faqId = decodeURIComponent(faqId);
+    } catch (e) {
+        return errorResponse('Question not found', 404);
+    }
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(faqId)) {
+        return errorResponse('Question not found', 404);
+    }
+    try {
+        const faq = await DB.prepare(
+            `SELECT ${WEB_FAQ_LIST_FIELDS} FROM faqs WHERE faq_id = ?`
+        ).bind(faqId).first();
+        if (!faq) return errorResponse('Question not found', 404);
+        let related = [];
+        if (faq.category) {
+            const res = await DB.prepare(
+                `SELECT ${WEB_FAQ_LIST_FIELDS} FROM faqs WHERE category = ? AND faq_id != ? ORDER BY faq_id ASC LIMIT 6`
+            ).bind(faq.category, faqId).all();
+            related = res.results || [];
+        }
+        return webJson({ faq, related }, 21600);
+    } catch (e) {
+        console.error('Web FAQ article error:', e);
         return errorResponse(e.message, 500);
     }
 }

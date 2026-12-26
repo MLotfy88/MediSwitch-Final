@@ -1,28 +1,83 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { api, formatPrice, SITE_URL } from "../../../lib/site";
+import {
+  ORGANIZATION_ID,
+  WEBSITE_ID,
+  breadcrumbJsonLd,
+  pageOpenGraph,
+  pageTwitter,
+  truncateText,
+} from "../../../lib/seo";
 import AppHeader from "../../../components/AppHeader";
 import DrugTabs from "../../../components/DrugTabs";
 import AdSlot from "../../../components/AdSlot";
+import JsonLd from "../../../components/JsonLd";
 import { ChevronLeftIcon, SearchIcon } from "../../../components/Icons";
+import { hasOldPrice } from "../../../lib/format";
 
 export const runtime = "edge";
 export const dynamic = "force-dynamic";
+
+function displayNameOf(drug) {
+  const arabic = drug?.arabic_name && drug.arabic_name.trim() ? drug.arabic_name.trim() : "";
+  return arabic || drug.trade_name;
+}
+
+function cleanPrice(value) {
+  const raw = String(value ?? "").replace(/,/g, "").trim();
+  if (!raw) return null;
+  const num = Number(raw);
+  return Number.isFinite(num) && num >= 0 ? num : null;
+}
 
 export async function generateMetadata({ params }) {
   const { id } = params;
   try {
     const payload = await api(`/api/web/drug/${id}`);
-    if (!payload) return { title: "الدواء غير موجود" };
+    if (!payload) {
+      return { title: "الدواء غير موجود", robots: { index: false, follow: true } };
+    }
     const { drug } = payload;
+    const year = new Date().getFullYear();
     const price = formatPrice(drug.price);
-    const title = `سعر ${drug.trade_name} في مصر ${new Date().getFullYear()} — ${price} جنيه`;
-    const description = `سعر ${drug.trade_name} (${drug.arabic_name || drug.trade_name}) الحالي ${price} جنيه. المادة الفعالة: ${drug.active || "غير محددة"}. الشركة: ${drug.company || "غير محددة"}. البدائل والأسعار على MediSwitch.`;
+    const arabic = drug.arabic_name && drug.arabic_name.trim() ? drug.arabic_name.trim() : "";
+    const name = arabic || drug.trade_name;
+    const title = `سعر ${name} في مصر ${year} — ${price} جنيه`;
+    const description = `سعر ${drug.trade_name}${
+      arabic && arabic !== drug.trade_name ? ` (${arabic})` : ""
+    } في مصر اليوم ${price} جنيه${
+      hasOldPrice(drug.old_price) ? ` (السعر القديم ${formatPrice(drug.old_price)} جنيه)` : ""
+    }. المادة الفعالة: ${drug.active || "غير محددة"}. الشركة المنتجة: ${
+      drug.company || "غير محددة"
+    }. اعرف البدائل الأرخص بنفس المادة الفعالة وسعر الدواء القديم على MediSwitch.`;
+    const keywords = [
+      `سعر ${name}`,
+      `سعر ${drug.trade_name} في مصر`,
+      `سعر ${name} في مصر`,
+      `سعر ${name} ${year}`,
+      `بدائل ${name}`,
+      `بدائل ${drug.trade_name}`,
+      `${name} سعر`,
+      drug.trade_name,
+      arabic || null,
+      drug.active || null,
+      `${drug.active || name} بدائل`,
+      drug.company || null,
+    ].filter(Boolean);
+
     return {
       title,
       description,
+      keywords: Array.from(new Set(keywords)),
       alternates: { canonical: `${SITE_URL}/drug/${id}` },
-      openGraph: { title, description, type: "article" },
+      openGraph: pageOpenGraph({
+        title,
+        description,
+        path: `/drug/${id}`,
+        type: "website",
+      }),
+      twitter: pageTwitter({ title, description }),
     };
   } catch {
     return { title: "تفاصيل الدواء" };
@@ -62,7 +117,8 @@ export default async function DrugPage({ params }) {
     );
   }
 
-  const { drug, alternatives } = payload;
+  const { drug, alternatives: rawAlternatives } = payload;
+  const alternatives = Array.isArray(rawAlternatives) ? rawAlternatives : [];
 
   let interactions = [];
   if (drug.active) {
@@ -72,26 +128,80 @@ export default async function DrugPage({ params }) {
   }
 
   const year = new Date().getFullYear();
+  const url = `${SITE_URL}/drug/${id}`;
+  const price = formatPrice(drug.price);
+  const arabic = drug.arabic_name && drug.arabic_name.trim() ? drug.arabic_name.trim() : "";
+  const displayName = arabic || drug.trade_name;
+  const priceNum = cleanPrice(drug.price);
+  const oldPriceNum = cleanPrice(drug.old_price);
+  const lastmod = /^\d{4}-\d{2}-\d{2}/.test(String(drug.last_price_update || ""))
+    ? String(drug.last_price_update).slice(0, 10)
+    : null;
+
+  const summaryText = `سعر ${drug.trade_name}${
+    arabic && arabic !== drug.trade_name ? ` (${arabic})` : ""
+  } في مصر اليوم ${price} جنيه${
+    hasOldPrice(drug.old_price) ? ` (السعر القديم ${formatPrice(drug.old_price)} جنيه)` : ""
+  }. المادة الفعالة: ${drug.active || "غير محددة"}. الشركة: ${drug.company || "غير محددة"}.`;
+
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "MedicalWebPage",
-    name: `سعر ${drug.trade_name} في مصر`,
-    description: `سعر ${drug.trade_name} الحالي ${formatPrice(drug.price)} جنيه في مصر ${year}`,
-    inLanguage: "ar",
-    about: {
-      "@type": "Drug",
-      name: drug.trade_name,
-      activeIngredient: drug.active || undefined,
-      manufacturer: drug.company || undefined,
-    },
+    "@graph": [
+      {
+        "@type": "MedicalWebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: `سعر ${displayName} في مصر ${year} — ${price} جنيه`,
+        description: truncateText(summaryText, 300),
+        inLanguage: "ar",
+        isPartOf: { "@id": WEBSITE_ID },
+        about: { "@id": `${url}#drug` },
+        breadcrumb: { "@id": `${url}#breadcrumb` },
+        publisher: { "@id": ORGANIZATION_ID },
+        ...(lastmod ? { dateModified: lastmod } : {}),
+      },
+      {
+        "@type": "Drug",
+        "@id": `${url}#drug`,
+        name: drug.trade_name,
+        ...(arabic && arabic !== drug.trade_name ? { alternateName: arabic } : {}),
+        ...(drug.active ? { activeIngredient: drug.active } : {}),
+        ...(drug.company
+          ? { manufacturer: { "@type": "Organization", name: drug.company } }
+          : {}),
+        ...(drug.category ? { category: drug.category } : {}),
+        ...(drug.dosage_form ? { dosageForm: drug.dosage_form } : {}),
+        ...(drug.description ? { description: truncateText(drug.description, 400) } : {}),
+        url,
+        ...(priceNum !== null
+          ? {
+              offers: {
+                "@type": "Offer",
+                price: priceNum,
+                priceCurrency: "EGP",
+                availability: "https://schema.org/InStock",
+                url,
+                ...(oldPriceNum !== null && oldPriceNum !== priceNum
+                  ? { description: `السعر القديم ${oldPriceNum} جنيه` }
+                  : {}),
+              },
+            }
+          : {}),
+      },
+      breadcrumbJsonLd([
+        { name: "الرئيسية", path: "/" },
+        { name: `سعر ${displayName} في مصر`, path: `/drug/${id}` },
+      ]),
+    ],
   };
+
+  const altSorted = [...alternatives].sort(
+    (a, b) => (parseFloat(a.price) || Number.MAX_SAFE_INTEGER) - (parseFloat(b.price) || Number.MAX_SAFE_INTEGER),
+  );
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
       <AppHeader />
 
       <div className="details-header">
@@ -99,7 +209,7 @@ export default async function DrugPage({ params }) {
           <ChevronLeftIcon size={19} />
         </Link>
         <div className="titles">
-          <div className="name">{drug.trade_name}</div>
+          <h1 className="name">{drug.trade_name}</h1>
           {drug.arabic_name ? <div className="sub">{drug.arabic_name}</div> : null}
         </div>
         <Link
@@ -112,9 +222,54 @@ export default async function DrugPage({ params }) {
         </Link>
       </div>
 
+      <div className="drug-seo-summary" dir="rtl" lang="ar">
+        <p>
+          <strong>
+            سعر {drug.trade_name}
+            {arabic && arabic !== drug.trade_name ? ` (${arabic})` : ""} في مصر اليوم:
+          </strong>{" "}
+          {price} جنيه مصري
+          {hasOldPrice(drug.old_price)
+            ? ` — السعر القديم ${formatPrice(drug.old_price)} جنيه`
+            : ""}
+          {drug.active ? ` — المادة الفعالة: ${drug.active}` : ""}
+          {drug.company ? ` — الشركة المنتجة: ${drug.company}` : ""}.{" "}
+          {alternatives.length
+            ? `نعرض ${alternatives.length} من أبرز البدائل المتاحة بنفس المادة الفعالة مرتبة حسب السعر لتقارن وتختار الأنسب.`
+            : "تصفح بدائل الدواء المتاحة بنفس المادة الفعالة من خلال المنصة."}
+        </p>
+      </div>
+
       <AdSlot placement="drugDetailsTop" />
 
       <DrugTabs drug={drug} alternatives={alternatives} interactions={interactions} />
+
+      {altSorted.length ? (
+        <section className="seo-related" dir="rtl" lang="ar" aria-labelledby="drug-alternatives-title">
+          <h2 id="drug-alternatives-title">
+            أبرز بدائل {drug.trade_name} وأسعارها في مصر
+          </h2>
+          <div className="seo-related-list">
+            {altSorted.slice(0, 9).map((alt) => (
+              <Link key={alt.id} href={`/drug/${alt.id}`} className="seo-related-link">
+                <span>
+                  <span>{alt.trade_name}</span>
+                  {alt.arabic_name ? <span className="ar-name">{alt.arabic_name}</span> : null}
+                </span>
+                <span className="price">{formatPrice(alt.price)} جنيه</span>
+              </Link>
+            ))}
+          </div>
+          {drug.active ? (
+            <Link
+              href={`/search?q=${encodeURIComponent(drug.active)}`}
+              className="seo-related-more"
+            >
+              تصفح كل الأدوية التي تحتوي على {drug.active} ←
+            </Link>
+          ) : null}
+        </section>
+      ) : null}
     </>
   );
 }

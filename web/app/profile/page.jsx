@@ -15,6 +15,8 @@ export const runtime = "edge";
 
 export const metadata = {
   title: "Profile & Settings",
+  description: "أدوات MediSwitch وإعدادات العرض والوضع الليلي والنهاري.",
+  robots: { index: false, follow: true },
 };
 
 export default function ProfilePage() {

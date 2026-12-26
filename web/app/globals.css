@@ -448,12 +448,17 @@ html:not(.dark) .tool-teal .tile {
   min-width: 0;
   flex: 1;
 }
-.section-head h2 {
+.section-head h2,
+.section-head h1 {
   font-size: 19px;
   font-weight: 700;
   line-height: 1.2;
   color: var(--foreground);
   letter-spacing: -0.2px;
+}
+.section-head h1 {
+  font-family: "Cairo", "Inter", sans-serif;
+  line-height: 1.45;
 }
 .section-head p {
   font-size: 12px;
@@ -1036,8 +1041,10 @@ html:not(.dark) .bottom-nav a {
   min-width: 0;
 }
 .details-header .name {
+  margin: 0;
   font-weight: 700;
   font-size: 15.5px;
+  line-height: 1.35;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3156,6 +3163,97 @@ table.data-table td.price-cell {
   color: var(--foreground);
   font-weight: 700;
 }
+.seo-popular {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.seo-popular-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+.seo-popular-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--foreground);
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.seo-popular-chip:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.seo-popular-chip span {
+  color: var(--success);
+  font-weight: 700;
+  font-family: "Inter", "Cairo", sans-serif;
+  direction: ltr;
+}
+@media (max-width: 859px) {
+  .seo-popular {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+  .seo-popular::-webkit-scrollbar {
+    display: none;
+  }
+  .seo-popular-label,
+  .seo-popular-chip {
+    flex-shrink: 0;
+  }
+}
+.seo-article {
+  margin: 18px 16px 0;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  font-family: "Cairo", "Inter", sans-serif;
+  text-align: right;
+}
+.seo-article h2 {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.6;
+  margin-bottom: 8px;
+  color: var(--foreground);
+}
+.seo-article h2:not(:first-child) {
+  margin-top: 16px;
+}
+.seo-article p,
+.seo-article li {
+  font-size: 13px;
+  line-height: 1.95;
+  color: var(--muted-foreground);
+}
+.seo-article ul,
+.seo-article ol {
+  margin-top: 6px;
+  padding-right: 18px;
+  display: grid;
+  gap: 4px;
+}
+.seo-article strong {
+  color: var(--foreground);
+  font-weight: 700;
+}
+.seo-article a {
+  color: var(--primary);
+  font-weight: 700;
+}
 .drug-seo-summary {
   margin: 0 16px 12px;
   padding: 12px 14px;
@@ -3319,6 +3417,47 @@ table.data-table td.price-cell {
 .faq-detail .disclaimer {
   margin: 16px 0;
 }
+.faq-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.faq-tools-label {
+  color: var(--muted-foreground);
+  font-weight: 600;
+}
+.faq-tools a {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  font-weight: 600;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.faq-tools a:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.faq-related-more {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--primary);
+}
+.faq-detail-back {
+  margin: 18px 0 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.faq-detail-back a {
+  color: var(--primary);
+}
 
 /* ============================================================
    404 page
@@ -3386,6 +3525,18 @@ table.data-table td.price-cell {
   }
   .seo-intro p {
     font-size: 13.5px;
+  }
+  .seo-article {
+    margin: 22px 0 0;
+    padding: 20px 22px;
+    max-width: 1080px;
+  }
+  .seo-article h2 {
+    font-size: 18px;
+  }
+  .seo-article p,
+  .seo-article li {
+    font-size: 14px;
   }
   .drug-seo-summary {
     margin: 0 0 16px;

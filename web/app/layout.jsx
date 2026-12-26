@@ -1,30 +1,65 @@
 import "./globals.css";
 import BottomNav from "../components/BottomNav";
+import JsonLd from "../components/JsonLd";
 import { AdConfigProvider } from "../components/AdConfigProvider";
 import { getAdConfig } from "../lib/adConfig";
 import { ADSENSE_CLIENT } from "../lib/adsense";
+import { OG_IMAGE, SITE_JSONLD, pageOpenGraph, pageTwitter } from "../lib/seo";
+import { SITE_URL } from "../lib/site";
 
 export const runtime = "edge";
 export const dynamic = "force-dynamic";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://mediswitch-web.pages.dev";
+const DEFAULT_TITLE =
+  "أسعار الأدوية في مصر 2026 — دليل الأدوية المصرية وبدائل الدواء";
+const DEFAULT_DESCRIPTION =
+  "اعرف سعر الدواء في مصر اليوم من قاعدة بيانات تضم أكثر من 27,000 دواء: أسعار الأدوية المصرية وبدائل الدواء الأرخص بنفس المادة الفعالة، حاسبة الجرعات، وفاحص التفاعلات الدوائية.";
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "MediSwitch | أسعار الأدوية في مصر — قاعدة بيانات تتجدد يوميًا",
+    default: "أسعار الأدوية في مصر 2026 — دليل الأدوية المصرية وبدائل الدواء | MediSwitch",
     template: "%s | MediSwitch",
   },
-  description:
-    "ابحث عن سعر أي دواء في مصر، البدائل الأرخص، المادة الفعالة، حاسبة الجرعات، والتفاعلات الدوائية. قاعدة بيانات تتجدد يوميًا بأكثر من 32,000 دواء.",
+  description: DEFAULT_DESCRIPTION,
+  keywords: [
+    "أسعار الأدوية في مصر",
+    "سعر الدواء في مصر",
+    "سعر الدواء اليوم",
+    "اسعار الادوية اليوم في مصر",
+    "دليل الأدوية المصرية",
+    "قاعدة بيانات الأدوية المصرية",
+    "بدائل الدواء",
+    "بدائل الأدوية",
+    "بديل الدواء الأرخص",
+    "معرفة سعر الدواء",
+    "أسعار الأدوية المصرية 2026",
+    "MediSwitch",
+  ],
   applicationName: "MediSwitch",
-  openGraph: {
-    type: "website",
-    locale: "ar_EG",
-    siteName: "MediSwitch",
-    title: "MediSwitch | أسعار الأدوية في مصر",
-    description:
-      "أسعار الأدوية في مصر، البدائل الأرخص، حاسبة الجرعات، وفاحص التفاعلات الدوائية.",
+  authors: [{ name: "MediSwitch", url: SITE_URL }],
+  creator: "MediSwitch",
+  publisher: "MediSwitch",
+  category: "health",
+  openGraph: pageOpenGraph({
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    path: "/",
+  }),
+  twitter: pageTwitter({
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+  }),
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
   icons: {
     icon: "/icon-512.png",
@@ -59,10 +94,11 @@ export default async function RootLayout({ children }) {
   const adsOn = Boolean(adConfig && adConfig.adsEnabled);
 
   return (
-    <html lang="en" dir="ltr" className="dark" suppressHydrationWarning>
+    <html lang="ar" dir="ltr" className="dark" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {adsOn ? <link rel="preconnect" href="https://pagead2.googlesyndication.com" /> : null}
         <link
           href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"
           rel="stylesheet"
@@ -77,6 +113,7 @@ export default async function RootLayout({ children }) {
         ) : null}
       </head>
       <body>
+        <JsonLd data={SITE_JSONLD} />
         <AdConfigProvider config={adConfig}>
           <div className="app-shell">
             <div className="app-body">{children}</div>

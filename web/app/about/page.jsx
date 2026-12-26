@@ -1,20 +1,71 @@
 import Link from "next/link";
 import AppHeader from "../../components/AppHeader";
+import JsonLd from "../../components/JsonLd";
 import { PageFooter } from "../../components/chrome";
-import { SITE_URL } from "../../lib/site";
+import {
+  ORGANIZATION_ID,
+  WEBSITE_ID,
+  absoluteUrl,
+  breadcrumbJsonLd,
+  pageOpenGraph,
+  pageTwitter,
+} from "../../lib/seo";
 
 export const runtime = "edge";
 
+const ABOUT_TITLE = "من نحن";
+const ABOUT_DESCRIPTION =
+  "MediSwitch منصة مجانية لأسعار الأدوية في مصر: بحث سريع، بدائل أرخص، تفاعلات دوائية، حاسبة جرعات، ومدونة طبية — تتحدث يوميًا.";
+
 export const metadata = {
-  title: "من نحن — MediSwitch",
-  description:
-    "MediSwitch منصة مجانية لأسعار الأدوية في مصر: بحث سريع، بدائل أرخص، تفاعلات دوائية، حاسبة جرعات، ومدونة طبية — تتحدث يوميًا.",
-  alternates: { canonical: `${SITE_URL}/about` },
+  title: ABOUT_TITLE,
+  description: ABOUT_DESCRIPTION,
+  keywords: [
+    "عن MediSwitch",
+    "منصة أسعار الأدوية",
+    "دليل الأدوية المصري",
+    "أسعار الأدوية في مصر",
+    "بدائل الدواء",
+    "MediSwitch",
+  ],
+  alternates: { canonical: absoluteUrl("/about") },
+  openGraph: pageOpenGraph({
+    title: `${ABOUT_TITLE} | MediSwitch`,
+    description: ABOUT_DESCRIPTION,
+    path: "/about",
+  }),
+  twitter: pageTwitter({
+    title: `${ABOUT_TITLE} | MediSwitch`,
+    description: ABOUT_DESCRIPTION,
+  }),
 };
 
 export default function AboutPage() {
+  const url = absoluteUrl("/about");
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "AboutPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: ABOUT_TITLE,
+        description: ABOUT_DESCRIPTION,
+        inLanguage: "ar",
+        isPartOf: { "@id": WEBSITE_ID },
+        about: { "@id": ORGANIZATION_ID },
+        breadcrumb: { "@id": `${url}#breadcrumb` },
+      },
+      breadcrumbJsonLd([
+        { name: "الرئيسية", path: "/" },
+        { name: "من نحن", path: "/about" },
+      ]),
+    ],
+  };
+
   return (
     <>
+      <JsonLd data={jsonLd} />
       <AppHeader />
       <article className="article">
         <h1 style={{ fontFamily: "Cairo, sans-serif" }}>من نحن</h1>

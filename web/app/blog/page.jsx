@@ -2,9 +2,17 @@ import Link from "next/link";
 import AppHeader from "../../components/AppHeader";
 import { PageFooter } from "../../components/chrome";
 import AdSlot from "../../components/AdSlot";
+import JsonLd from "../../components/JsonLd";
 import { BookOpenIcon, SearchIcon } from "../../components/Icons";
 import { api, SITE_URL } from "../../lib/site";
 import { formatArticleDate } from "../../lib/blog";
+import {
+  WEBSITE_ID,
+  absoluteUrl,
+  breadcrumbJsonLd,
+  pageOpenGraph,
+  pageTwitter,
+} from "../../lib/seo";
 
 export const runtime = "edge";
 export const dynamic = "force-dynamic";
@@ -13,7 +21,26 @@ export const metadata = {
   title: "المدونة الطبية — معلومات ونصائح مركزة",
   description:
     "مقالات طبية معلوماتية مركزة: البدائل الدوائية، فهم الأسعار، ونصائح عملية للاستخدام الآمن للأدوية في مصر.",
+  keywords: [
+    "المدونة الطبية",
+    "مقالات طبية",
+    "بدائل الأدوية",
+    "أسعار الأدوية في مصر",
+    "توعية دوائية",
+    "نصائح طبية",
+  ],
   alternates: { canonical: `${SITE_URL}/blog` },
+  openGraph: pageOpenGraph({
+    title: "المدونة الطبية — معلومات ونصائح مركزة | MediSwitch",
+    description:
+      "مقالات طبية معلوماتية مركزة: البدائل الدوائية، فهم الأسعار، ونصائح عملية للاستخدام الآمن للأدوية في مصر.",
+    path: "/blog",
+  }),
+  twitter: pageTwitter({
+    title: "المدونة الطبية — معلومات ونصائح مركزة | MediSwitch",
+    description:
+      "مقالات طبية معلوماتية مركزة: البدائل الدوائية، فهم الأسعار، ونصائح عملية للاستخدام الآمن للأدوية.",
+  }),
 };
 
 const PAGE_LIMIT = 12;
@@ -67,16 +94,55 @@ export default async function BlogPage({ searchParams }) {
   const hasMore = Boolean(data.has_more) || page < totalPages;
   const hasFilters = Boolean(q || category);
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${SITE_URL}/blog#webpage`,
+        url: absoluteUrl("/blog"),
+        name: "المدونة الطبية — معلومات ونصائح مركزة",
+        description:
+          "مقالات طبية معلوماتية مركزة: البدائل الدوائية، فهم الأسعار، ونصائح عملية للاستخدام الآمن للأدوية في مصر.",
+        inLanguage: "ar",
+        isPartOf: { "@id": WEBSITE_ID },
+        breadcrumb: { "@id": `${SITE_URL}/blog#breadcrumb` },
+      },
+      breadcrumbJsonLd([
+        { name: "الرئيسية", path: "/" },
+        { name: "المدونة الطبية", path: "/blog" },
+      ]),
+      ...(articles.length
+        ? [
+            {
+              "@type": "ItemList",
+              name: "مقالات المدونة الطبية",
+              itemListElement: articles.map((article, index) => ({
+                "@type": "ListItem",
+                position: index + 1,
+                url: absoluteUrl(`/blog/${article.slug}`),
+                name: article.title,
+              })),
+            },
+          ]
+        : []),
+    ],
+  };
+
   return (
     <>
+      <JsonLd data={jsonLd} />
       <AppHeader />
+      <div className="blog-page" dir="rtl" lang="ar">
       <div className="section-head" style={{ paddingTop: 18, marginBottom: 14 }}>
         <span className="icon-tile tone-green">
           <BookOpenIcon size={20} />
         </span>
         <div className="titles">
-          <h1 style={{ fontSize: 19, fontWeight: 700, lineHeight: 1.2 }}>Medical Blog</h1>
-          <p>Focused, practical guides (Arabic)</p>
+          <h1 style={{ fontFamily: "Cairo, sans-serif", fontSize: 21, fontWeight: 800, lineHeight: 1.4 }}>
+            المدونة الطبية
+          </h1>
+          <p>مقالات ونصائح طبية مبسطة</p>
         </div>
       </div>
 
@@ -87,24 +153,24 @@ export default async function BlogPage({ searchParams }) {
           type="search"
           name="q"
           defaultValue={q}
-          placeholder="Search articles..."
-          aria-label="Search articles"
+          placeholder="ابحث في المقالات..."
+          aria-label="البحث في المقالات"
           autoComplete="off"
           enterKeyHint="search"
         />
         <button type="submit" className="blog-search-btn">
-          Search
+          بحث
         </button>
       </form>
 
       {categories.length ? (
-        <div className="chip-scroll" aria-label="Article categories">
+        <div className="chip-scroll" aria-label="تصنيفات المقالات">
           <Link
             href={buildHref({ q })}
             className={`cat-chip ${!category ? "active" : ""}`}
             aria-current={!category ? "page" : undefined}
           >
-            All
+            الكل
           </Link>
           {categories.map((cat) => (
             <Link
@@ -112,7 +178,7 @@ export default async function BlogPage({ searchParams }) {
               href={buildHref({ q, category: cat.name })}
               className={`cat-chip ${category === cat.name ? "active" : ""}`}
               aria-current={category === cat.name ? "page" : undefined}
-              title={`${cat.count} article${cat.count === 1 ? "" : "s"}`}
+              title={`${cat.count} مقالة`}
             >
               {cat.name}
             </Link>
@@ -127,22 +193,22 @@ export default async function BlogPage({ searchParams }) {
           <span>
             {total === 0
               ? hasFilters
-                ? "No matching articles"
-                : "No articles yet"
-              : `${total} article${total === 1 ? "" : "s"}${
-                  q ? ` for "${q}"` : ""
-                }${totalPages > 1 ? ` — page ${page} of ${totalPages}` : ""}`}
+                ? "لا توجد مقالات مطابقة"
+                : "لا توجد مقالات بعد"
+              : `${total} مقالة${q ? ` عن "${q}"` : ""}${
+                  totalPages > 1 ? ` — صفحة ${page} من ${totalPages}` : ""
+                }`}
           </span>
-          {hasFilters ? <Link href="/blog">Clear filters</Link> : <span>Latest first</span>}
+          {hasFilters ? <Link href="/blog">مسح الفلاتر</Link> : <span>الأحدث أولًا</span>}
         </div>
       ) : null}
 
       {loadError ? (
         <div className="error-box">
-          <strong>Could not load articles.</strong> {loadError}
+          <strong>تعذر تحميل المقالات.</strong> {loadError}
           <div style={{ marginTop: 8 }}>
-            <Link href={buildHref({ q, category, page })}>Try again</Link> ·{" "}
-            <Link href="/">Back to home</Link>
+            <Link href={buildHref({ q, category, page })}>إعادة المحاولة</Link> ·{" "}
+            <Link href="/">العودة للرئيسية</Link>
           </div>
         </div>
       ) : null}
@@ -182,10 +248,10 @@ export default async function BlogPage({ searchParams }) {
 
       {!loadError && hasFilters && !articles.length ? (
         <div className="empty-state">
-          No articles found{q ? ` for "${q}"` : ""}.
+          لا توجد مقالات مطابقة{q ? ` عن "${q}"` : ""}.
           <br />
           <Link href="/blog" className="empty-cta">
-            Browse all articles
+            تصفح كل المقالات
           </Link>
         </div>
       ) : null}
@@ -194,18 +260,19 @@ export default async function BlogPage({ searchParams }) {
         <div className="pagination">
           {page > 1 ? (
             <Link className="page-btn" href={buildHref({ q, category, page: page - 1 })}>
-              ← Previous
+              → السابق
             </Link>
           ) : null}
           {hasMore ? (
             <Link className="page-btn" href={buildHref({ q, category, page: page + 1 })}>
-              Next →
+              التالي ←
             </Link>
           ) : null}
         </div>
       ) : null}
 
       <AdSlot placement="blogListBottom" />
+      </div>
       <PageFooter />
     </>
   );

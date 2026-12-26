@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { getHomeData } from "../lib/data";
-import { formatCount } from "../lib/site";
+import { formatCount, formatPrice, SITE_URL } from "../lib/site";
 import { categoryVisual } from "../lib/catalog";
+import { pageOpenGraph, pageTwitter } from "../lib/seo";
 import AppHeader from "../components/AppHeader";
+import JsonLd from "../components/JsonLd";
 import { SearchBar, SectionHeader, GridDivider, PageFooter } from "../components/chrome";
 import DrugCard from "../components/DrugCard";
 import Marquee from "../components/Marquee";
@@ -25,18 +27,83 @@ export const runtime = "edge";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "أسعار الأدوية في مصر — ابحث عن أي دواء وبدائله | MediSwitch",
+  title: "أسعار الأدوية في مصر 2026 — دليل الأدوية المصرية وبدائل الدواء",
   description:
-    "قاعدة بيانات أسعار الأدوية المصرية تتجدد يوميًا: سعر الدواء الحالي والقديم، البدائل الأرخص، المادة الفعالة، والشركة المنتجة — لأكثر من 32,000 دواء.",
+    "اعرف سعر الدواء في مصر اليوم: أكثر من 27,000 دواء في قاعدة بيانات الأدوية المصرية مع البدائل الأرخص بنفس المادة الفعالة، السعر القديم والجديد، حاسبة الجرعات وفاحص التفاعلات الدوائية.",
+  keywords: [
+    "أسعار الأدوية في مصر",
+    "اسعار الادوية اليوم في مصر",
+    "سعر الدواء في مصر",
+    "دليل الأدوية المصرية",
+    "قاعدة بيانات الأدوية المصرية",
+    "بدائل الدواء",
+    "بدائل الأدوية مصر",
+    "معرفة سعر الدواء",
+    "سعر الدواء اليوم",
+    "أسعار الأدوية المصرية 2026",
+  ],
+  alternates: { canonical: `${SITE_URL}/` },
+  openGraph: pageOpenGraph({
+    title: "أسعار الأدوية في مصر 2026 — دليل الأدوية المصرية وبدائل الدواء",
+    description:
+      "ابحث عن سعر أي دواء في مصر اليوم وقارن البدائل الأرخص بنفس المادة الفعالة — قاعدة بيانات تتجدد يوميًا.",
+    path: "/",
+  }),
+  twitter: pageTwitter({
+    title: "أسعار الأدوية في مصر — دليل الأدوية المصرية وبدائل الدواء",
+    description:
+      "ابحث عن سعر أي دواء في مصر اليوم وقارن البدائل الأرخص بنفس المادة الفعالة.",
+  }),
 };
 
 export default async function HomePage() {
   const data = await getHomeData();
-  const { todayUpdates, totalDrugs, recent, categories, highRisk, food, lastUpdate } = data;
+  const { todayUpdates, totalDrugs, recent, popular, categories, highRisk, food, lastUpdate } =
+    data;
+  const topPopular = (Array.isArray(popular) ? popular : []).slice(0, 10);
+
+  const popularJsonLd = topPopular.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        name: "الأكثر بحثًا من الأدوية في مصر",
+        itemListElement: topPopular.map((drug, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          url: `${SITE_URL}/drug/${drug.id}`,
+          name: drug.arabic_name || drug.trade_name,
+        })),
+      }
+    : null;
 
   return (
     <>
+      {popularJsonLd ? <JsonLd data={popularJsonLd} /> : null}
       <AppHeader lastUpdate={lastUpdate} todayUpdates={todayUpdates} />
+
+      <section className="seo-intro" dir="rtl" lang="ar">
+        <h1>أسعار الأدوية في مصر اليوم — دليل الأدوية المصرية وبدائل الدواء</h1>
+        <p>
+          ابحث عن <strong>سعر الدواء في مصر</strong> بالاسم التجاري أو العربي أو المادة
+          الفعالة، وقارن <strong>أسعار الأدوية المصرية</strong> اليوم بالسعر القديم. تعرض
+          المنصة <strong>بدائل الدواء</strong> الأرخص بنفس المادة الفعالة من{" "}
+          <strong>قاعدة بيانات الأدوية المصرية</strong> التي تضم أكثر من{" "}
+          {formatCount(totalDrugs)} دواء وتتجدد يوميًا، مع حاسبة الجرعات وفاحص التفاعلات
+          الدوائية.
+        </p>
+        {topPopular.length ? (
+          <div className="seo-popular" aria-label="الأكثر بحثًا في مصر">
+            <span className="seo-popular-label">الأكثر بحثًا في مصر:</span>
+            {topPopular.map((drug) => (
+              <Link key={drug.id} href={`/drug/${drug.id}`} className="seo-popular-chip">
+                سعر {drug.arabic_name || drug.trade_name}
+                <span>{formatPrice(drug.price)} جنيه</span>
+              </Link>
+            ))}
+          </div>
+        ) : null}
+      </section>
+
       <SearchBar />
 
       <Link href="/search" className="updates-banner" aria-label="Today's updates">

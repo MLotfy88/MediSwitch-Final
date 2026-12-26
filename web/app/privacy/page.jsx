@@ -1,19 +1,67 @@
 import AppHeader from "../../components/AppHeader";
+import JsonLd from "../../components/JsonLd";
 import { PageFooter } from "../../components/chrome";
-import { SITE_URL } from "../../lib/site";
+import {
+  WEBSITE_ID,
+  absoluteUrl,
+  breadcrumbJsonLd,
+  pageOpenGraph,
+  pageTwitter,
+} from "../../lib/seo";
 
 export const runtime = "edge";
 
+const PRIVACY_TITLE = "سياسة الخصوصية";
+const PRIVACY_DESCRIPTION =
+  "سياسة خصوصية MediSwitch: لا نجمع بيانات شخصية، البيانات تُخزن على جهازك، وسياسة الإعلانات وملفات تعريف الارتباط.";
+
 export const metadata = {
-  title: "سياسة الخصوصية",
-  description:
-    "سياسة خصوصية MediSwitch: لا نجمع بيانات شخصية، البيانات تُخزن على جهازك، وسياسة الإعلانات وملفات تعريف الارتباط.",
-  alternates: { canonical: `${SITE_URL}/privacy` },
+  title: PRIVACY_TITLE,
+  description: PRIVACY_DESCRIPTION,
+  keywords: [
+    "سياسة الخصوصية",
+    "خصوصية MediSwitch",
+    "ملفات تعريف الارتباط",
+    "إعلانات Google AdSense",
+    "حماية البيانات",
+  ],
+  alternates: { canonical: absoluteUrl("/privacy") },
+  openGraph: pageOpenGraph({
+    title: `${PRIVACY_TITLE} | MediSwitch`,
+    description: PRIVACY_DESCRIPTION,
+    path: "/privacy",
+  }),
+  twitter: pageTwitter({
+    title: `${PRIVACY_TITLE} | MediSwitch`,
+    description: PRIVACY_DESCRIPTION,
+  }),
 };
 
 export default function PrivacyPage() {
+  const url = absoluteUrl("/privacy");
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: PRIVACY_TITLE,
+        description: PRIVACY_DESCRIPTION,
+        inLanguage: "ar",
+        isPartOf: { "@id": WEBSITE_ID },
+        breadcrumb: { "@id": `${url}#breadcrumb` },
+      },
+      breadcrumbJsonLd([
+        { name: "الرئيسية", path: "/" },
+        { name: "سياسة الخصوصية", path: "/privacy" },
+      ]),
+    ],
+  };
+
   return (
     <>
+      <JsonLd data={jsonLd} />
       <AppHeader />
       <article className="article">
         <h1 style={{ fontFamily: "Cairo, sans-serif" }}>سياسة الخصوصية</h1>

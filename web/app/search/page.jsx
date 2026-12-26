@@ -11,8 +11,10 @@ export const runtime = "edge";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Search medicines & prices",
-  robots: { index: false },
+  title: "ابحث عن دواء وسعره في مصر",
+  description:
+    "ابحث في دليل الأدوية المصري بالاسم التجاري أو العربي أو المادة الفعالة، واعرف سعر الدواء اليوم وبدائله الأرخص.",
+  robots: { index: false, follow: true },
 };
 
 export default async function SearchPage({ searchParams }) {

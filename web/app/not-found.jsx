@@ -5,6 +5,13 @@ import { SearchIcon, HomeIcon, HelpCircleIcon } from "../components/Icons";
 
 export const runtime = "edge";
 
+export const metadata = {
+  title: "الصفحة غير موجودة",
+  description:
+    "الرابط الذي فتحته غير صحيح أو أن الصفحة تم نقلها. ابحث عن الدواء الذي تريده لمعرفة سعره وبدائله في دليل الأدوية المصري.",
+  robots: { index: false, follow: true },
+};
+
 export default function NotFound() {
   return (
     <>

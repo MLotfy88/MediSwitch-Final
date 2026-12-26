@@ -3,8 +3,18 @@ import { notFound } from "next/navigation";
 import AppHeader from "../../../components/AppHeader";
 import { PageFooter } from "../../../components/chrome";
 import AdSlot from "../../../components/AdSlot";
-import { SITE_URL, api } from "../../../lib/site";
+import JsonLd from "../../../components/JsonLd";
+import { api } from "../../../lib/site";
 import { formatArticleDate, readingMinutes } from "../../../lib/blog";
+import {
+  ORGANIZATION_ID,
+  WEBSITE_ID,
+  absoluteUrl,
+  breadcrumbJsonLd,
+  pageOpenGraph,
+  pageTwitter,
+  truncateText,
+} from "../../../lib/seo";
 
 export const runtime = "edge";
 export const dynamic = "force-dynamic";
@@ -33,34 +43,51 @@ export async function generateMetadata({ params }) {
     return { title: "Article not found", robots: { index: false } };
   }
   const title = article.seo_title || `${article.title} | ${article.category}`;
-  const description = article.seo_description || article.excerpt || undefined;
-  const keywords = Array.isArray(article.seo_keywords)
+  const description = truncateText(
+    article.seo_description || article.excerpt || `اقرأ مقال ${article.title} على المدونة الطبية لـ MediSwitch.`,
+    158,
+  );
+  const articleKeywords = Array.isArray(article.seo_keywords)
     ? article.seo_keywords.filter(Boolean)
+    : [];
+  const keywords = Array.from(
+    new Set(
+      [
+        ...articleKeywords,
+        article.title,
+        article.category || null,
+        "المدونة الطبية",
+        "مقالات طبية",
+        "أسعار الأدوية في مصر",
+        "بدائل الأدوية",
+      ].filter(Boolean),
+    ),
+  );
+  const path = `/blog/${article.slug}`;
+  const images = article.image_url
+    ? [{ url: absoluteUrl(article.image_url), alt: article.image_alt || article.title }]
     : undefined;
+
   return {
     title,
     description,
     keywords,
-    alternates: { canonical: `${SITE_URL}/blog/${article.slug}` },
-    openGraph: {
+    alternates: { canonical: absoluteUrl(path) },
+    openGraph: pageOpenGraph({
       title: article.title,
       description,
+      path,
       type: "article",
-      locale: "ar_EG",
-      siteName: "MediSwitch",
+      images,
       publishedTime: article.published_at,
       modifiedTime: article.updated_at || article.published_at,
       section: article.category || undefined,
-      images: article.image_url
-        ? [{ url: article.image_url, alt: article.image_alt || article.title }]
-        : undefined,
-    },
-    twitter: {
-      card: "summary_large_image",
+    }),
+    twitter: pageTwitter({
       title: article.title,
       description,
-      images: article.image_url ? [article.image_url] : undefined,
-    },
+      images: article.image_url ? [absoluteUrl(article.image_url)] : undefined,
+    }),
   };
 }
 
@@ -75,37 +102,61 @@ export default async function BlogPostPage({ params }) {
     : [];
   const publishedLabel = formatArticleDate(article.published_at);
   const minutes = readingMinutes(article.content_text);
+  const url = absoluteUrl(`/blog/${article.slug}`);
+  const publishedIso = article.published_at || null;
+  const modifiedIso = article.updated_at || article.published_at || null;
+  const imageUrl = article.image_url ? absoluteUrl(article.image_url) : null;
+  const seoKeywords = Array.isArray(article.seo_keywords)
+    ? article.seo_keywords.filter(Boolean)
+    : [];
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Article",
-    headline: article.title,
-    description: article.excerpt || article.seo_description || undefined,
-    inLanguage: "ar",
-    datePublished: article.published_at,
-    dateModified: article.updated_at || article.published_at,
-    mainEntityOfPage: `${SITE_URL}/blog/${article.slug}`,
-    articleSection: article.category || undefined,
-    keywords: Array.isArray(article.seo_keywords)
-      ? article.seo_keywords.filter(Boolean).join(", ")
-      : undefined,
-    image: article.image_url ? [article.image_url] : undefined,
-    author: { "@type": "Organization", name: "MediSwitch", url: SITE_URL },
-    publisher: {
-      "@type": "Organization",
-      name: "MediSwitch",
-      logo: { "@type": "ImageObject", url: `${SITE_URL}/icon-512.png` },
-    },
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": `${url}#article`,
+        headline: article.title,
+        description: article.excerpt || article.seo_description || undefined,
+        inLanguage: "ar",
+        ...(publishedIso ? { datePublished: publishedIso } : {}),
+        ...(modifiedIso ? { dateModified: modifiedIso } : {}),
+        mainEntityOfPage: { "@id": `${url}#webpage` },
+        isPartOf: { "@id": WEBSITE_ID },
+        articleSection: article.category || undefined,
+        keywords: seoKeywords.length ? seoKeywords.join(", ") : undefined,
+        image: imageUrl ? [imageUrl] : undefined,
+        url,
+        author: { "@id": ORGANIZATION_ID },
+        publisher: { "@id": ORGANIZATION_ID },
+      },
+      {
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: article.title,
+        description: truncateText(
+          article.excerpt || article.seo_description || article.title,
+          300,
+        ),
+        inLanguage: "ar",
+        isPartOf: { "@id": WEBSITE_ID },
+        breadcrumb: { "@id": `${url}#breadcrumb` },
+        ...(publishedIso ? { datePublished: publishedIso } : {}),
+        ...(modifiedIso ? { dateModified: modifiedIso } : {}),
+        ...(imageUrl ? { primaryImageOfPage: { "@type": "ImageObject", url: imageUrl } } : {}),
+      },
+      breadcrumbJsonLd([
+        { name: "الرئيسية", path: "/" },
+        { name: "المدونة الطبية", path: "/blog" },
+        { name: article.title, path: `/blog/${article.slug}` },
+      ]),
+    ],
   };
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-        }}
-      />
+      <JsonLd data={jsonLd} />
       <AppHeader />
       <article className="article">
         <div className="crumb">

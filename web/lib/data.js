@@ -18,7 +18,11 @@ async function safe(path) {
  * real data.
  */
 export async function getHomeData() {
-  const home = await safe("/api/web/home");
+  const [home, popular] = await Promise.all([
+    safe("/api/web/home"),
+    safe("/api/web/popular?limit=12"),
+  ]);
+  const popularDrugs = Array.isArray(popular) ? popular : [];
 
   if (home && typeof home === "object") {
     const recent = Array.isArray(home.recent) && home.recent.length ? home.recent : fallback.recent || [];
@@ -44,6 +48,7 @@ export async function getHomeData() {
           ? Number(home.total_drugs)
           : fallback.total_drugs || 0,
       recent,
+      popular: popularDrugs,
       categories,
       highRisk,
       food,
@@ -55,6 +60,7 @@ export async function getHomeData() {
     todayUpdates: fallback.today_updates || 0,
     totalDrugs: fallback.total_drugs || 0,
     recent: fallback.recent || [],
+    popular: popularDrugs,
     categories: fallback.categories || [],
     highRisk: fallback.high_risk || [],
     food: fallback.food_interactions || [],
