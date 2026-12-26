@@ -24,6 +24,18 @@ function displayNameOf(drug) {
   return arabic || drug.trade_name;
 }
 
+// Core brand name without strength/pack tokens, e.g. "اوجمنتين 1جم 14 قرص" -> "اوجمنتين".
+function coreNameOf(name) {
+  const raw = String(name || "").trim();
+  if (!raw) return "";
+  const strengthAt = raw.search(/\s+[0-9٠-٩]/);
+  const core = (strengthAt > 0 ? raw.slice(0, strengthAt) : raw)
+    .replace(/\s+(?:حقن|امبولات|أمبولات|اقراص|أقراص|قرص|كبسولة|كبسولات|شراب|فوار|مرهم|كريم|بخاخ|نقط|لبوس|تحاميل)$/u, "")
+    .replace(/[\s\-–—/(]+$/g, "")
+    .trim();
+  return core.length >= 2 ? core : raw;
+}
+
 function cleanPrice(value) {
   const raw = String(value ?? "").replace(/,/g, "").trim();
   if (!raw) return null;
@@ -51,12 +63,24 @@ export async function generateMetadata({ params }) {
     }. المادة الفعالة: ${drug.active || "غير محددة"}. الشركة المنتجة: ${
       drug.company || "غير محددة"
     }. اعرف البدائل الأرخص بنفس المادة الفعالة وسعر الدواء القديم على MediSwitch.`;
+    const baseName = coreNameOf(name) || name;
     const keywords = [
       `سعر ${name}`,
+      `سعر دواء ${name}`,
       `سعر ${drug.trade_name} في مصر`,
       `سعر ${name} في مصر`,
       `سعر ${name} ${year}`,
+      baseName !== name ? `سعر دواء ${baseName}` : null,
+      `سعر دواء ${baseName} في مصر`,
+      `سعر دواء ${baseName} اليوم`,
+      baseName !== name ? `سعر ${baseName}` : null,
+      baseName !== name ? `سعر ${baseName} في مصر` : null,
+      baseName !== name ? `سعر ${baseName} اليوم` : null,
       `بدائل ${name}`,
+      `بديل ${name}`,
+      baseName !== name ? `بديل ${baseName}` : null,
+      baseName !== name ? `بدائل ${baseName}` : null,
+      `بديل دواء ${baseName}`,
       `بدائل ${drug.trade_name}`,
       `${name} سعر`,
       drug.trade_name,
@@ -132,6 +156,7 @@ export default async function DrugPage({ params }) {
   const price = formatPrice(drug.price);
   const arabic = drug.arabic_name && drug.arabic_name.trim() ? drug.arabic_name.trim() : "";
   const displayName = arabic || drug.trade_name;
+  const baseName = coreNameOf(displayName);
   const priceNum = cleanPrice(drug.price);
   const oldPriceNum = cleanPrice(drug.old_price);
   const lastmod = /^\d{4}-\d{2}-\d{2}/.test(String(drug.last_price_update || ""))
@@ -234,6 +259,7 @@ export default async function DrugPage({ params }) {
             : ""}
           {drug.active ? ` — المادة الفعالة: ${drug.active}` : ""}
           {drug.company ? ` — الشركة المنتجة: ${drug.company}` : ""}.{" "}
+          {baseName ? `إذا كنت تبحث عن سعر دواء ${baseName} أو بديل ${baseName}، ` : ""}
           {alternatives.length
             ? `نعرض ${alternatives.length} من أبرز البدائل المتاحة بنفس المادة الفعالة مرتبة حسب السعر لتقارن وتختار الأنسب.`
             : "تصفح بدائل الدواء المتاحة بنفس المادة الفعالة من خلال المنصة."}
