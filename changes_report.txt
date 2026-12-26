@@ -1,6 +1,6 @@
 ## MediSwitch Drug Update Report
 
-- **Run time:** 2026-12-26T17:11:05+00:00
+- **Run time:** 2026-12-26T19:11:05+00:00
 - **Mode:** `production`
 - **Latest-table rows:** 10
 - **Changed rows in table:** 10
@@ -8,7 +8,7 @@
 - **Failed pages:** 0
 - **Records before:** 34001
 - **New records:** 0
-- **Updated records:** 10 (real price changes: 0 | metadata enrichment only: 10)
+- **Updated records:** 10 (real price changes: 1 | metadata enrichment only: 9)
 - **Unchanged source records:** 0
 - **Records after:** 34001
 - **CSV/SQLite/D1 pipeline:** `applied`
@@ -19,13 +19,13 @@
 
 | Status | ID | Name | Local old price | New price | Local old previous price | New old price | Last update |
 |---|---:|---|---:|---:|---:|---:|---|
-| metadata-update | 28940 | Valsarcard comb 160/12.5mg 30 f.c. tabs / فالزاركارد كومب 160/12.5مجم 30 قرص | 63 | 63 | 0 | 0 | 2022-08-12 |
-| metadata-update | 8474 | Vonopravin 10 mg 28 f.c. tab / فونوبرافين 10مجم 28 قرص | 172 | 172 | 117 | 117 | 2024-11-16 |
-| metadata-update | 25514 | Pyraphol 6 ped. supp / بيرافول 6 اقماع رضع | 1.2 | 1.2 | 1 | 1 | 2026-12-22 |
-| metadata-update | 32604 | Calunited 30 tabs / كاليونايتد 30قرص | 135 | 135 | 120 | 120 | 2026-12-23 |
-| metadata-update | 3342 | Seezar d3 drops 10 ml / سيزار د3 نقط 10 مل | 85 | 85 | 0 | 0 | 2022-09-23 |
-| metadata-update | 12316 | Vinporal 5 mg 20 tab / فينبورال 5 مجم 20 قرص | 17 | 17 | 0 | 0 | 2022-05-09 |
-| metadata-update | 5621 | Glucose 10% (el nasr) i.v. inf. 500 ml / جلوكوز 10% 500 مل | 11.25 | 11.25 | 11 | 11 | 2026-12-21 |
-| metadata-update | 15815 | Carboplatin ebewe (450mg) vial / كاربوبلاتين 450مجم فيال | 340 | 340 | 0 | 0 | 2023-05-30 |
-| metadata-update | 21707 | Lepticure 100 mg 20 caps / ليبتيكيور 100مجم 20 كبسولة | 32 | 32 | 22 | 22 | 2025-01-17 |
-| metadata-update | 31347 | Siera intensive hair growth serum 100 ml / سييرا سيروم مركز لنمو للشعر 100 مل | 340 | 340 | 314 | 314 | 2026-12-22 |
+| metadata-update | 13169 | Predsol forte 15mg/5ml syrup 120ml / بريدسول فورت 15مجم/5مل شراب زجاجة 120 مل | 76 | 76 | 52 | 52 | 2024-09-26 |
+| metadata-update | 30732 | Jaundy 10 sachets / جويندي 10 اكياس | 50 | 50 | 0 | 0 | 2026-12-22 |
+| metadata-update | 28124 | Thionerv 300mg 20 tab / ثيونيرف 300 مجم 20 قرص | 80 | 80 | 58 | 58 | 2025-06-16 |
+| metadata-update | 4702 | Faroviga 25mg 20 f.c.tab / فاروفيجا 25مجم 20 قرص | 45 | 45 | 0 | 0 | 2023-05-04 |
+| metadata-update | 25867 | Renal s-n 12 sachet / رينال - اس فوار 12 كيس | 30 | 30 | 21 | 21 | 2024-07-28 |
+| metadata-update | 1208 | Aziwok 250mg 6 caps / ازيووك 250مجم 6 كبسولات | 45 | 45 | 0 | 0 | 2022-09-01 |
+| metadata-update | 11305 | Looby 16 lozenges / لوبي 60 قرص استحلاب | 30 | 30 | 0 | 0 | 2022-07-30 |
+| price-change | 27305 | Soranib 200mg 30 f.c. tabs.(illegal import) / سورانيب 200مجم 30 اقراص | 0 | 0 | 0 | 0 | 2022-07-09 |
+| metadata-update | 32322 | Megatron calcium 30 tabs / ميجاترون كالسيوم 30 قرص | 120 | 120 | 100 | 100 | 2026-12-23 |
+| metadata-update | 16491 | Clearogen foaming cleanser 125 ml (step 1) / كليروجين منظف ​​رغوي 125 مل | 308 | 308 | 0 | 0 | 2022-08-01 |
