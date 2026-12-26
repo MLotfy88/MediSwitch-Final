@@ -1,8 +1,11 @@
 import "./globals.css";
 import BottomNav from "../components/BottomNav";
-import { ADSENSE_CLIENT, AdSenseLoader } from "../components/AdSlot";
+import { AdConfigProvider } from "../components/AdConfigProvider";
+import { getAdConfig } from "../lib/adConfig";
+import { ADSENSE_CLIENT } from "../lib/adsense";
 
 export const runtime = "edge";
+export const dynamic = "force-dynamic";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://mediswitch-web.pages.dev";
 
@@ -49,7 +52,12 @@ try {
 } catch (e) {}
 `;
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  // Same switches the Flutter app reads from the admin dashboard: the AdSense
+  // script (Auto ads + manual units) only loads when ads and banners are on.
+  const adConfig = await getAdConfig();
+  const adsOn = Boolean(adConfig && adConfig.adsEnabled);
+
   return (
     <html lang="en" dir="ltr" className="dark" suppressHydrationWarning>
       <head>
@@ -60,13 +68,21 @@ export default function RootLayout({ children }) {
           rel="stylesheet"
         />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        <AdSenseLoader />
+        {adsOn ? (
+          <script
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
+            crossOrigin="anonymous"
+          />
+        ) : null}
       </head>
       <body>
-        <div className="app-shell">
-          <div className="app-body">{children}</div>
-          <BottomNav />
-        </div>
+        <AdConfigProvider config={adConfig}>
+          <div className="app-shell">
+            <div className="app-body">{children}</div>
+            <BottomNav />
+          </div>
+        </AdConfigProvider>
       </body>
     </html>
   );

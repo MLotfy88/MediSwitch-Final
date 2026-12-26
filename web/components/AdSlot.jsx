@@ -1,122 +1,101 @@
-import Script from "next/script";
-import { SparklesIcon } from "./Icons";
+"use client";
+
+import { useEffect } from "react";
+import { useAdConfig } from "./AdConfigProvider";
 
 /**
- * Ad slots matching the app's AdConfigProvider placements (dense layout — the
- * data is offered for free, so generous ad coverage is intentional):
+ * Real AdSense ad unit — the site never draws its own placeholder/card.
+ * Google renders the ad creative (real or test) inside the <ins> element.
  *
- * homeTop | homeMid | homeBottom
- * searchTop | betweenSearchResults | searchBottom
- * drugDetailsTop | betweenAlternatives | drugDetailsBottom
- * blogListTop | blogListBottom
- * articleTop | articleBottom
- * faqTop | faqBottom
- * toolTop | toolBottom
+ * Slots match the app's AdConfigProvider placements:
+ *   homeTop | homeMid | homeBottom
+ *   searchTop | betweenSearchResults | searchBottom
+ *   drugDetailsTop | betweenAlternatives | drugDetailsBottom
+ *   blogListTop | blogListBottom
+ *   articleTop | articleBottom
+ *   faqTop | faqBottom
+ *   toolTop | toolBottom
  *
- * AdSense unit IDs come from env (one per placement). Until they are set (or
- * while NEXT_PUBLIC_ADSENSE_TEST_MODE !== "0"), a clearly visible test banner
- * is rendered so every placement can be reviewed on the live site.
+ * A unit only renders when:
+ *   1. The admin dashboard has ads on (`ads_master_enabled` + `banner_enabled`)
+ *      — the AdSense script itself is also only loaded under the same switches.
+ *   2. The placement's dashboard switch (`ad_placement_*`) is on, for the
+ *      placements the app also has.
+ *   3. A real AdSense slot ID (NEXT_PUBLIC_ADSENSE_SLOT_*) is configured.
+ *
+ * Without slot IDs the page relies on AdSense Auto ads / Google's AdSense
+ * preview, which need no markup from us. When the dashboard's test mode
+ * (`banner_test_mode`) is on, manual units request Google test ads via
+ * `data-adtest="on"` — real ad panels labelled as tests by Google.
  */
 
-const PLACEMENT_SLOT_ENV = {
-  homeTop: "NEXT_PUBLIC_ADSENSE_SLOT_HOME_TOP",
-  homeMid: "NEXT_PUBLIC_ADSENSE_SLOT_HOME_MID",
-  homeBottom: "NEXT_PUBLIC_ADSENSE_SLOT_HOME",
-  searchTop: "NEXT_PUBLIC_ADSENSE_SLOT_SEARCH_TOP",
-  searchBottom: "NEXT_PUBLIC_ADSENSE_SLOT_SEARCH",
-  betweenSearchResults: "NEXT_PUBLIC_ADSENSE_SLOT_BETWEEN_RESULTS",
-  drugDetailsTop: "NEXT_PUBLIC_ADSENSE_SLOT_DETAILS_TOP",
-  drugDetailsBottom: "NEXT_PUBLIC_ADSENSE_SLOT_DETAILS",
-  betweenAlternatives: "NEXT_PUBLIC_ADSENSE_SLOT_BETWEEN_ALTERNATIVES",
-  blogListTop: "NEXT_PUBLIC_ADSENSE_SLOT_BLOG_LIST_TOP",
-  blogListBottom: "NEXT_PUBLIC_ADSENSE_SLOT_BLOG_LIST_BOTTOM",
-  articleTop: "NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE_TOP",
-  articleBottom: "NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE_BOTTOM",
-  faqTop: "NEXT_PUBLIC_ADSENSE_SLOT_FAQ_TOP",
-  faqBottom: "NEXT_PUBLIC_ADSENSE_SLOT_FAQ_BOTTOM",
-  toolTop: "NEXT_PUBLIC_ADSENSE_SLOT_TOOL_TOP",
-  toolBottom: "NEXT_PUBLIC_ADSENSE_SLOT_TOOL_BOTTOM",
+// Direct process.env.NEXT_PUBLIC_* references so Next can inline them in the
+// client bundle.
+const PLACEMENT_SLOT = {
+  homeTop: process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOME_TOP,
+  homeMid: process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOME_MID,
+  homeBottom: process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOME,
+  searchTop: process.env.NEXT_PUBLIC_ADSENSE_SLOT_SEARCH_TOP,
+  searchBottom: process.env.NEXT_PUBLIC_ADSENSE_SLOT_SEARCH,
+  betweenSearchResults: process.env.NEXT_PUBLIC_ADSENSE_SLOT_BETWEEN_RESULTS,
+  drugDetailsTop: process.env.NEXT_PUBLIC_ADSENSE_SLOT_DETAILS_TOP,
+  drugDetailsBottom: process.env.NEXT_PUBLIC_ADSENSE_SLOT_DETAILS,
+  betweenAlternatives: process.env.NEXT_PUBLIC_ADSENSE_SLOT_BETWEEN_ALTERNATIVES,
+  blogListTop: process.env.NEXT_PUBLIC_ADSENSE_SLOT_BLOG_LIST_TOP,
+  blogListBottom: process.env.NEXT_PUBLIC_ADSENSE_SLOT_BLOG_LIST_BOTTOM,
+  articleTop: process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE_TOP,
+  articleBottom: process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE_BOTTOM,
+  faqTop: process.env.NEXT_PUBLIC_ADSENSE_SLOT_FAQ_TOP,
+  faqBottom: process.env.NEXT_PUBLIC_ADSENSE_SLOT_FAQ_BOTTOM,
+  toolTop: process.env.NEXT_PUBLIC_ADSENSE_SLOT_TOOL_TOP,
+  toolBottom: process.env.NEXT_PUBLIC_ADSENSE_SLOT_TOOL_BOTTOM,
 };
 
-const PLACEMENT_LABEL_AR = {
-  homeTop: "أعلى الصفحة الرئيسية",
-  homeMid: "منتصف الصفحة الرئيسية",
-  homeBottom: "أسفل الصفحة الرئيسية",
-  searchTop: "أعلى نتائج البحث",
-  searchBottom: "أسفل نتائج البحث",
-  betweenSearchResults: "بين نتائج البحث",
-  drugDetailsTop: "أعلى صفحة الدواء",
-  drugDetailsBottom: "أسفل صفحة الدواء",
-  betweenAlternatives: "بين البدائل",
-  blogListTop: "أعلى قائمة المقالات",
-  blogListBottom: "أسفل قائمة المقالات",
-  articleTop: "أعلى المقال",
-  articleBottom: "أسفل المقال",
-  faqTop: "أعلى الأسئلة الشائعة",
-  faqBottom: "أسفل الأسئلة الشائعة",
-  toolTop: "أعلى الأداة",
-  toolBottom: "أسفل الأداة",
+// Same placement mapping as the Flutter app (both search banners share
+// search_bottom; web tools mirror other_bottom).
+const PLACEMENT_FLAG = {
+  homeTop: "home_top",
+  homeMid: "home_mid",
+  homeBottom: "home_bottom",
+  searchTop: "search_bottom",
+  searchBottom: "search_bottom",
+  drugDetailsTop: "drug_details_top",
+  drugDetailsBottom: "drug_details_bottom",
+  betweenSearchResults: "between_search_results",
+  betweenAlternatives: "between_alternatives",
+  toolTop: "other_bottom",
+  toolBottom: "other_bottom",
 };
 
-export const ADSENSE_CLIENT =
+const ADSENSE_CLIENT =
   process.env.NEXT_PUBLIC_ADSENSE_CLIENT || "ca-pub-9205645408617227";
 
-export function AdSenseLoader() {
-  return (
-    <script
-      async
-      src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
-      crossOrigin="anonymous"
-    />
-  );
+function placementAllowed(config, placement) {
+  if (!config || !config.adsEnabled) return false;
+  const flag = PLACEMENT_FLAG[placement];
+  if (!flag) return true; // web-only placements (blog / FAQ / article)
+  return config.placements ? config.placements[flag] !== false : true;
 }
 
-export default function AdSlot({ placement, format = "auto", label = "Advertisement", showFallback = false }) {
-  const client = ADSENSE_CLIENT;
-  const slotEnv = PLACEMENT_SLOT_ENV[placement];
-  const slot = slotEnv ? process.env[slotEnv] : null;
-  // Test mode: while AdSense is not configured (or explicitly enabled via
-  // NEXT_PUBLIC_ADSENSE_TEST_MODE=1), render a visible test banner so every
-  // placement can be reviewed on the live site. Set the env to "0" to hide
-  // the test banners completely.
-  const testMode = process.env.NEXT_PUBLIC_ADSENSE_TEST_MODE !== "0";
-  const placementLabel = PLACEMENT_LABEL_AR[placement] || placement;
+export default function AdSlot({
+  placement,
+  format = "auto",
+  label = "Advertisement",
+}) {
+  const config = useAdConfig();
+  const slot = PLACEMENT_SLOT[placement];
+  const show = Boolean(
+    ADSENSE_CLIENT && slot && placementAllowed(config, placement),
+  );
 
-  if (!client || !slot) {
-    if (!showFallback && !testMode) return null;
-    return (
-      <div
-        className="slot-preview"
-        data-preview-slot="true"
-        data-placement={placement}
-        role="complementary"
-        aria-label={`مساحة إعلانية تجريبية: ${placementLabel}`}
-      >
-        <div className="preview-banner">
-          <div className="preview-top">
-            <span className="preview-badge">
-              <SparklesIcon size={12} />
-              إعلان تجريبي · TEST AD
-            </span>
-            <span className="preview-placement" dir="ltr">
-              {placement}
-            </span>
-          </div>
-          <div className="preview-main">
-            <span className="preview-icon" aria-hidden="true">
-              <SparklesIcon size={22} />
-            </span>
-            <span className="preview-copy">
-              <strong>{placementLabel}</strong>
-              <span>
-                مساحة مخصصة لإعلانات Google AdSense — ستظهر هنا إعلانات حقيقية بعد الموافقة على الحساب
-              </span>
-            </span>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (!show) return;
+    try {
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    } catch {}
+  }, [show, placement]);
+
+  if (!show) return null;
 
   return (
     <div className="ad-slot">
@@ -124,14 +103,12 @@ export default function AdSlot({ placement, format = "auto", label = "Advertisem
       <ins
         className="adsbygoogle"
         style={{ display: "block" }}
-        data-ad-client={client}
+        data-ad-client={ADSENSE_CLIENT}
         data-ad-slot={slot}
         data-ad-format={format}
         data-full-width-responsive="true"
+        data-adtest={config.testMode ? "on" : undefined}
       />
-      <Script id={`ad-${placement}`} strategy="afterInteractive">
-        {`(adsbygoogle = window.adsbygoogle || []).push({});`}
-      </Script>
     </div>
   );
 }

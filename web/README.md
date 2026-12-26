@@ -34,6 +34,6 @@ npx wrangler pages deploy .vercel/output/static --project-name mediswitch-web
 - `NEXT_PUBLIC_API_BASE` = https://mediswitch-api.m-m-lotfy-88.workers.dev
 - `NEXT_PUBLIC_SITE_URL` = دومين الموقع النهائي
 - `NEXT_PUBLIC_ADSENSE_CLIENT` = ca-pub-9205645408617227 (افتراضي داخل الكود؛ يمكن تجاوزه من إعدادات Pages)
-- `NEXT_PUBLIC_ADSENSE_SLOT_*` = أرقام الوحدات الإعلانية من AdSense (اختياري — بدونها تعمل الإعلانات التلقائية Auto ads وتظهر لافتات تجريبية في الأماكن المحجوزة)
-- `NEXT_PUBLIC_ADSENSE_TEST_MODE` = `0` لإخفاء اللافتات التجريبية
+- `NEXT_PUBLIC_ADSENSE_SLOT_*` = أرقام الوحدات الإعلانية من AdSense (اختياري — بدونها تعمل الإعلانات التلقائية Auto ads وإعلانات المعاينة من Google فقط، ولا يرسم الموقع أي كروت أو مساحات إعلانية من عنده)
+- **إعدادات الإعلانات تُقرأ من نفس لوحة تحكم التطبيق** (`/api/config`): سكربت AdSense لا يُحمَّل أصلًا إلا لو `ads_master_enabled=true` و `banner_enabled=true`، والوحدات اليدوية تحترم مفاتيح `ad_placement_*`. لو الإعلانات متقفلة من اللوحة، الويب يختفي منه الإعلان خلال ثوانٍ (كاش 15 ثانية على الحافة). ولو `banner_test_mode=true` تُطلب إعلانات Google التجريبية للوحدات اليدوية عبر `data-adtest="on"` (تظهر كلوحة إعلان حقيقية من Google).
 - `web/public/ads.txt` يحتوي على ناشر AdSense `pub-9205645408617227`
