@@ -1,6 +1,6 @@
 ## MediSwitch Drug Update Report
 
-- **Run time:** 2026-12-26T03:08:48+00:00
+- **Run time:** 2026-12-26T05:09:04+00:00
 - **Mode:** `production`
 - **Latest-table rows:** 10
 - **Changed rows in table:** 10
@@ -19,13 +19,13 @@
 
 | Status | ID | Name | Local old price | New price | Local old previous price | New old price | Last update |
 |---|---:|---|---:|---:|---:|---:|---|
-| metadata-update | 1882 | Prevaxinal 5mg 30 f.c. tabs / بريفاكسينال 5مجم 30 قرص | 268.5 | 268.5 | 269 | 269 | 2026-12-21 |
-| metadata-update | 31071 | Panthydex cream 40 gm / بانثيديكس كريم 40 جم | 24 | 24 | 0 | 0 | 2026-12-22 |
-| metadata-update | 33113 | Logipact hair repair serum 50 ml / لوجيباكت هير ريبير سيروم 50 مل | 255 | 255 | 225 | 225 | 2025-07-04 |
-| metadata-update | 13434 | Actolind gel 30 ml / اكتوليند جل 30 مل | 270 | 270 | 0 | 0 | 2022-07-31 |
-| metadata-update | 19030 | Fexostadine 60 mg 20 tabs / فيكسوستادين 60 مجم 20 قرص | 12 | 12 | 0 | 0 | 2022-12-05 |
+| metadata-update | 23026 | Moxifl 400 mg 5 f.c. tabs / موكسيفل 400مجم 5 قرص | 54 | 54 | 0 | 0 | 2022-07-09 |
+| metadata-update | 31070 | Panthydex cream 20 gm / بانثيديكس كريم 20 جم | 16 | 16 | 0 | 0 | 2026-12-22 |
+| metadata-update | 4703 | Safedalfa 0.5 mcg 30 caps / سافيدالفا 0.5 ميكروجرام 30 كبسولة | 85.5 | 85.5 | 86 | 86 | 2026-12-21 |
+| metadata-update | 4017 | Effox 20mg 20 tab / ايفوكس 20مجم 20 قرص | 10 | 10 | 0 | 0 | 2022-12-04 |
+| metadata-update | 24928 | Cervetolka 250mg/5ml oral susp 60 ml / سيرفيتولكا 250مجم/5مل معلق بالفم 60 مل | 180 | 180 | 150 | 150 | 2026-02-16 |
+| metadata-update | 9439 | Osteonate 70mg 4 tab / اوستيونات 70مجم 4 اقراص | 40 | 40 | 0 | 0 | 2023-03-10 |
+| metadata-update | 14759 | Avilac 10 sachets / افيلاك 10 اكياس | 120 | 120 | 36 | 36 | 2025-08-07 |
+| metadata-update | 4880 | Win cystine 90 tabs / وين سيستين 90 قرص | 850 | 850 | 0 | 0 | 2026-12-21 |
 | metadata-update | 14771 | Avivavasc 10/160mg 28 f.c. tab / افيفافاسك 10/160مجم 28 قرص | 140 | 140 | 100 | 100 | 2024-08-13 |
-| metadata-update | 16833 | Cosantox 30 f.c. tabs / كوزانتوكس 30 قرص | 225 | 225 | 60 | 60 | 2023-10-22 |
-| metadata-update | 2996 | Xeracent skin moisturizing ointment 50 ml / زيارسنت مرهم ترطيب البشرة 50 مل | 150 | 150 | 0 | 0 | 2026-12-21 |
-| metadata-update | 26432 | Sabotaz 0.1 % top. gel 15 gm / سابوتاز 0.1% جل 15جم | 20 | 20 | 0 | 0 | 2022-07-12 |
-| metadata-update | 25607 | Rabezole 10mg 7 enteric coated tab / رابيبرازول 10مجم 7 اقراص | 12 | 12 | 0 | 0 | 2022-12-08 |
+| metadata-update | 7677 | Magnabiotic 625mg 8 tab / ماجنابيوتك 625 مجم 8 قرص | 37 | 37 | 0 | 0 | 2022-12-06 |
