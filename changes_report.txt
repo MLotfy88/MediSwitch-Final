@@ -1,6 +1,6 @@
 ## MediSwitch Drug Update Report
 
-- **Run time:** 2026-12-26T05:09:04+00:00
+- **Run time:** 2026-12-26T07:09:18+00:00
 - **Mode:** `production`
 - **Latest-table rows:** 10
 - **Changed rows in table:** 10
@@ -19,13 +19,13 @@
 
 | Status | ID | Name | Local old price | New price | Local old previous price | New old price | Last update |
 |---|---:|---|---:|---:|---:|---:|---|
-| metadata-update | 23026 | Moxifl 400 mg 5 f.c. tabs / موكسيفل 400مجم 5 قرص | 54 | 54 | 0 | 0 | 2022-07-09 |
-| metadata-update | 31070 | Panthydex cream 20 gm / بانثيديكس كريم 20 جم | 16 | 16 | 0 | 0 | 2026-12-22 |
-| metadata-update | 4703 | Safedalfa 0.5 mcg 30 caps / سافيدالفا 0.5 ميكروجرام 30 كبسولة | 85.5 | 85.5 | 86 | 86 | 2026-12-21 |
-| metadata-update | 4017 | Effox 20mg 20 tab / ايفوكس 20مجم 20 قرص | 10 | 10 | 0 | 0 | 2022-12-04 |
-| metadata-update | 24928 | Cervetolka 250mg/5ml oral susp 60 ml / سيرفيتولكا 250مجم/5مل معلق بالفم 60 مل | 180 | 180 | 150 | 150 | 2026-02-16 |
-| metadata-update | 9439 | Osteonate 70mg 4 tab / اوستيونات 70مجم 4 اقراص | 40 | 40 | 0 | 0 | 2023-03-10 |
-| metadata-update | 14759 | Avilac 10 sachets / افيلاك 10 اكياس | 120 | 120 | 36 | 36 | 2025-08-07 |
-| metadata-update | 4880 | Win cystine 90 tabs / وين سيستين 90 قرص | 850 | 850 | 0 | 0 | 2026-12-21 |
-| metadata-update | 14771 | Avivavasc 10/160mg 28 f.c. tab / افيفافاسك 10/160مجم 28 قرص | 140 | 140 | 100 | 100 | 2024-08-13 |
-| metadata-update | 7677 | Magnabiotic 625mg 8 tab / ماجنابيوتك 625 مجم 8 قرص | 37 | 37 | 0 | 0 | 2022-12-06 |
+| metadata-update | 26981 | Silver seas syrup 120 ml / سيلفر سيز شراب 120 مل | 210 | 210 | 110 | 110 | 2026-12-22 |
+| metadata-update | 33007 | Irovast 45 mg 30 f.c. tabs / ايروفاست 45 مجم 30 قرص | 200 | 200 | 185 | 185 | 2026-12-23 |
+| metadata-update | 19873 | Globexor 150 mg 14 caps / جلوبيكسور 150مجم 14 كبسولة | 60 | 60 | 0 | 0 | 2022-07-12 |
+| metadata-update | 25827 | Relactagel vag. gel 7 tubes / ريلاكتاجيل جل مهبلي 7 انبوبة | 125 | 125 | 0 | 0 | 2022-04-10 |
+| metadata-update | 32360 | Aerotropa nebulizer soln. 10 amp. 2.5ml / ايروتروبا نيبوليزر سولن .10 امبول.2.5 مل | 65 | 65 | 45 | 45 | 2024-12-03 |
+| metadata-update | 762 | Activated blackseed 1000mg 30 capsules / اكتفيتد بلاك سيد 1000 مجم 30 كبسولة | 230 | 230 | 0 | 0 | 2026-02-26 |
+| metadata-update | 5673 | Tiratam 500mg/5ml iv 5 ampoules / تيراتام 500مجم/5مل 5 حقن وريد امبولات | 155 | 155 | 0 | 0 | 2026-12-21 |
+| metadata-update | 2581 | Hothyvy- l 120 ml syrup / هوثيفي- ال 120 مل شراب | 50 | 50 | 48 | 48 | 2024-11-19 |
+| metadata-update | 32557 | Biski krem biscuit with milk 75 gm / بيسكي كريم بسكويت باللبن 75 جم | 17 | 17 | 0 | 0 | 2026-12-21 |
+| metadata-update | 30395 | Denton mouth wash 300 ml / دينتون غسول للفم 300 مل | 50 | 50 | 0 | 0 | 2026-12-22 |
