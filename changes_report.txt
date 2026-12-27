@@ -1,6 +1,6 @@
 ## MediSwitch Drug Update Report
 
-- **Run time:** 2026-12-26T23:12:01+00:00
+- **Run time:** 2026-12-27T01:12:21+00:00
 - **Mode:** `production`
 - **Latest-table rows:** 10
 - **Changed rows in table:** 10
@@ -8,7 +8,7 @@
 - **Failed pages:** 0
 - **Records before:** 34001
 - **New records:** 0
-- **Updated records:** 10 (real price changes: 0 | metadata enrichment only: 10)
+- **Updated records:** 10 (real price changes: 1 | metadata enrichment only: 9)
 - **Unchanged source records:** 0
 - **Records after:** 34001
 - **CSV/SQLite/D1 pipeline:** `applied`
@@ -19,13 +19,13 @@
 
 | Status | ID | Name | Local old price | New price | Local old previous price | New old price | Last update |
 |---|---:|---|---:|---:|---:|---:|---|
-| metadata-update | 26433 | D.dep 10.000 i.u. 30 caps / دي.ديب 10.000 وحدة دولية 30 كبسولة | 300 | 300 | 250 | 250 | 2024-02-03 |
-| metadata-update | 21709 | Lepticure 400 mg 10 caps / ليبتيكيور 400مجم 10كبسولة | 52 | 52 | 39.5 | 39.5 | 2025-11-11 |
-| metadata-update | 4382 | Onetoly intimate wash 250 ml / اونيتولي غسول للسيدات 250 مل | 85 | 85 | 0 | 0 | 2025-06-17 |
-| metadata-update | 9189 | Olapex 5 mg 30 f.c.tabs / اولابكس 5مجم 30 قرص | 160 | 160 | 0 | 0 | 2022-12-07 |
-| metadata-update | 5932 | Hamelis 5.35gm/100gm cream 20 gm / هاميليس 20جرام كريم | 8 | 8 | 0 | 0 | 2022-12-05 |
-| metadata-update | 16964 | Cusimolol 0.5% ophth. drops 5 ml / كوزيمولول 0.5% قطرة 5 مل | 10.5 | 10.5 | 11 | 11 | 2026-12-22 |
-| metadata-update | 4354 | Novapantolix 40 mg 14 del. rel. tabs / نوفابانتوليكس 40 مجم 14 قرص | 86 | 86 | 0 | 0 | 2025-06-17 |
-| metadata-update | 6338 | Be well iron 60 capsule / بي ويل ايرون 60 كبسولة | 180 | 180 | 140 | 140 | 2026-12-21 |
-| metadata-update | 22926 | Monokast 20mg 20 f.c.tab / مونوكاست 20مجم 20 اقراص | 28.8 | 28.8 | 29 | 29 | 2026-12-22 |
-| metadata-update | 419 | Alpecin caffeine liquid 200 ml / البيسين كافيين سائل لتقوية الشعر 200 مل | 150 | 150 | 0 | 0 | 2022-12-01 |
+| metadata-update | 31611 | Weedobon baby cream 100 gm / ويدوبون كريم 100 جم | 55 | 55 | 0 | 0 | 2026-12-23 |
+| metadata-update | 22309 | Marnys creamy honey with propolis 200 gm / مارنيز عسل مع بروبوليس 200جم | 130 | 130 | 0 | 0 | 2022-07-24 |
+| metadata-update | 2749 | Clerovate 0.05% cream 25 gm / كليروفات كريم 25مجم | 10.25 | 10.25 | 10 | 10 | 2026-12-21 |
+| metadata-update | 14982 | Colifly 1000 mg 30 tabs / كوليفلاي 1000 مجم 30 قرص | 750 | 750 | 90 | 90 | 2026-12-22 |
+| metadata-update | 7917 | Meloxicam 15mg/2ml 3 amp / ميلوكسيكام 15مجم/2مل 3 امبولات | 39 | 39 | 27 | 27 | 2025-08-29 |
+| metadata-update | 24244 | Orelox 8mg/ml oral susp / اوريلوكس 8مجم/مل معلق بالفم | 32 | 32 | 0 | 0 | 2022-06-18 |
+| price-change | 8575 | Quickrelevia gel 60 gm / كويكرليفيا جل 60 جم | 1 | 180 | 0 | 1 | 2026-12-27 |
+| metadata-update | 23416 | Nerhasilda 25 mg 16 orodispersible films / نيرهاسيلدا 25مجم 16 فيلم | 88 | 88 | 48 | 48 | 2023-10-15 |
+| metadata-update | 16241 | New well turmeric & ginger 30 capsules / نيو ويل ترمريك وجنجر بالكركم والزنجبيل 30 كبسولة | 135 | 135 | 0 | 0 | 2024-05-23 |
+| metadata-update | 7476 | Rivesko 10 mg 30 film coated tablets / ريفيسكو 10 مجم 30 قرص | 315 | 315 | 0 | 0 | 2026-12-21 |
