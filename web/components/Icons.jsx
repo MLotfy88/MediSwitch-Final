@@ -476,3 +476,51 @@ export function CategoryIcon({ name, size = 22 }) {
   const Cmp = CATEGORY_ICONS[name] || StethoscopeIcon;
   return <Cmp size={size} />;
 }
+
+export function BuildingIcon({ size = 18 }) {
+  return (
+    <Svg size={size}>
+      <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
+      <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" />
+      <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
+      <path d="M10 6h4M10 10h4M10 14h4M10 18h4" />
+    </Svg>
+  );
+}
+
+export function ShareIcon({ size = 18 }) {
+  return (
+    <Svg size={size}>
+      <circle cx="18" cy="5" r="3" />
+      <circle cx="6" cy="12" r="3" />
+      <circle cx="18" cy="19" r="3" />
+      <path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98" />
+    </Svg>
+  );
+}
+
+export function TagIcon({ size = 16 }) {
+  return (
+    <Svg size={size}>
+      <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
+      <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />
+    </Svg>
+  );
+}
+
+export function BarcodeIcon({ size = 16 }) {
+  return (
+    <Svg size={size}>
+      <path d="M3 5v14M8 5v14M12 5v14M17 5v14M21 5v14" />
+    </Svg>
+  );
+}
+
+export function CopyIcon({ size = 14 }) {
+  return (
+    <Svg size={size}>
+      <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+    </Svg>
+  );
+}
