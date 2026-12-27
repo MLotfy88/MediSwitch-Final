@@ -62,6 +62,34 @@ function errorResponse(message, status = 400) {
     });
 }
 
+// Serve hot GET endpoints from the edge Cache API so traffic bursts
+// (crawlers walking the 34k-drug sitemap, app launches) don't translate
+// into repeated full-table D1 scans — the free-tier D1 limit is rows READ,
+// so a cached endpoint costs zero D1 reads.
+async function cachedEndpoint(request, ttlSeconds, build) {
+    const cacheKey = new Request(request.url, { method: 'GET' });
+    try {
+        if (typeof caches !== 'undefined' && caches.default) {
+            const hit = await caches.default.match(cacheKey);
+            if (hit) return hit;
+        }
+    } catch (e) { }
+
+    const res = await build();
+    if (res.status !== 200) return res;
+
+    try {
+        if (typeof caches !== 'undefined' && caches.default) {
+            const headers = new Headers(res.headers);
+            headers.set('Cache-Control', `public, max-age=${ttlSeconds}`);
+            const storeable = new Response(await res.text(), { status: res.status, headers });
+            await caches.default.put(cacheKey, storeable.clone());
+            return storeable;
+        }
+    } catch (e) { }
+    return res;
+}
+
 // ==========================================
 // Main Export (ES Module)
 // ==========================================
@@ -91,8 +119,10 @@ export default {
             }
 
             // ========== STATS ==========
+            // ~170k rows scanned per uncached call (COUNTs over the drugs
+            // table); edge-cache it so repeated app launches don't rescan.
             if (path === '/api/stats' && method === 'GET') {
-                return handleStats(DB);
+                return cachedEndpoint(request, 600, () => handleStats(DB));
             }
 
             // ========== DOSAGES MANAGEMENT ==========
@@ -220,7 +250,10 @@ export default {
             if (path === '/api/web/popular' && method === 'GET') return handleWebPopular(DB, url);
             if (path.startsWith('/api/web/drug/') && method === 'GET') return handleWebDrug(DB, path);
             if (path === '/api/web/search' && method === 'GET') return handleWebSearch(DB, url);
-            if (path === '/api/web/sitemap-ids' && method === 'GET') return handleWebSitemapIds(DB);
+            if (path === '/api/web/sitemap-ids' && method === 'GET') {
+                // 34k-row full scan per call; edge-cache so sitemap refetches are cheap.
+                return cachedEndpoint(request, 21600, () => handleWebSitemapIds(DB));
+            }
             if (path === '/api/web/categories' && method === 'GET') return handleWebCategories(DB);
             if (path === '/api/web/high-risk' && method === 'GET') return handleWebHighRisk(INTERACTIONS_DB || DB, url);
             if (path === '/api/web/food-interactions' && method === 'GET') return handleWebFoodInteractions(INTERACTIONS_DB || DB, url);
@@ -917,7 +950,11 @@ async function handleSyncInteractions(request, DB) {
         let query = 'SELECT * FROM drug_interactions';
         const params = [];
         if (since > 0) {
-            query += " WHERE CAST(strftime('%s', updated_at, 'unixepoch') AS INTEGER) > ?";
+            // updated_at is an epoch INTEGER: a direct comparison lets an
+            // index serve incremental syncs. The old strftime() form forced a
+            // full 101k-row scan on every sync call (and its COUNT), silently
+            // burning the D1 free-tier read quota.
+            query += ' WHERE updated_at > ?';
             params.push(since);
         }
         query += ' ORDER BY id';
@@ -931,7 +968,7 @@ async function handleSyncInteractions(request, DB) {
         let countQuery = 'SELECT COUNT(*) as total FROM drug_interactions';
         const countParams = [];
         if (since > 0) {
-            countQuery += " WHERE CAST(strftime('%s', updated_at, 'unixepoch') AS INTEGER) > ?";
+            countQuery += ' WHERE updated_at > ?';
             countParams.push(since);
         }
         const countResult = await DB.prepare(countQuery).bind(...countParams).first();
@@ -998,14 +1035,20 @@ async function handleSyncMedIngredients(request, DB) {
     const offset = parseInt(url.searchParams.get('offset')) || 0;
 
     try {
+        if (since > 0) {
+            // The main-DB med_ingredients table has no updated_at column, so
+            // the old strftime() filter failed with "no such column" (HTTP
+            // 500) on EVERY incremental sync. Ingredient updates reach the app
+            // through the sync_version full-resync signal instead; incremental
+            // calls are a cheap no-op rather than an error.
+            return jsonResponse({
+                data: [],
+                total: 0,
+                currentTimestamp: Math.floor(Date.now() / 1000)
+            });
+        }
         let query = 'SELECT * FROM med_ingredients';
         const params = [];
-        if (since > 0) {
-            // med_ingredients might not have updated_at in all schemas, 
-            // but we add the check for consistency if it exists.
-            query += " WHERE CAST(strftime('%s', updated_at, 'unixepoch') AS INTEGER) > ?";
-            params.push(since);
-        }
         query += ' ORDER BY med_id';
         if (limit > 0) {
             query += ' LIMIT ? OFFSET ?';
@@ -1014,13 +1057,7 @@ async function handleSyncMedIngredients(request, DB) {
 
         const { results } = await DB.prepare(query).bind(...params).all();
 
-        let countQuery = 'SELECT COUNT(*) as total FROM med_ingredients';
-        const countParams = [];
-        if (since > 0) {
-            countQuery += " WHERE CAST(strftime('%s', updated_at, 'unixepoch') AS INTEGER) > ?";
-            countParams.push(since);
-        }
-        const countResult = await DB.prepare(countQuery).bind(...countParams).first();
+        const countResult = await DB.prepare('SELECT COUNT(*) as total FROM med_ingredients').first();
 
         return jsonResponse({
             data: results || [],

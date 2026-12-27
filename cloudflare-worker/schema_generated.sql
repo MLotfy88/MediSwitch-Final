@@ -64,3 +64,8 @@ CREATE TABLE home_summary (
         );
 
 
+
+-- Performance indexes (2026-12-27): the drug-page alternatives lookup
+-- (WHERE active = ? ORDER BY visits) scanned all 34k rows without these.
+CREATE INDEX IF NOT EXISTS idx_drugs_active ON drugs(active);
+CREATE INDEX IF NOT EXISTS idx_drugs_last_price_update ON drugs(last_price_update);

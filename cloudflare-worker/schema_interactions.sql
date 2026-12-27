@@ -34,3 +34,10 @@ CREATE INDEX idx_food_med_id ON food_interactions(med_id);
 CREATE INDEX idx_fi_covering ON food_interactions(ingredient, interaction);
 CREATE INDEX idx_fi_ingredient ON food_interactions(ingredient);
 
+
+-- Performance indexes (2026-12-27): incremental app syncs compare
+-- updated_at/created_at; without these indexes every sync call was a
+-- full-table scan (101k + 28k + 3k rows).
+CREATE INDEX IF NOT EXISTS idx_interactions_updated_at ON drug_interactions(updated_at);
+CREATE INDEX IF NOT EXISTS idx_disease_created_at ON disease_interactions(created_at);
+CREATE INDEX IF NOT EXISTS idx_food_created_at ON food_interactions(created_at);
