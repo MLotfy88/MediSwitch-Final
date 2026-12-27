@@ -231,7 +231,7 @@ export default {
             if (path === '/api/web/stats' && method === 'GET') return handleWebStats(DB);
 
             // Generic Interaction Lookup (Public - Hybrid Split)
-            if (path === '/api/interactions' && method === 'GET') return handleGetInteractions(request, INTERACTIONS_DB || DB);
+            if (path === '/api/interactions' && method === 'GET') return handleGetInteractions(request, INTERACTIONS_DB || DB, DB);
             if (path === '/api/notifications' && method === 'GET') return handleGetUserNotifications(request, DB);
             if (path === '/api/sponsored' && method === 'GET') return handleGetPublicSponsoredDrugs(DB);
 
@@ -1395,7 +1395,582 @@ async function handleUpdateConfig(request, DB) {
     }
 }
 
-async function handleGetInteractions(request, DB) {
+// ==========================================
+// Ingredient name matching (for /api/interactions?med_id=)
+// ==========================================
+// DwaPrices ingredient names (med_ingredients / drugs.active) use UK and
+// Egyptian spellings, salt forms, strengths and free text, while
+// drug_interactions (DDInter) uses lowercase US ingredient names, e.g.
+// "paracetamol" vs "acetaminophen", "vit b12" vs "cyanocobalamin",
+// "ciclosporin" vs "cyclosporine". buildInteractionCandidates() turns the
+// raw ingredient texts of one medicine into candidate DDInter ingredient
+// names; the SQL side matches them with json_each().
+
+// drugs.active placeholder values that carry no ingredient information.
+const INVALID_ACTIVE_RE = /^(none|null|nan|''|""|undefined|-|n\/a)$/i;
+
+const SALT_SUFFIXES = new Set([
+  'sodium', 'potassium', 'calcium', 'magnesium', 'zinc', 'lithium', 'aluminum', 'aluminium',
+  'hydrochloride', 'hcl', 'dihydrochloride', 'hydrobromide', 'hbr', 'methylbromide',
+  'sulfate', 'sulphate', 'bisulfate', 'bisulphate', 'hemisulfate', 'hyclate',
+  'citrate', 'tartrate', 'tartarate', 'bitartrate', 'fumarate', 'maleate', 'succinate', 'phosphate',
+  'acetate', 'bromide', 'chloride', 'hydrate', 'dihydrate', 'trihydrate', 'monohydrate', 'hemihydrate',
+  'sesquihydrate', 'heptahydrate', 'anhydrous', 'nitrate', 'gluconate', 'carbonate', 'bicarbonate',
+  'oxide', 'lactate', 'mesylate', 'besylate', 'tosylate', 'valerate', 'propionate', 'dipropionate',
+  'tromethamine', 'olamine', 'diolamine', 'acetonide', 'furoate', 'pamoate', 'embonate', 'estolate',
+  'glubionate', 'glucoheptonate', 'glycerophosphate', 'disodium', 'dipotassium', 'monosodium',
+  'cilexetil', 'medoxomil', 'diethylamine', 'epolamine', 'enanthate', 'oenanthate', 'undecanoate',
+  'cypionate', 'decanoate', 'phenylpropionate', 'isocaproate', 'hexanoate', 'hexahydrobenzoate',
+  'benzoate', 'aceponate', 'butyrate', 'liposomal', 'micronized', 'human', 'glycinate', 'bisglycinate',
+  'bisglycinat', 'bisglycinated', 'polymaltose', 'saccharate', 'protein', 'palmitate',
+]);
+
+// Plain mineral names -> the representative DDInter ingredient. Applied ONLY
+// when a raw piece is exactly the mineral word (never to salt-stripped
+// results), so 'sodium nitrate' does not become 'sodium chloride'.
+const PLAIN_MINERALS = {
+  calcium: ['calcium carbonate'],
+  zinc: ['zinc sulfate'],
+  magnesium: ['magnesium oxide'],
+  potassium: ['potassium chloride'],
+  sodium: ['sodium chloride'],
+  copper: ['copper gluconate'],
+  chromium: ['chromium picolinate'],
+};
+
+// DDInter ingredient bases that exist ONLY with a route qualifier. Route
+// qualifier variants are generated just for these, so a plain 'timolol' never
+// duplicates rows of 'timolol (ophthalmic)'.
+const ROUTE_QUALIFIER_BASES = new Set([
+  'abametapir', 'adapalene', 'alclometasone', 'azelaic acid', 'azelastine', 'benzocaine',
+  'benzoyl peroxide', 'brimonidine', 'brinzolamide', 'calcipotriol', 'carbamoylcholine',
+  'cinchocaine', 'clioquinol', 'clobetasol', 'clocortolone', 'cocaine', 'cyclopentolate',
+  'demecarium', 'desonide', 'desoximetasone', 'dienestrol', 'diflorasone', 'dinoprostone',
+  'dipivefrin', 'dorzolamide', 'echothiophate', 'econazole', 'fluocinonide', 'fluorometholone',
+  'flurandrenolide', 'halcinonide', 'hydroxyamphetamine', 'isoflurophate', 'levmetamfetamine',
+  'levobetaxolol', 'levobunolol', 'loteprednol', 'methyl aminolevulinate', 'methyl salicylate',
+  'metipranolol', 'naphazoline', 'nepafenac', 'octasulfur', 'olopatadine', 'oxybuprocaine',
+  'oxymetazoline', 'pimecrolimus', 'prednicarbate', 'proparacaine', 'propylhexedrine',
+  'retapamulin', 'salicylic acid', 'silver nitrate', 'silver sulfadiazine', 'suprofen',
+  'tazarotene', 'tetryzoline', 'trifarotene', 'tropicamide', 'ulobetasol', 'xylometazoline',
+]);
+const SALT_PHRASES = new Set([
+  'hydrogen maleate', 'hydrogen fumarate', 'l tartarate', 'l tartrate', 'sodium glycinate',
+  'sulfate anhydrous', 'sulphate anhydrous', 'sulfate heptahydrate', 'sulphate heptahydrate',
+]);
+
+const SYNONYMS = {
+  // UK / Egyptian names <-> US / DDInter names
+  paracetamol: ['acetaminophen'],
+  glibenclamide: ['glyburide'],
+  glyburide: ['glibenclamide'],
+  adrenaline: ['epinephrine'],
+  noradrenaline: ['norepinephrine'],
+  frusemide: ['furosemide'],
+  furosemide: ['frusemide'],
+  pethidine: ['meperidine'],
+  amoxycillin: ['amoxicillin'],
+  sulphamethoxazole: ['sulfamethoxazole'],
+  sulfamethoxazole: ['sulphamethoxazole'],
+  lignocaine: ['lidocaine'],
+  thyroxine: ['levothyroxine'],
+  oestradiol: ['estradiol'],
+  ethinyloestradiol: ['ethinylestradiol'],
+  isoproterenol: ['isoprenaline'],
+  metaproterenol: ['orciprenaline'],
+  bendrofluazide: ['bendroflumethiazide'],
+  chlorphenamine: ['chlorpheniramine'],
+  dicycloverine: ['dicyclomine'],
+  hydroxycarbamide: ['hydroxyurea'],
+  mitozantrone: ['mitoxantrone'],
+  mustine: ['mechlorethamine'],
+  acenocoumarol: ['nicoumalone'],
+  phenobarbitone: ['phenobarbital'],
+  quinalbarbitone: ['secobarbital'],
+  stilboestrol: ['diethylstilbestrol'],
+  thiopentone: ['thiopental'],
+  cefalexin: ['cephalexin'],
+  aciclovir: ['acyclovir'],
+  ciclosporin: ['cyclosporine'],
+  cyclosporin: ['cyclosporine'],
+  cyclosporine: ['ciclosporin'],
+  cephradine: ['cefradine'],
+  dimetindene: ['dimethindene'],
+  benzylpenicillin: ['penicillin g'],
+  'penicillin g': ['benzylpenicillin'],
+  'procaine benzylpenicillin': ['penicillin g procaine', 'procaine penicillin'],
+  'penicillin g procaine': ['procaine benzylpenicillin'],
+  cotrimoxazole: ['sulfamethoxazole', 'trimethoprim'],
+  'co-trimoxazole': ['sulfamethoxazole', 'trimethoprim'],
+  'co trimoxazole': ['sulfamethoxazole', 'trimethoprim'],
+  'sulfamethoxazole trimethoprim': ['sulfamethoxazole', 'trimethoprim'],
+  'trimethoprim sulfamethoxazole': ['sulfamethoxazole', 'trimethoprim'],
+  'sulphamethoxazole trimethoprim': ['sulfamethoxazole', 'trimethoprim'],
+  'trimethoprim sulphamethoxazole': ['sulfamethoxazole', 'trimethoprim'],
+  valproate: ['valproic acid'],
+  'valproate sodium': ['valproic acid'],
+  'sodium valproate': ['valproic acid'],
+  'valproate semisodium': ['valproic acid'],
+  divalproex: ['valproic acid'],
+  suxamethonium: ['succinylcholine'],
+  hyoscine: ['scopolamine'],
+  'hyoscine butylbromide': ['scopolamine'],
+  'hyoscin-n-butylbromid': ['scopolamine'],
+  'glyceryl trinitrate': ['nitroglycerin'],
+  rifampin: ['rifampicin'],
+  mesalazine: ['mesalamine'],
+  valaciclovir: ['valacyclovir'],
+  cephazolin: ['cefazolin'],
+  torsemide: ['torasemide'],
+  phenylepherine: ['phenylephrine'],
+  pramipexol: ['pramipexole'],
+  'follic acid': ['folic acid'],
+  'folic asid': ['folic acid'],
+  cupper: ['copper gluconate'],
+  terazocin: ['terazosin'],
+  biperidene: ['biperiden'],
+  digoxine: ['digoxin'],
+  orphenadrin: ['orphenadrine'],
+  glucosamin: ['glucosamine'],
+  caffein: ['caffeine'],
+  caffine: ['caffeine'],
+  'caster oil': ['castor oil'],
+  chamomil: ['chamomile'],
+  'ferrous fumerate': ['ferrous fumarate'],
+  melatonine: ['melatonin'],
+  iodin: ['iodine'],
+  progestrone: ['progesterone'],
+  selinium: ['selenium'],
+  trihexyphenidyle: ['trihexyphenidyl'],
+  tumeric: ['turmeric'],
+  somatropin: ['somatotropin'],
+  'cyanocobalamine': ['cyanocobalamin'],
+  'methylcobalamine': ['mecobalamin'],
+  methylcobalamin: ['mecobalamin'],
+  cobalamin: ['cyanocobalamin'],
+  'l-carnitine': ['levocarnitine'],
+  'l carnitine': ['levocarnitine'],
+  carnitine: ['levocarnitine'],
+  'l-arginine': ['arginine'],
+  'l arginine': ['arginine'],
+  'l-lysine': ['lysine'],
+  'l lysine': ['lysine'],
+  'l-methionine': ['methionine'],
+  'l methionine': ['methionine'],
+  'l-tryptophan': ['tryptophan'],
+  'l tryptophan': ['tryptophan'],
+  'n-acetylcysteine': ['acetylcysteine'],
+  'n acetyl cysteine': ['acetylcysteine'],
+  'n-acetyl cysteine': ['acetylcysteine'],
+  'n acetyle cystiene': ['acetylcysteine'],
+  'acetyl l-carnitine': ['acetylcarnitine'],
+  'acetyl-l-carnitine': ['acetylcarnitine'],
+  'acetyl l carnitine': ['acetylcarnitine'],
+  'l-methylfolate': ['levomefolic acid'],
+  'l methylfolate': ['levomefolic acid'],
+  'methylfolate': ['levomefolic acid'],
+  'methyl folate': ['levomefolic acid'],
+  'l-methyl folate': ['levomefolic acid'],
+  levomefolate: ['levomefolic acid'],
+  'levomefolate calcium': ['levomefolic acid (calcium)'],
+  'levomefolic acid calcium': ['levomefolic acid (calcium)'],
+  // vitamins, minerals, supplements
+  'vitamin c': ['ascorbic acid'],
+  'vit c': ['ascorbic acid'],
+  'vit-c': ['ascorbic acid'],
+  'vitc': ['ascorbic acid'],
+  'vit c.': ['ascorbic acid'],
+  ascorbate: ['ascorbic acid'],
+  'sodium ascorbate': ['ascorbic acid'],
+  'calcium ascorbate': ['ascorbic acid'],
+  c: ['ascorbic acid'],
+  'vitamin d3': ['cholecalciferol'],
+  'vit d3': ['cholecalciferol'],
+  'vit d 3': ['cholecalciferol'],
+  'vit-d3': ['cholecalciferol'],
+  vitd3: ['cholecalciferol'],
+  'vitamin d 3': ['cholecalciferol'],
+  colecalciferol: ['cholecalciferol'],
+  'vitamin d': ['cholecalciferol', 'ergocalciferol'],
+  'vit d': ['cholecalciferol', 'ergocalciferol'],
+  'vit-d': ['cholecalciferol', 'ergocalciferol'],
+  vitd: ['cholecalciferol', 'ergocalciferol'],
+  d3: ['cholecalciferol'],
+  'vitamin d2': ['ergocalciferol'],
+  'vit d2': ['ergocalciferol'],
+  vitd2: ['ergocalciferol'],
+  d2: ['ergocalciferol'],
+  d: ['cholecalciferol', 'ergocalciferol'],
+  'vitamin b12': ['cyanocobalamin'],
+  'vit b12': ['cyanocobalamin'],
+  'vit-b12': ['cyanocobalamin'],
+  vitb12: ['cyanocobalamin'],
+  b12: ['cyanocobalamin'],
+  'vitamin b6': ['pyridoxine'],
+  'vit b6': ['pyridoxine'],
+  'vit-b6': ['pyridoxine'],
+  vitb6: ['pyridoxine'],
+  b6: ['pyridoxine'],
+  'vitamin b3': ['niacin'],
+  'vit b3': ['niacin'],
+  vitb3: ['niacin'],
+  b3: ['niacin'],
+  'vitamin b9': ['folic acid'],
+  'vit b9': ['folic acid'],
+  vitb9: ['folic acid'],
+  b9: ['folic acid'],
+  folate: ['folic acid'],
+  a: ['vitamin a'],
+  polymyxin: ['polymyxin b'],
+  'aloe vera': ['aloe vera leaf'],
+  'vitamin b5': ['pantothenic acid'],
+  'vit b5': ['pantothenic acid'],
+  'vitamin b7': ['biotin'],
+  'vitamin h': ['biotin'],
+  'vit e': ['vitamin e'],
+  'vit-e': ['vitamin e'],
+  vite: ['vitamin e'],
+  e: ['vitamin e'],
+  tocopherol: ['vitamin e'],
+  'tocopheryl acetate': ['vitamin e'],
+  'dl-alpha tocopherol': ['vitamin e'],
+  'd-alpha tocopherol': ['vitamin e'],
+  'vit a': ['vitamin a'],
+  'vit-a': ['vitamin a'],
+  vita: ['vitamin a'],
+  retinol: ['vitamin a'],
+  niacinamide: ['nicotinamide'],
+  'nicotinamide riboside': ['nicotinamide'],
+  'omega 3': ['omega-3 fatty acids'],
+  'omega-3': ['omega-3 fatty acids'],
+  omega3: ['omega-3 fatty acids'],
+  'fish oil': ['omega-3 fatty acids'],
+  'thioctic acid': ['alpha lipoic acid'],
+  'alpha lipoic acid': ['thioctic acid'],
+  'aluminium hydroxide': ['aluminum hydroxide'],
+  'magnesium hydroxide': ['magnesium hydroxide'],
+  oestrogen: ['estrogen'],
+  oestrone: ['estrone'],
+  oestriol: ['estriol'],
+  sulphadiazine: ['sulfadiazine'],
+  sulphadoxine: ['sulfadoxine'],
+  'sodium cromoglycate': ['cromolyn sodium'],
+  alendronate: ['alendronic acid'],
+  'alendronate sodium': ['alendronic acid'],
+  'ethyl alcohol': ['ethanol'],
+  chondroitin: ['chondroitin sulfate'],
+  calcitonin: ['salmon calcitonin'],
+  liquorice: ['licorice'],
+  'ginko biloba': ['ginkgo biloba'],
+  ginkgo: ['ginkgo biloba'],
+  ginko: ['ginkgo biloba'],
+  glycerol: ['glycerin'],
+  glycerine: ['glycerin'],
+  'isosorbide-5-mononitrate': ['isosorbide mononitrate'],
+  'sodium bicarbonte': ['sodium bicarbonate'],
+  // iron preparations
+  'ferrous sulfate': ['ferrous sulfate anhydrous'],
+  'ferrous sulphate': ['ferrous sulfate anhydrous'],
+  'iron sulfate': ['ferrous sulfate anhydrous'],
+  'iron sulphate': ['ferrous sulfate anhydrous'],
+  'ferrous bisglycinate': ['iron'],
+  'ferrous bis glycinate': ['iron'],
+  'ferrous bisglycinat': ['iron'],
+  'ferrous bisglycinated': ['iron'],
+  'ferrous glycinate': ['iron'],
+  'iron bisglycinate': ['iron'],
+  'iron bis glycinate': ['iron'],
+  'iron bisglycinated': ['iron'],
+  'iron glycinate': ['iron'],
+  'iron polymaltose': ['iron'],
+  'iron saccharate': ['iron sucrose'],
+  'iron carboxymaltose': ['iron'],
+  'iron pyrophosphate': ['iron'],
+  'liposomal iron': ['iron'],
+  // common DDInter-specific spellings / forms
+  guaifenesin: ['guaiphenesin'],
+  'guaiphenesin': ['guaifenesin'],
+  tolterodine: ['tolterodine'],
+  'tolterodine l tartarate': ['tolterodine'],
+  'tolterodine tartrate': ['tolterodine'],
+  'insulin neutral human': ['insulin human (regular)'],
+  'insulin human neutral': ['insulin human (regular)'],
+  'insulin isophane protamine human': ['insulin human (isophane)'],
+  'insulin human isophane': ['insulin human (isophane)'],
+  'isophane insulin': ['insulin human (isophane)'],
+  'nph insulin': ['insulin human (isophane)'],
+  'insulin glargine human': ['insulin glargine'],
+  'insulin detemir human': ['insulin detemir'],
+  'insulin degludec human': ['insulin degludec'],
+  'insulin glulisine human': ['insulin glulisine'],
+  'insulin lispro human': ['insulin lispro'],
+  'insulin aspart human': ['insulin aspart'],
+  'insulin human': ['insulin human'],
+  'human insulin': ['insulin human'],
+  'regular insulin': ['insulin human (regular)'],
+  'soluble insulin': ['insulin human (regular)'],
+  'chorionic gonadotropin human': ['chorionic gonadotropin (human)'],
+  'human chorionic gonadotropin': ['chorionic gonadotropin (human)'],
+  hcg: ['chorionic gonadotropin (human)'],
+  'factor ix complex human': ['factor ix complex (human)'],
+  'factor xiii human': ['factor xiii (human)'],
+  'human immunoglobulin g': ['human immunoglobulin g (intravenous)', 'human immunoglobulin g (subcutaneous)'],
+  'immunoglobulin g': ['human immunoglobulin g (intravenous)'],
+  'ivig': ['human immunoglobulin g (intravenous)'],
+  'intravenous immunoglobulin': ['human immunoglobulin g (intravenous)'],
+  'icosapent ethyl': ['icosapent'],
+  'nicotinamide adenine dinucleotide': ['nicotinamide'],
+  'pyridoxine hci': ['pyridoxine'],
+  'activated charcoal': ['activated charcoal'],
+  'cholecalciferol potency': ['cholecalciferol'],
+  'folic acid as dfe': ['folic acid'],
+  'tacrolimus anhydrous': ['tacrolimus'],
+  'mycophenolate mofetil': ['mycophenolate mofetil'],
+  'sodium phosphate': ['sodium phosphate, monobasic'],
+  'potassium phosphate': ['monopotassium phosphate'],
+  'dipotassium phosphate': ['monopotassium phosphate'],
+  'magnesium glycinate': ['magnesium glycinate'],
+  'ferrous gluconate': ['ferrous gluconate'],
+  'iron gluconate': ['ferrous gluconate'],
+  'iron fumarate': ['ferrous fumarate'],
+  'ferrous fumarate': ['ferrous fumarate'],
+};
+
+const QUALIFIERS = ['topical', 'ophthalmic', 'nasal'];
+
+// Trailing plant-part / preparation words on herbal actives
+// ('chamomile extract', 'ginger oil', 'papaya leaf extract' ...).
+const BOTANICAL_PART_RE = /\s+(?:(?:dry|liquid|fluid|soft|root|leaf|flower|seed|fruit|bark|stem|aerial|whole)\s+)*(?:extract|ext|ex|oil|powder|root|roots|leaf|leaves|flower|flowers|seed|seeds|fruit|fruits|bark|tincture|oleoresin|buds?|berries|herb|sprouts?)$/;
+
+function normalizeRaw(raw) {
+  let s = String(raw || '').toLowerCase();
+  try {
+    if (s.normalize) s = s.normalize('NFKC');
+  } catch {}
+  s = s
+    .replace(/[\u2010-\u2015\u2212]/g, '-')
+    .replace(/[\u00a0\u2000-\u200b\u202f\u205f\u3000]/g, ' ')
+    .replace(/[\u0000-\u001f]/g, ' ')
+    .replace(/_/g, ' ')
+    .replace(/\bi\.\s*u\.?(?![a-z])/g, 'iu')
+    .replace(/(^|\s)([a-z])\s+(\d+)\b(?!\s*(?:mcg|mmg|mg|grams?|gm|g|ml|l|%|meq|mmol|cfu|iu|units?|u|su)(?![a-z]))/g, '$1$2$3')
+    .replace(/\.(?=\s|$)/g, ' , ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  // dots inside words/abbreviations act as separators (vit.e -> vit , e), but decimals stay intact
+  s = s.replace(/(^|[^\d])\.(?=[^\d]|$)/g, '$1 , ');
+  return s.replace(/\s+/g, ' ').trim();
+}
+
+const DOSE_RE = /(^|[^a-z0-9])\d+(?:[.,]\d+)?(?:\s*[*x\u00d7]\s*\d+(?:[.,]\d+)?)*\s*(?:mcg|mmg|mg|grams?|gm|g|ml|l|%|meq|mmol|cfu|iu|units?|u|su)(?![a-z])/g;
+
+function cleanPiece(piece) {
+  let s = String(piece || '');
+  s = s.replace(DOSE_RE, '$1 ');
+  s = s.replace(/[\u00d7*]/g, ' ');
+  s = s.replace(/\bas\s+dfe\b/g, ' ');
+  s = s.replace(/^\s*\d+(?:[.,]\d+)?(?:\s*[x]\s*\d+(?:[.,]\d+)?)*\s+/, '');
+  s = s.replace(/\bdfe\b/g, ' ');
+  s = s.replace(/^[\s,.;:/\\|&+=\-]+|[\s,.;:/\\|&+=\-]+$/g, '');
+  s = s.replace(/^as\s+/, '');
+  return s.replace(/\s+/g, ' ').trim();
+}
+
+function splitTop(text) {
+  // Treat strength expressions (e.g. 500 mg, 400 mcg) as separators too, so
+  // 'vit d 20 mg dha' yields 'vit d' and 'dha' instead of a merged name.
+  text = String(text || '').replace(DOSE_RE, ' , ');
+  // split separators outside parentheses first
+  const out = [];
+  let depth = 0;
+  let cur = '';
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '(') depth++;
+    else if (ch === ')' && depth > 0) depth--;
+    let sep = false;
+    if (depth === 0) {
+      if ('+,;/&|=:'.includes(ch)) sep = true;
+      else if (ch === '-' && (text[i - 1] === ' ' || i === 0) && (text[i + 1] === ' ' || i === text.length - 1)) sep = true;
+    }
+    if (sep) {
+      if (cur.trim()) out.push(cur.trim());
+      cur = '';
+    } else cur += ch;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  // split on words 'and'
+  const res = [];
+  for (const p of out) {
+    const parts = p.split(/\band\b/gi);
+    for (const x of parts) if (x.trim()) res.push(x.trim());
+  }
+  return res;
+}
+
+function pushUnique(arr, seen, value) {
+  const v = String(value || '').replace(/\s+/g, ' ').trim();
+  if (v.length < 1 || v.length > 90) return;
+  if (!seen.has(v)) {
+    seen.add(v);
+    arr.push(v);
+  }
+}
+
+function addSynonyms(arr, seen, value) {
+  const keys = [value];
+  const spaced = value.replace(/\s*-\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  if (spaced !== value) keys.push(spaced);
+  const tight = value.replace(/\s+/g, '');
+  if (tight !== value) keys.push(tight);
+  for (const k of keys) {
+    const syns = SYNONYMS[k];
+    if (syns) for (const s of syns) pushUnique(arr, seen, s);
+  }
+}
+
+// Base forms for a raw piece: cleaned, parentheses outer/inner/no-bracket, hyphen sub-pieces.
+function pieceForms(piece) {
+  const forms = [];
+  const seen = new Set();
+  const push = (v) => {
+    const c = cleanPiece(v);
+    if (!c) return;
+    if (!seen.has(c)) {
+      seen.add(c);
+      forms.push(c);
+    }
+  };
+  const cleaned = cleanPiece(piece);
+  if (!cleaned) return { primary: [], hyphen: [] };
+  push(cleaned);
+  if (/[()[\]]/.test(cleaned)) {
+    push(cleaned.replace(/[()[\]]+/g, ' '));
+    push(cleaned.replace(/\([^)]*\)?/g, ' '));
+    for (const m of cleaned.matchAll(/\(([^)]*)\)?/g)) {
+      const inner = m[1];
+      if (inner) {
+        push(inner);
+        for (const sub of splitTop(inner)) push(sub);
+      }
+    }
+  }
+  const hyphen = [];
+  if (cleaned.includes('-')) {
+    // skip 1-letter sub-pieces ('d-panthenol' must not become 'd' -> vitamin D)
+    const parts = cleaned.split('-').map((x) => cleanPiece(x)).filter((x) => x.length >= 2);
+    if (parts.length > 1) for (const p of parts) if (p !== cleaned) hyphen.push(p);
+  }
+  return { primary: forms, hyphen: [...new Set(hyphen)] };
+}
+
+function expandBaseVariants(base, out, seen) {
+  const add = (x) => {
+    const v = String(x || '').trim();
+    if (v.length >= 2 && v.length <= 90) pushUnique(out, seen, v);
+  };
+  add(base);
+  addSynonyms(out, seen, base);
+  // compact form (sometimes misspelled with spaces removed)
+  add(base.replace(/[\s_-]+/g, ''));
+  // spelling variants
+  let alt = base;
+  if (/sulph|oestr|aluminium|haem|colecalc/.test(alt)) {
+    alt = alt
+      .replace(/sulph/g, 'sulf')
+      .replace(/oestr/g, 'est')
+      .replace(/aluminium/g, 'aluminum')
+      .replace(/haem/g, 'hem')
+      .replace(/colecalc/g, 'cholecalc');
+    add(alt);
+    addSynonyms(out, seen, alt);
+    add(alt.replace(/[\s_-]+/g, ''));
+  }
+  // salt / ester / form suffix stripping (on base and spelling alt)
+  for (const seed of alt !== base ? [base, alt] : [base]) {
+    let tokens = seed.split(' ').filter(Boolean);
+    let guard = 0;
+    while (tokens.length > 1 && guard++ < 5) {
+      const phrase = tokens.length >= 3 ? tokens.slice(-2).join(' ') : '';
+      let next = null;
+      if (phrase && SALT_PHRASES.has(phrase)) next = tokens.slice(0, -2);
+      else if (SALT_SUFFIXES.has(tokens[tokens.length - 1])) next = tokens.slice(0, -1);
+      if (!next || !next.length) break;
+      tokens = next;
+      const stripped = tokens.join(' ');
+      if (stripped.length < 3) break;
+      add(stripped);
+      addSynonyms(out, seen, stripped);
+      add(stripped.replace(/[\s_-]+/g, ''));
+      if (/sulph|oestr|aluminium|haem/.test(stripped)) {
+        const sa = stripped.replace(/sulph/g, 'sulf').replace(/oestr/g, 'est').replace(/aluminium/g, 'aluminum').replace(/haem/g, 'hem');
+        add(sa);
+        addSynonyms(out, seen, sa);
+      }
+      if (tokens[tokens.length - 1] === 'l' && tokens.length > 1) tokens = tokens.slice(0, -1);
+    }
+  }
+  // herbal preparations -> base plant name ('chamomile extract' -> chamomile)
+  if (/[a-z]/.test(base)) {
+    let s = base;
+    for (let i = 0; i < 3; i++) {
+      const next = s.replace(BOTANICAL_PART_RE, '').replace(/\s+/g, ' ').trim();
+      if (next === s || next.length < 4) break;
+      s = next;
+      add(s);
+      addSynonyms(out, seen, s);
+    }
+  }
+}
+
+function buildInteractionCandidates(rawTexts, limit = 400) {
+  const primary = [];
+  const pSeen = new Set();
+  const secondary = [];
+  const sSeen = new Set(); // primary names are added below before secondary expansion
+  const allBases = [];
+  const baseSeen = new Set();
+
+  for (const raw of rawTexts) {
+    const text = normalizeRaw(raw);
+    if (!text) continue;
+    const top = splitTop(text);
+    // if whole text has no separators top is [text]; also keep whole raw text as a base when short
+    if (!top.length) continue;
+    for (const piece of top) {
+      const { primary: forms, hyphen } = pieceForms(piece);
+      for (const f of forms.concat(hyphen)) {
+        if (!baseSeen.has(f) && f.length <= 90) {
+          baseSeen.add(f);
+          allBases.push(f);
+        }
+        if (f.length >= 1) pushUnique(primary, pSeen, f);
+        addSynonyms(primary, pSeen, f);
+        // plain mineral actives ('calcium', 'zinc') -> representative salt
+        const mineral = PLAIN_MINERALS[f];
+        if (mineral) for (const m of mineral) pushUnique(primary, pSeen, m);
+      }
+    }
+  }
+  for (const c of primary) sSeen.add(c);
+  // secondary variants
+  for (const base of allBases) expandBaseVariants(base, secondary, sSeen);
+  const out = [...primary];
+  for (const c of secondary) if (!pSeen.has(c)) out.push(c);
+  // route qualifiers, only for DDInter qualifier-only bases
+  for (const c of out.slice()) {
+    if (out.length >= limit) break;
+    if (!ROUTE_QUALIFIER_BASES.has(c)) continue;
+    for (const q of QUALIFIERS) {
+      const n = `${c} (${q})`;
+      if (out.length >= limit) break;
+      if (!out.includes(n)) out.push(n);
+    }
+  }
+  return out.slice(0, limit);
+}
+
+async function handleGetInteractions(request, DB, mainDB) {
     if (!DB) return errorResponse('Database not configured', 500);
 
     const url = new URL(request.url);
@@ -1405,38 +1980,71 @@ async function handleGetInteractions(request, DB) {
     const medId = url.searchParams.get('med_id'); // Support precise relational lookup
     const offset = (page - 1) * limit;
 
+    // Severity rank: the previous ORDER BY severity DESC sorted alphabetically
+    // (Minor < Moderate < Major), showing the weakest interactions first.
+    const ORDER_BY_SEVERITY = `CASE LOWER(COALESCE(di.severity,'')) WHEN 'contraindicated' THEN 0 WHEN 'major' THEN 1 WHEN 'moderate' THEN 2 WHEN 'minor' THEN 3 ELSE 4 END, di.id`;
+
     try {
         if (medId) {
-            // Two indexed lookups instead of a full scan of the (huge)
-            // drug_interactions table: first the medicine's ingredients
-            // (idx_mi_mid), then interactions touching any of them
-            // (idx_rules_i1 / idx_rules_i2).
-            const mi = await DB.prepare(
-                'SELECT ingredient FROM med_ingredients WHERE med_id = ?'
-            ).bind(medId).all();
-            const ingredients = [...new Set(
-                (mi.results || []).map((r) => r.ingredient).filter(Boolean)
-            )];
-            if (!ingredients.length) {
+            // med_ingredients and drugs.active live in the MAIN database while
+            // drug_interactions lives in INTERACTIONS_DB. The medicine's raw
+            // ingredient names (DwaPrices spellings, salts, strengths) are
+            // normalized into candidate DDInter ingredient names, then matched
+            // against the (huge) drug_interactions table through its
+            // idx_di_ing1 / idx_di_ing2 indexes via json_each().
+            const sourceDB = mainDB || DB;
+            const [miResult, drugResult] = await Promise.all([
+                sourceDB.prepare(
+                    'SELECT ingredient FROM med_ingredients WHERE med_id = ?'
+                ).bind(medId).all(),
+                sourceDB.prepare(
+                    `SELECT active FROM drugs WHERE id = ? AND ${VISIBLE_DRUGS_SQL}`
+                ).bind(medId).first()
+            ]);
+
+            const raws = (miResult.results || [])
+                .map((r) => r.ingredient)
+                .filter(Boolean);
+            const active = drugResult && drugResult.active
+                && !INVALID_ACTIVE_RE.test(String(drugResult.active).trim())
+                ? String(drugResult.active).trim()
+                : '';
+            if (active) raws.push(active);
+
+            const candidates = buildInteractionCandidates(raws, 400);
+            if (!candidates.length) {
                 return jsonResponse({
                     data: [],
                     pagination: { page, limit, total: 0, totalPages: 0 }
                 }, 200, 21600);
             }
-            const placeholders = ingredients.map(() => '?').join(',');
-            const where = `(di.ingredient1 IN (${placeholders}) OR di.ingredient2 IN (${placeholders}))`;
-            const params = [...ingredients, ...ingredients];
-            const [dataResult, countResult] = await Promise.all([
-                DB.prepare(
-                    `SELECT di.* FROM drug_interactions di WHERE ${where} ORDER BY di.severity DESC LIMIT ? OFFSET ?`
-                ).bind(...params, limit, offset).all(),
-                DB.prepare(
+
+            const candidatesJson = JSON.stringify(candidates);
+            const where = `(di.ingredient1 IN (SELECT value FROM json_each(?)) OR di.ingredient2 IN (SELECT value FROM json_each(?)))`;
+
+            // One query with a window count instead of a data + COUNT pair:
+            // it halves the D1 row reads (free-tier daily limit) because the
+            // severity sort already has to collect every matched row.
+            const dataResult = await DB.prepare(
+                `SELECT di.*, COUNT(*) OVER () AS total_count FROM drug_interactions di WHERE ${where} ORDER BY ${ORDER_BY_SEVERITY} LIMIT ? OFFSET ?`
+            ).bind(candidatesJson, candidatesJson, limit, offset).all();
+
+            const rows = dataResult.results || [];
+            let total = rows.length ? rows[0].total_count || 0 : 0;
+            if (!rows.length && offset > 0) {
+                // Page beyond the end: recover the real total with one count.
+                const countResult = await DB.prepare(
                     `SELECT COUNT(*) as total FROM drug_interactions di WHERE ${where}`
-                ).bind(...params).first()
-            ]);
-            const total = countResult?.total || 0;
+                ).bind(candidatesJson, candidatesJson).first();
+                total = countResult?.total || 0;
+            }
+
+            const data = rows.map((row) => {
+                const { total_count, ...interaction } = row;
+                return interaction;
+            });
             return jsonResponse({
-                data: dataResult.results || [],
+                data,
                 pagination: {
                     page,
                     limit,
@@ -1458,7 +2066,7 @@ async function handleGetInteractions(request, DB) {
             params.push(searchParam, searchParam);
         }
 
-        query += ' ORDER BY di.severity DESC LIMIT ? OFFSET ?';
+        query += ` ORDER BY ${ORDER_BY_SEVERITY} LIMIT ? OFFSET ?`;
         // params for countQuery are the same as query (minus limit/offset)
         const countParams = [...params];
 

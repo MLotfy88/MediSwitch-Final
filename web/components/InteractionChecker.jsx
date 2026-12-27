@@ -56,7 +56,7 @@ export default function InteractionChecker() {
     try {
       const results = await Promise.all(
         drugs.map((d) =>
-          api(`/api/interactions?med_id=${encodeURIComponent(d.id)}&limit=100`, 0).catch(() => []),
+          api(`/api/interactions?med_id=${encodeURIComponent(d.id)}&limit=100&v=2`, 0).catch(() => []),
         ),
       );
       const actives = new Set(

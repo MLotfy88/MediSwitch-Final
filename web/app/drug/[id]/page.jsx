@@ -169,7 +169,8 @@ export default async function DrugPage({ params }) {
   let interactions = [];
   if (activeName) {
     try {
-      const ix = await api(`/api/interactions?med_id=${encodeURIComponent(id)}&limit=50`);
+      // v=2 busts edge/browser caches that still hold the old empty responses.
+      const ix = await api(`/api/interactions?med_id=${encodeURIComponent(id)}&limit=50&v=2`);
       interactions = Array.isArray(ix) ? ix : [];
     } catch {}
   }
