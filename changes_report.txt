@@ -1,6 +1,6 @@
 ## MediSwitch Drug Update Report
 
-- **Run time:** 2026-12-27T09:13:11+00:00
+- **Run time:** 2026-12-27T11:13:24+00:00
 - **Mode:** `production`
 - **Latest-table rows:** 10
 - **Changed rows in table:** 10
@@ -8,7 +8,7 @@
 - **Failed pages:** 0
 - **Records before:** 34001
 - **New records:** 0
-- **Updated records:** 10 (real price changes: 0 | metadata enrichment only: 10)
+- **Updated records:** 10 (real price changes: 1 | metadata enrichment only: 9)
 - **Unchanged source records:** 0
 - **Records after:** 34001
 - **CSV/SQLite/D1 pipeline:** `applied`
@@ -19,13 +19,13 @@
 
 | Status | ID | Name | Local old price | New price | Local old previous price | New old price | Last update |
 |---|---:|---|---:|---:|---:|---:|---|
-| metadata-update | 3113 | Oflam 50 mg 30 quicketab / اوفلام 50 مجم 30 قرص | 72 | 72 | 43 | 43 | 2026-04-19 |
-| metadata-update | 4605 | Ezapril 10mg 30 tablets / ايزابريل 10مجم 30 قرص | 54 | 54 | 37.5 | 37.5 | 2024-09-26 |
-| metadata-update | 27066 | Sk albumin 20% (100ml) vial / اس كيه البيومين 20% فيال 100 مل | 255 | 255 | 0 | 0 | 2022-06-16 |
-| metadata-update | 8128 | Micazole 2% oral gel 40 gm / ميكازول 2% اورال جل 40جم | 29 | 29 | 18 | 18 | 2024-09-25 |
-| metadata-update | 22975 | More skin cream 30 gm / مور سكين كريم 30جم | 35 | 35 | 0 | 0 | 2022-07-10 |
-| metadata-update | 1999 | Ezibalmguard spray 30 ml / ازيبالمجارد سبراي 30 مل | 59 | 59 | 0 | 0 | 2026-04-08 |
-| metadata-update | 8008 | Bloom ville iron 28 mg 30 capsules / بلوم فيل ايرون 28 مجم 30 كبسولة | 225 | 225 | 25 | 25 | 2026-12-21 |
-| metadata-update | 24026 | Olmespironova 20/12.5mg 30 tab / اولميسبيرونوفا 20/12.5مجم 30 قرص | 75 | 75 | 54 | 54 | 2024-12-19 |
-| metadata-update | 32949 | Heparin sodium-cid 5000 i.u./ml 6 s.c. amp / هيبارين صوديوم -سيد 5000 وحدة دولية/مل 6 امبولات | 324 | 324 | 273 | 273 | 2024-10-08 |
-| metadata-update | 10136 | Superkids curly refreshing spray 250 ml / سوبركيدز كيرلي سبراي منعش 250 مل | 110 | 110 | 0 | 0 | 2022-10-22 |
+| metadata-update | 19703 | Genove hair repair serum 30ml / جينوفي سيروم لإصلاح الشعر 30 مل | 114 | 114 | 0 | 0 | 2022-08-03 |
+| metadata-update | 4581 | Ezafluor mouth wash 120 ml / ايزافلور غسول للفم 120مل | 6.25 | 6.25 | 0 | 0 | 2026-12-21 |
+| metadata-update | 24556 | Paracetamol-mup 500mg b.p. 20 tab / باراسيتامول -المهن 500مجم 20 قرص | 13 | 13 | 8 | 8 | 2022-12-08 |
+| metadata-update | 33493 | Reemablast syrup 120 ml / ريمابلاست شراب 120 مل | 100 | 100 | 80 | 80 | 2026-12-23 |
+| metadata-update | 32054 | Foliraq 400 mcg tabs / فوليراك 400 مكجم اقراص | 42 | 42 | 0 | 0 | 2023-05-04 |
+| metadata-update | 30934 | Monto protein sachet 300 gm / مونتو بروتين اكياس 300 جم | 235 | 235 | 198 | 198 | 2026-12-22 |
+| metadata-update | 26278 | Rontigrone 400 mg 20 scored f.c. tabs / رونتيجرون 400مجم 20 قرص | 74 | 74 | 59 | 59 | 2023-11-13 |
+| metadata-update | 591 | Amipride 50mg 20 tab / اميبريد 50مجم 20 قرص | 74 | 74 | 54 | 54 | 2025-08-13 |
+| metadata-update | 4194 | Gerolix 20 tabs / جيرولكس 20 قرص | 110 | 110 | 0 | 0 | 2026-12-21 |
+| price-change | 6075 | Mexilitemp 200 mg 100 caps. / ميكسيليتيمب 20مجم 100 كبسولة | 0 | 0 | 0 | 0 | 2022-12-08 |
