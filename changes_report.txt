@@ -1,6 +1,6 @@
 ## MediSwitch Drug Update Report
 
-- **Run time:** 2026-12-27T07:12:53+00:00
+- **Run time:** 2026-12-27T09:13:11+00:00
 - **Mode:** `production`
 - **Latest-table rows:** 10
 - **Changed rows in table:** 10
@@ -19,13 +19,13 @@
 
 | Status | ID | Name | Local old price | New price | Local old previous price | New old price | Last update |
 |---|---:|---|---:|---:|---:|---:|---|
-| metadata-update | 31146 | Psycholanz 12/25 mg 30 caps / سيكولانز12/25مجم 30 كبسولة | 201 | 201 | 150 | 150 | 2024-08-07 |
-| metadata-update | 30017 | Zonacip ear drops 15 ml / زوناسيب نقط للاذن 15 مل | 12 | 12 | 0 | 0 | 2022-07-07 |
-| metadata-update | 2714 | Clavimox 228.5mg/5ml pd. for oral susp. 70ml / كلافيموكس 228مجم/5مل معلق 70 مل | 60 | 60 | 47 | 47 | 2026-12-21 |
-| metadata-update | 7669 | Magna eff. gr 10 sachets / ماجنا فوار حبيبات 10 اكياس | 5.5 | 5.5 | 6 | 6 | 2026-12-21 |
-| metadata-update | 27863 | Tag gel 40 gm / تاج جيل 40 جم | 30 | 30 | 18.75 | 18.75 | 2025-07-04 |
-| metadata-update | 587 | Aminoven 10% (500ml) i.v.infusion / امينوفين 10% محلول وريدي 500 مل | 390 | 390 | 200 | 200 | 2026-03-30 |
-| metadata-update | 16778 | Rolltron gel 50 gm / رولترون جل 50 جم | 50 | 50 | 0 | 0 | 2024-07-20 |
-| metadata-update | 4559 | Mirogesia 10 mg 30 tablets / ميروجيسيا 10 مجم 30 قرص | 222 | 222 | 0 | 0 | 2026-12-21 |
-| metadata-update | 26827 | Seretide diskus 250/50mcg 60 doses / سيريتايد ديسكس 250/50مكجم 60 جرعة | 335 | 335 | 257 | 257 | 2024-12-18 |
-| metadata-update | 27299 | Soprol plus 5/12.5mg 20 f.c.tab / سوبرول بلس 5/12.5مجم 20 قرص | 14 | 14 | 0 | 0 | 2022-07-08 |
+| metadata-update | 3113 | Oflam 50 mg 30 quicketab / اوفلام 50 مجم 30 قرص | 72 | 72 | 43 | 43 | 2026-04-19 |
+| metadata-update | 4605 | Ezapril 10mg 30 tablets / ايزابريل 10مجم 30 قرص | 54 | 54 | 37.5 | 37.5 | 2024-09-26 |
+| metadata-update | 27066 | Sk albumin 20% (100ml) vial / اس كيه البيومين 20% فيال 100 مل | 255 | 255 | 0 | 0 | 2022-06-16 |
+| metadata-update | 8128 | Micazole 2% oral gel 40 gm / ميكازول 2% اورال جل 40جم | 29 | 29 | 18 | 18 | 2024-09-25 |
+| metadata-update | 22975 | More skin cream 30 gm / مور سكين كريم 30جم | 35 | 35 | 0 | 0 | 2022-07-10 |
+| metadata-update | 1999 | Ezibalmguard spray 30 ml / ازيبالمجارد سبراي 30 مل | 59 | 59 | 0 | 0 | 2026-04-08 |
+| metadata-update | 8008 | Bloom ville iron 28 mg 30 capsules / بلوم فيل ايرون 28 مجم 30 كبسولة | 225 | 225 | 25 | 25 | 2026-12-21 |
+| metadata-update | 24026 | Olmespironova 20/12.5mg 30 tab / اولميسبيرونوفا 20/12.5مجم 30 قرص | 75 | 75 | 54 | 54 | 2024-12-19 |
+| metadata-update | 32949 | Heparin sodium-cid 5000 i.u./ml 6 s.c. amp / هيبارين صوديوم -سيد 5000 وحدة دولية/مل 6 امبولات | 324 | 324 | 273 | 273 | 2024-10-08 |
+| metadata-update | 10136 | Superkids curly refreshing spray 250 ml / سوبركيدز كيرلي سبراي منعش 250 مل | 110 | 110 | 0 | 0 | 2022-10-22 |
