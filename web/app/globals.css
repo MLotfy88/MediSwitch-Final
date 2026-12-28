@@ -2009,6 +2009,14 @@ table.data-table td.price-cell {
   font-size: 12px;
   padding: 0 2px;
 }
+.blog-page .pagination .page-btn,
+.faq-page .pagination .page-btn {
+  padding: 7px 12px;
+  border-radius: 11px;
+  font-size: 12px;
+  min-width: 36px;
+  text-align: center;
+}
 
 /* ============ Drug directory (A-Z) ============ */
 .directory-crumbs {

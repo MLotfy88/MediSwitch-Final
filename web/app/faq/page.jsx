@@ -88,21 +88,10 @@ export default async function FaqPage({ searchParams }) {
   const hasMore = Boolean(data.has_more) || page < totalPages;
   const hasFilters = Boolean(q || category);
 
-  // Compact numbered pagination so every listing page is one link away
-  // from the first page (crawlers don't have to walk a 24-page chain).
-  const pageItems = [];
-  if (totalPages > 1) {
-    const wanted = new Set([1, totalPages, page - 1, page, page + 1]);
-    if (page <= 3) [2, 3, 4].forEach((p) => wanted.add(p));
-    if (page >= totalPages - 2) [totalPages - 3, totalPages - 2, totalPages - 1].forEach((p) => wanted.add(p));
-    const sorted = [...wanted].filter((p) => p >= 1 && p <= totalPages).sort((a, b) => a - b);
-    let prev = 0;
-    for (const p of sorted) {
-      if (p - prev > 1) pageItems.push("…");
-      pageItems.push(p);
-      prev = p;
-    }
-  }
+  // Link every listing page directly from the first page: with 20 questions
+  // per page there are 24 pages, and a chained "next" walk would bury the
+  // older questions dozens of clicks deep (crawlers treat those as orphans).
+  const pageNumbers = Array.from({ length: totalPages }, (_, index) => index + 1);
 
   const jsonLd = faqs.length
     ? {
@@ -262,12 +251,8 @@ export default async function FaqPage({ searchParams }) {
                 السابق
               </Link>
             ) : null}
-            {pageItems.map((item, index) =>
-              item === "…" ? (
-                <span className="page-ellipsis" key={`gap-${index}`} aria-hidden="true">
-                  …
-                </span>
-              ) : item === page ? (
+            {pageNumbers.map((item) =>
+              item === page ? (
                 <span className="page-btn active" key={item} aria-current="page">
                   {item}
                 </span>
