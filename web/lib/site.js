@@ -11,6 +11,8 @@ export { formatPrice, formatEGP, formatCount, formatUpdateDate, formatShortDate,
  * No `next.revalidate` option: plain fetch (the API already sends
  * Cache-Control headers, and edge fetch options have been flaky).
  */
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 export async function api(path) {
   const url = `${API_BASE}${path}`;
 
@@ -28,20 +30,42 @@ export async function api(path) {
     }
   } catch {}
 
-  const res = await fetch(url, {
-    headers: { Accept: "application/json" },
-    cache: "no-store",
-    cf: { cacheEverything: false },
-  });
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`API ${path} failed: ${res.status}`);
-
-  try {
-    if (typeof caches !== "undefined" && caches.default) {
-      await caches.default.put(new Request(url), res.clone());
+  // Crawler bursts hit D1 with dozens of parallel unique lookups and D1
+  // occasionally answers 500 / drops the connection. These errors are
+  // transient — a short retry turns a 5xx SSR response into a 200.
+  let lastError = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    let res;
+    try {
+      res = await fetch(url, {
+        headers: { Accept: "application/json" },
+        cache: "no-store",
+        cf: { cacheEverything: false },
+      });
+    } catch (e) {
+      lastError = e;
+      await sleep(90 * (attempt + 1));
+      continue;
     }
-  } catch {}
+    if (res.status === 404) return null;
+    if (res.status >= 500) {
+      lastError = new Error(`API ${path} failed: ${res.status}`);
+      try {
+        await res.arrayBuffer();
+      } catch {}
+      await sleep(90 * (attempt + 1));
+      continue;
+    }
+    if (!res.ok) throw new Error(`API ${path} failed: ${res.status}`);
 
-  const payload = await res.json();
-  return payload.data;
+    try {
+      if (typeof caches !== "undefined" && caches.default) {
+        await caches.default.put(new Request(url), res.clone());
+      }
+    } catch {}
+
+    const payload = await res.json();
+    return payload.data;
+  }
+  throw lastError || new Error(`API ${path} failed`);
 }

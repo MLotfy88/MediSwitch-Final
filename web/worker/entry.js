@@ -24,6 +24,10 @@ import nextHandler from "@cloudflare/next-on-pages/fetch-handler";
  *    stored.
  */
 const CACHE_BASE = "https://html-cache.mediswitch.internal";
+// Long-lived per-build copy of every clean HTML page. The primary cache key
+// expires with its TTL; this copy is only read when Next.js SSR fails, so a
+// transient D1/5xx error serves the last good render instead of an error page.
+const FALLBACK_CACHE_BASE = "https://html-fallback.mediswitch.internal";
 // Must match CACHE_KEY in lib/adConfig.js.
 const AD_CONFIG_CACHE_KEY = "https://mediswitch-web.internal/ad-config";
 
@@ -119,10 +123,14 @@ export default {
 
     const buildId =
       (env && (env.CF_PAGES_COMMIT_SHA || env.CF_PAGES_VERIFICATION_ID)) || "dev";
+    const configHash = hashString(configSnapshot);
     const cacheKey = new Request(
-      `${CACHE_BASE}/${buildId}/${hashString(configSnapshot)}${plan.key}`,
+      `${CACHE_BASE}/${buildId}/${configHash}${plan.key}`,
       { method: "GET" },
     );
+    const fallbackKey = new Request(`${FALLBACK_CACHE_BASE}/${buildId}${plan.key}`, {
+      method: "GET",
+    });
 
     try {
       const hit = await cache.match(cacheKey);
@@ -138,7 +146,48 @@ export default {
       }
     } catch {}
 
-    const res = await nextHandler.fetch(request, env, ctx);
+    // Serve the last good render when SSR fails (transient D1 errors, 5xx).
+    // Never used on the happy path, so slightly stale ad switches here are an
+    // acceptable trade for not handing crawlers a 500.
+    const serveStale = async () => {
+      try {
+        const stale = await cache.match(fallbackKey);
+        if (stale) {
+          const headers = new Headers(stale.headers);
+          headers.set("X-Edge-Cache", "STALE");
+          headers.set("Cache-Control", "private, no-cache, max-age=0, must-revalidate");
+          return new Response(stale.body, {
+            status: 200,
+            statusText: stale.statusText,
+            headers,
+          });
+        }
+      } catch {}
+      return null;
+    };
+
+    const tooBusy = () =>
+      new Response(
+        `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex"/><title>الخدمة مشغولة مؤقتاً | MediSwitch</title></head><body style="font-family:system-ui,sans-serif;padding:48px 24px;text-align:center"><h1 style="font-size:20px">الخدمة مشغولة مؤقتاً</h1><p style="color:#555">يتم تحديث البيانات الآن، جرّب تحديث الصفحة بعد لحظات.</p></body></html>`,
+        {
+          status: 503,
+          headers: {
+            "Content-Type": "text/html; charset=utf-8",
+            "Retry-After": "5",
+            "Cache-Control": "no-store",
+          },
+        },
+      );
+
+    let res;
+    try {
+      res = await nextHandler.fetch(request, env, ctx);
+    } catch {
+      const stale = await serveStale();
+      if (stale) return stale;
+      return tooBusy();
+    }
+
     try {
       const contentType = res.headers.get("content-type") || "";
       if (
@@ -146,6 +195,7 @@ export default {
         contentType.includes("text/html") &&
         !res.headers.get("set-cookie")
       ) {
+        const html = await res.text();
         const storedHeaders = new Headers(res.headers);
         storedHeaders.set(
           "Cache-Control",
@@ -156,21 +206,43 @@ export default {
         // ad-config snapshot), so Vary must not block/alter Cache API matches.
         storedHeaders.delete("Vary");
         storedHeaders.set("X-Edge-Cache", "MISS");
-        const stored = new Response(res.clone().body, {
-          status: 200,
-          statusText: res.statusText,
-          headers: storedHeaders,
-        });
+
+        const fallbackHeaders = new Headers(storedHeaders);
+        fallbackHeaders.set("Cache-Control", "public, max-age=31536000");
+        fallbackHeaders.set("X-Edge-Cache", "MISS");
+
         if (ctx && typeof ctx.waitUntil === "function") {
-          ctx.waitUntil(cache.put(cacheKey, stored).catch(() => {}));
+          ctx.waitUntil(
+            (async () => {
+              try {
+                await cache.put(
+                  cacheKey,
+                  new Response(html, { status: 200, headers: storedHeaders }),
+                );
+                await cache.put(
+                  fallbackKey,
+                  new Response(html, { status: 200, headers: fallbackHeaders }),
+                );
+              } catch {}
+            })(),
+          );
         }
+
         const liveHeaders = new Headers(res.headers);
         liveHeaders.set("X-Edge-Cache", "MISS");
-        return new Response(res.body, {
+        return new Response(html, {
           status: 200,
           statusText: res.statusText,
           headers: liveHeaders,
         });
+      }
+      if (res.status >= 500) {
+        try {
+          await res.arrayBuffer();
+        } catch {}
+        const stale = await serveStale();
+        if (stale) return stale;
+        return tooBusy();
       }
     } catch {}
     return res;
