@@ -8,6 +8,7 @@ import {
   breadcrumbJsonLd,
   pageOpenGraph,
   pageTwitter,
+  truncateOnWord,
   truncateText,
 } from "../../../lib/seo";
 import {
@@ -76,7 +77,10 @@ export async function generateMetadata({ params }) {
     // Keep the raw catalog company string in metadata (same as before the redesign).
     const companyName = cleanField(drug.company);
     const oldPriceNum = validOldPrice(drug.old_price, drug.price);
-    const title = `سعر ${name} في مصر ${year} — ${price} جنيه`;
+    // Long Latin packaging names blow past the ~600px SERP title limit —
+    // shorten the name on a word boundary, keep the rest of the pattern.
+    const titleName = truncateOnWord(name, 48);
+    const title = `سعر ${titleName} في مصر ${year} — ${price} جنيه`;
     const description = `سعر ${tradeName}${
       arabic && arabic !== tradeName ? ` (${arabic})` : ""
     } في مصر اليوم ${price} جنيه${

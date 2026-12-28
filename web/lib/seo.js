@@ -30,6 +30,22 @@ export function truncateText(text, max = 158) {
   return `${clean.slice(0, max - 1).trimEnd()}…`;
 }
 
+/**
+ * Cut a long name on a word boundary for use inside a <title>. Google
+ * truncates titles around ~600px, so Latin-heavy packaging names
+ * ("Ringer lactate (compound sodium lactate) (el nasr) i.v. inf. ...")
+ * must be shortened instead of being cut mid-render by the SERP.
+ */
+export function truncateOnWord(text, max = 55) {
+  const clean = String(text || "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${(lastSpace > max * 0.5 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`;
+}
+
 export function pageOpenGraph({
   title,
   description,
@@ -99,7 +115,7 @@ export const SITE_JSONLD = {
       "@type": "Organization",
       "@id": ORGANIZATION_ID,
       name: SITE_NAME,
-      alternateName: ["ميدي سويتش", "MediSwitch Egypt"],
+      alternateName: "ميدي سويتش (MediSwitch Egypt)",
       url: SITE_URL,
       logo: {
         "@type": "ImageObject",
@@ -114,7 +130,7 @@ export const SITE_JSONLD = {
       "@type": "WebSite",
       "@id": WEBSITE_ID,
       name: SITE_NAME,
-      alternateName: ["MediSwitch Egypt", "ميدي سويتش"],
+      alternateName: "ميدي سويتش",
       url: SITE_URL,
       inLanguage: "ar",
       publisher: { "@id": ORGANIZATION_ID },

@@ -57,6 +57,7 @@ export default function ContactPage() {
           "@type": "Organization",
           "@id": ORGANIZATION_ID,
           name: "MediSwitch",
+          url: absoluteUrl("/"),
           email: "support@mediswitch.com",
         },
       },

@@ -102,6 +102,7 @@ export default async function RootLayout({ children }) {
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {adsOn ? <link rel="preconnect" href="https://pagead2.googlesyndication.com" /> : null}
+        <link rel="preconnect" href="https://analytics.ahrefs.com" />
         <link
           href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"
           rel="stylesheet"
@@ -114,6 +115,8 @@ export default async function RootLayout({ children }) {
             crossOrigin="anonymous"
           />
         ) : null}
+        {/* Ahrefs Web Analytics */}
+        <script async src="https://analytics.ahrefs.com/analytics.js" data-key="uXzg/M1tYtX7eEN8XuCHtw" />
       </head>
       <body>
         <JsonLd data={SITE_JSONLD} />

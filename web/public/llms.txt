@@ -1,0 +1,33 @@
+# MediSwitch
+
+> MediSwitch is a free Arabic (RTL) drug-information platform for Egypt. It lets users look up the current price of Egyptian medicines, find cheaper therapeutic alternatives with the same active ingredient, calculate pediatric doses, and check drug-drug interactions. Drug data comes from public catalogs and updates published by the Egyptian Drug Authority (EDA) and OpenFDA, with continuous review and a regularly refreshed database.
+
+## Key pages
+
+- [الرئيسية](https://mediswitch-web.pages.dev/): أسعار الأدوية في مصر، البحث في دليل الأدوية، والوصول السريع لكل الأدوات.
+- [دليل الأدوية والبحث](https://mediswitch-web.pages.dev/search): البحث عن أي دواء بالاسم التجاري أو الاسم العلمي أو المادة الفعالة، مع عرض السعر والشركة المنتجة والبدائل.
+- [فاحص التفاعلات الدوائية](https://mediswitch-web.pages.dev/interactions): التحقق من التفاعلات بين دوائين أو أكثر وتصنيف خطورتها (Major / Moderate / Minor) اعتمادًا على بيانات DDInter.
+- [حاسبة الجرعات](https://mediswitch-web.pages.dev/calculator): حساب جرعة الدواء للأطفال حسب الوزن والعمر.
+- [المدونة الطبية](https://mediswitch-web.pages.dev/blog): مقالات صحية وأدوية موثقة مع المصادر.
+- [الأسئلة الشائعة](https://mediswitch-web.pages.dev/faq): إجابات عن أسعار الأدوية، البدائل، التحديثات، والاستخدام.
+- [من نحن](https://mediswitch-web.pages.dev/about): تعريف بالمنصة والمصادر وطريقة تحديث البيانات.
+- [اتصل بنا](https://mediswitch-web.pages.dev/contact): الإبلاغ عن خطأ في سعر أو بيانات دواء، أو إرسال اقتراح.
+- [خريطة الموقع](https://mediswitch-web.pages.dev/sitemap.xml): قائمة روابط صفحات الأدوية والمقالات والصفحات الرئيسية.
+
+## Page patterns
+
+- Two drugs with the same active ingredient are alternatives for each other: https://mediswitch-web.pages.dev/drug/{id}
+- Blog articles: https://mediswitch-web.pages.dev/blog/{slug}
+- FAQ questions: https://mediswitch-web.pages.dev/faq/{slug}
+
+## Data sources
+
+- Egyptian Drug Authority (EDA) public drug catalogs and price updates.
+- OpenFDA drug data.
+- DDInter for drug-drug interaction records.
+
+## Policies
+
+- Privacy policy: https://mediswitch-web.pages.dev/privacy
+- Contact: support@mediswitch.com
+- Prices are listed in Egyptian Pounds (EGP) and are updated regularly; always confirm the price at the pharmacy.

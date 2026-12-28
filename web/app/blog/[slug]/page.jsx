@@ -7,12 +7,14 @@ import JsonLd from "../../../components/JsonLd";
 import { api } from "../../../lib/site";
 import { formatArticleDate, readingMinutes } from "../../../lib/blog";
 import {
+  OG_IMAGE,
   ORGANIZATION_ID,
   WEBSITE_ID,
   absoluteUrl,
   breadcrumbJsonLd,
   pageOpenGraph,
   pageTwitter,
+  truncateOnWord,
   truncateText,
 } from "../../../lib/seo";
 
@@ -42,7 +44,10 @@ export async function generateMetadata({ params }) {
   if (!article) {
     return { title: "Article not found", robots: { index: false } };
   }
-  const title = article.seo_title || `${article.title} | ${article.category}`;
+  // Some legacy articles have 100+ character titles (title + category);
+  // trim on a word boundary so the SERP title stays readable.
+  const rawTitle = article.seo_title || `${article.title}${article.category ? ` | ${article.category}` : ""}`;
+  const title = truncateOnWord(rawTitle, 57);
   const description = truncateText(
     article.seo_description || article.excerpt || `اقرأ مقال ${article.title} على المدونة الطبية لـ MediSwitch.`,
     158,
@@ -125,7 +130,9 @@ export default async function BlogPostPage({ params }) {
         isPartOf: { "@id": WEBSITE_ID },
         articleSection: article.category || undefined,
         keywords: seoKeywords.length ? seoKeywords.join(", ") : undefined,
-        image: imageUrl ? [imageUrl] : undefined,
+        // Google requires an image on Article; many legacy blog articles
+        // have no image_url, so fall back to the site OG image.
+        image: imageUrl || OG_IMAGE.url,
         url,
         author: { "@id": ORGANIZATION_ID },
         publisher: { "@id": ORGANIZATION_ID },
