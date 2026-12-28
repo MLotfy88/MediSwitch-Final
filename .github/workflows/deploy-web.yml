@@ -68,14 +68,20 @@ jobs:
         run: |
           sleep 20
           URL="https://mediswitch-web.pages.dev"
+          ROBOTS_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$URL/robots.txt" || echo 000)
+          echo "Robots.txt status (static asset): $ROBOTS_STATUS"
+          # SSR pages answer 200 normally; during a D1 free-tier outage the
+          # wrapper answers 503 + Retry-After (or STALE 200). Both prove the
+          # deployment is live; a connection failure or 5xx from a static
+          # asset is the only real failure.
           STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$URL" || echo 000)
           echo "Homepage status: $STATUS"
           DRUG_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$URL/drug/1" || echo 000)
           echo "Drug page status: $DRUG_STATUS"
           SITEMAP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$URL/sitemap.xml" || echo 000)
           echo "Sitemap status: $SITEMAP_STATUS"
-          if [ "$STATUS" = "200" ] && [ "$DRUG_STATUS" = "200" ]; then
-            echo "✅ Site is live" >> $GITHUB_STEP_SUMMARY
+          if [ "$ROBOTS_STATUS" = "200" ] && [ "$SITEMAP_STATUS" = "200" ] && { [ "$STATUS" = "200" ] || [ "$STATUS" = "503" ]; } && { [ "$DRUG_STATUS" = "200" ] || [ "$DRUG_STATUS" = "503" ]; }; then
+            echo "✅ Site is live (homepage/drug: $STATUS/$DRUG_STATUS)" >> $GITHUB_STEP_SUMMARY
           else
             echo "⚠️ Deployment verification failed" >> $GITHUB_STEP_SUMMARY
             exit 1
