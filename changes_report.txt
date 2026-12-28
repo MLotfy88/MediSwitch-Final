@@ -1,6 +1,6 @@
 ## MediSwitch Drug Update Report
 
-- **Run time:** 2026-12-27T23:15:27+00:00
+- **Run time:** 2026-12-28T01:15:46+00:00
 - **Mode:** `production`
 - **Latest-table rows:** 10
 - **Changed rows in table:** 10
@@ -19,13 +19,13 @@
 
 | Status | ID | Name | Local old price | New price | Local old previous price | New old price | Last update |
 |---|---:|---|---:|---:|---:|---:|---|
-| metadata-update | 3780 | Dolcyl 3mg 30 tab / دولسيل 3مجم 30 قرص | 54 | 54 | 40.5 | 40.5 | 2024-12-10 |
-| metadata-update | 16297 | Cica lab cream 50 ml / سيكا لاب كريم 50 مل | 286 | 286 | 248 | 248 | 2025-04-06 |
-| metadata-update | 29029 | Vasotal 300mg/15ml amp / فازوتال 300مجم/15مل امبول | 10.5 | 10.5 | 11 | 11 | 2026-12-22 |
-| metadata-update | 32904 | Glamy lab whitening cream spf 30 - 50 gm / جلاميلاب كريم اس بي اف 30 تفتيح 50 جم | 460 | 460 | 350 | 350 | 2024-05-23 |
-| metadata-update | 2384 | Ceporex 500 mg vial / كيبوركس 500 مجم فيال | 10.5 | 10.5 | 11 | 11 | 2026-12-21 |
-| metadata-update | 33711 | Sunnymerop 1 gm i.v. vial / صاني ميروب 1 جم فيال | 296 | 296 | 140 | 140 | 2024-12-20 |
-| metadata-update | 14351 | Aranesp 100mcg 4 pref. syringe / ارانيسب 100مكجم 4 سرنجات | 13587 | 13587 | 8860 | 8860 | 2024-11-08 |
-| metadata-update | 6898 | Dozova ashwagandha ksm-66 / 60 h.g. caps / دوزوفا اشواجندا كي اس ام 66 - 60 كبسولة | 394 | 394 | 0 | 0 | 2025-08-16 |
-| metadata-update | 29028 | Plutochib syrup 120 ml / بلوتوشيب شراب 120 مل | 70 | 70 | 55 | 55 | 2026-02-02 |
-| metadata-update | 30321 | Clarinotion xl 500 mg 14 f.c.tabs / كلارينوتيون اكس ال 500مجم 14 قرص | 83 | 83 | 0 | 0 | 2026-12-22 |
+| metadata-update | 24073 | Omez 10mg 14 caps / اوميز 10مجم 14 كبسولة | 40 | 40 | 25 | 25 | 2024-07-15 |
+| metadata-update | 27318 | Spanomep syrup 120 ml / سبانوميب شراب 120 مل | 50 | 50 | 25 | 25 | 2026-12-22 |
+| metadata-update | 28693 | Ultragriseofulvin 125mg 20 tab / التراجريزوفلفين 125مجم 20 قرص | 5.5 | 5.5 | 6 | 6 | 2026-12-22 |
+| metadata-update | 24694 | Pentaxim vaccine 0.5ml / بينتاكسيم فاكسين لقاح 0.5مل | 126 | 126 | 0 | 0 | 2022-07-14 |
+| metadata-update | 13978 | Phrenamisol 50 mg 30 tabs / فريناميسول 50 مجم 30 قرص | 90 | 90 | 24 | 24 | 2026-12-22 |
+| metadata-update | 5893 | Hairodex hair serum 120 ml / هيرودكس سيروم للشعر 120 مل | 240 | 240 | 219 | 219 | 2025-01-27 |
+| metadata-update | 28152 | Thrombonorm 0.5mg 100 caps / ثرومبونورم 0.5 مجم 100 كبسولة | 1570 | 1570 | 1200 | 1200 | 2025-04-25 |
+| metadata-update | 30422 | Donazepine 28/10 mg 20 caps / دونازيبين 28/10مجم 20 كبسولة | 250 | 250 | 158 | 158 | 2024-04-10 |
+| metadata-update | 7626 | Indomethacin ait topical aerosol solution 120 ml / اندوميثاسين ايه آي تي سبراي 120 مل | 46 | 46 | 0 | 0 | 2025-10-09 |
+| metadata-update | 24740 | Perfectil plus hair 60 tabs / بيرفيكتيل بلس هير 60 قرص | 700 | 700 | 0 | 0 | 2026-12-22 |
