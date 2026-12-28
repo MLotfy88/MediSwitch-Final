@@ -1,6 +1,6 @@
 ## MediSwitch Drug Update Report
 
-- **Run time:** 2026-12-28T05:16:19+00:00
+- **Run time:** 2026-12-28T07:16:34+00:00
 - **Mode:** `production`
 - **Latest-table rows:** 10
 - **Changed rows in table:** 10
@@ -19,13 +19,13 @@
 
 | Status | ID | Name | Local old price | New price | Local old previous price | New old price | Last update |
 |---|---:|---|---:|---:|---:|---:|---|
-| metadata-update | 31663 | Kelo-cote scar gel uv 6 gm / كيلو-كوت سكار جل 6 جم | 350 | 350 | 0 | 0 | 2023-03-05 |
-| metadata-update | 5799 | Bronchipret saft te syrup 100 ml / برونكيبريت سافت تي شراب 100 مل | 200 | 200 | 0 | 0 | 2026-12-21 |
-| metadata-update | 21701 | Lenvima 4 mg 30 h.g. caps / لينفيما 4 مجم 30 كبسولة | 20985 | 20985 | 13820 | 13820 | 2025-06-21 |
-| metadata-update | 3026 | Conviban 25mg 30 f.c. tabs / كونفيبان 25 مجم 30 اقراص | 39 | 39 | 0 | 0 | 2022-12-04 |
-| metadata-update | 3530 | Nanobee iron 20 tablet / نانوبي حديد 20 قرص | 130 | 130 | 0 | 0 | 2025-04-12 |
-| metadata-update | 33774 | Tonigate calcium 30 tablets / تونيجيت كالسيوم 30 قرص | 105 | 105 | 90 | 90 | 2025-07-29 |
-| metadata-update | 862 | Apigent-p eye/ear drops 5 ml / ابيجينت-بي نقط عين/اذن 5 مل | 6.5 | 6.5 | 7 | 7 | 2026-12-21 |
-| metadata-update | 22892 | Moflox 400mg 10 f.c. tabs / موفلوكس 400مجم 10 اقراص | 184 | 184 | 140.5 | 140.5 | 2024-06-25 |
-| metadata-update | 22160 | Oxyver 30 tabs / اوكسيفير 30 قرص | 150 | 150 | 0 | 0 | 2024-08-01 |
-| metadata-update | 1622 | C zinc pharmix 30 tabs / سي زنك فارميكس 30 قرص | 100 | 100 | 0 | 0 | 2022-09-07 |
+| metadata-update | 7780 | Matrix 20 caps / ماتريكس كالسيوم 20 كبسولة | 200 | 200 | 70 | 70 | 2026-12-21 |
+| metadata-update | 7939 | Inf cartafex 20 tabs / اي ان اف كارتافيكس 20 قرص | 280 | 280 | 0 | 0 | 2026-12-21 |
+| metadata-update | 16465 | Clavucin 1.2gm i.v.vial / كلافوسين 1.2 جم فيال | 18 | 18 | 0 | 0 | 2022-07-09 |
+| metadata-update | 11375 | Thiotacid 600 original 30 tab / ثيوتاسيد 600 اوريجينال 30 قرص | 245 | 245 | 230 | 230 | 2025-06-04 |
+| metadata-update | 9241 | Omnipaque 350mg i/ml (50ml) intravascular/intrathecal vial / اومنيباك 350مجم فيال 50 مل | 371 | 371 | 161.5 | 161.5 | 2024-11-13 |
+| metadata-update | 21790 | Li.li vaginal wash 250 ml / لي لي غسول مهبلي 250 مل | 85 | 85 | 70 | 70 | 2026-12-22 |
+| metadata-update | 3138 | Technomer 0.9% nasal spray 70 ml / تكنومير 0.9% سبراي للانف 70 مل | 110 | 110 | 0 | 0 | 2025-02-24 |
+| metadata-update | 26850 | Seropipe hair mask 300 ml / سيروبايب ماسك للشعر 300 مل | 320 | 320 | 310 | 310 | 2026-12-22 |
+| metadata-update | 2351 | Viocyst 60 f.c.tabs / فيوسيست 60 قرص | 540 | 540 | 460 | 460 | 2026-12-21 |
+| metadata-update | 8251 | Mixtard 50 hm 100 i.u./ml 5*3 ml penfills / ميكستارد 50 اتش ام 100 انسولين وحدة دولية / مل 5*3 مل بنفل | 162.5 | 162.5 | 155.5 | 155.5 | 2026-12-21 |
