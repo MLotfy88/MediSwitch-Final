@@ -41,9 +41,10 @@ export function truncateOnWord(text, max = 55) {
     .replace(/\s+/g, " ")
     .trim();
   if (clean.length <= max) return clean;
-  const cut = clean.slice(0, max);
+  const cut = clean.slice(0, max - 1);
   const lastSpace = cut.lastIndexOf(" ");
-  return `${(lastSpace > max * 0.5 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`;
+  const base = lastSpace > (max - 1) * 0.5 ? cut.slice(0, lastSpace) : cut;
+  return `${base.trimEnd()}…`;
 }
 
 export function pageOpenGraph({
