@@ -1,6 +1,6 @@
 ## MediSwitch Drug Update Report
 
-- **Run time:** 2026-12-28T07:16:34+00:00
+- **Run time:** 2026-12-28T09:16:55+00:00
 - **Mode:** `production`
 - **Latest-table rows:** 10
 - **Changed rows in table:** 10
@@ -19,13 +19,13 @@
 
 | Status | ID | Name | Local old price | New price | Local old previous price | New old price | Last update |
 |---|---:|---|---:|---:|---:|---:|---|
-| metadata-update | 7780 | Matrix 20 caps / ماتريكس كالسيوم 20 كبسولة | 200 | 200 | 70 | 70 | 2026-12-21 |
-| metadata-update | 7939 | Inf cartafex 20 tabs / اي ان اف كارتافيكس 20 قرص | 280 | 280 | 0 | 0 | 2026-12-21 |
-| metadata-update | 16465 | Clavucin 1.2gm i.v.vial / كلافوسين 1.2 جم فيال | 18 | 18 | 0 | 0 | 2022-07-09 |
-| metadata-update | 11375 | Thiotacid 600 original 30 tab / ثيوتاسيد 600 اوريجينال 30 قرص | 245 | 245 | 230 | 230 | 2025-06-04 |
-| metadata-update | 9241 | Omnipaque 350mg i/ml (50ml) intravascular/intrathecal vial / اومنيباك 350مجم فيال 50 مل | 371 | 371 | 161.5 | 161.5 | 2024-11-13 |
-| metadata-update | 21790 | Li.li vaginal wash 250 ml / لي لي غسول مهبلي 250 مل | 85 | 85 | 70 | 70 | 2026-12-22 |
-| metadata-update | 3138 | Technomer 0.9% nasal spray 70 ml / تكنومير 0.9% سبراي للانف 70 مل | 110 | 110 | 0 | 0 | 2025-02-24 |
-| metadata-update | 26850 | Seropipe hair mask 300 ml / سيروبايب ماسك للشعر 300 مل | 320 | 320 | 310 | 310 | 2026-12-22 |
-| metadata-update | 2351 | Viocyst 60 f.c.tabs / فيوسيست 60 قرص | 540 | 540 | 460 | 460 | 2026-12-21 |
-| metadata-update | 8251 | Mixtard 50 hm 100 i.u./ml 5*3 ml penfills / ميكستارد 50 اتش ام 100 انسولين وحدة دولية / مل 5*3 مل بنفل | 162.5 | 162.5 | 155.5 | 155.5 | 2026-12-21 |
+| metadata-update | 7213 | Hydra-boost ceramide lotion 200 ml / هيدرا بوست سيراميد لوشن 200 مل | 340 | 340 | 0 | 0 | 2025-08-27 |
+| metadata-update | 30639 | Hemlibra 60mg/0.4ml s.c. vial / هيمليبرا 60مجم/0.4 مل فيال تحت الجلد | 119014 | 119014 | 91000 | 91000 | 2024-08-02 |
+| metadata-update | 19981 | Glyco-a cream 30 ml / جليكيو-ايه كريم 30 مل | 215 | 215 | 185 | 185 | 2023-09-03 |
+| metadata-update | 25544 | Quetiazic xr 400mg 30 tablets / كويتازيك اكس ار 400مجم 30 قرص | 387 | 387 | 292.5 | 292.5 | 2025-07-10 |
+| metadata-update | 11705 | Tritace comp ls 2.5/12.5mg 14 tab / تريتاس كومب ال اس 2.5/12.5مجم 14 قرص | 70 | 70 | 53 | 53 | 2024-11-16 |
+| metadata-update | 7142 | Tamsulin plus 6/0.4mg 30 tabs / تامسولين بلس 30 قرص | 222 | 222 | 0 | 0 | 2026-12-21 |
+| metadata-update | 11160 | Tamsul 0.4mg 30 capsules / تامسول 0.4مجم 30 كبسولة | 105 | 105 | 0 | 0 | 2022-12-09 |
+| metadata-update | 27063 | Sirto 50mg 10 f.c. tabs / سيرتو 50مجم 10 اقراص | 34 | 34 | 25.2 | 25.2 | 2023-11-26 |
+| metadata-update | 6554 | Ioprost 50mcg/ml eye drops 3 ml / ايوبروست 50 مكجم/مل قطرة عين 3 مل | 81 | 81 | 60 | 60 | 2023-09-29 |
+| metadata-update | 13255 | Aape renewal eye cream 20 ml / ايبي كريم العين20جم | 420 | 420 | 0 | 0 | 2022-08-16 |
