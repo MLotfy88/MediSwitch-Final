@@ -5,6 +5,7 @@ import Link from "next/link";
 import DosageCalculator from "./DosageCalculator";
 import DrugCard from "./DrugCard";
 import AdSlot from "./AdSlot";
+import { API_BASE } from "../lib/site";
 import { addToHistory } from "../lib/store";
 import { formatPrice, formatUpdateDate, priceChange } from "../lib/format";
 import {
@@ -166,7 +167,12 @@ function InteractionRow({ item }) {
   );
 }
 
-export default function DrugTabs({ drug, alternatives = [], interactions = [] }) {
+export default function DrugTabs({
+  drug,
+  alternatives = [],
+  interactions: initialInteractions = [],
+  medId,
+}) {
   const tabs = [
     { id: "info", label: "معلومات", Icon: InfoIcon },
     { id: "dosage", label: "الجرعات", Icon: DropletsIcon },
@@ -175,10 +181,42 @@ export default function DrugTabs({ drug, alternatives = [], interactions = [] })
     { id: "interactions", label: "التفاعلات", Icon: AlertTriangleIcon },
   ];
   const [active, setActive] = useState("info");
+  const [interactions, setInteractions] = useState(initialInteractions);
 
   useEffect(() => {
     if (drug && drug.id !== undefined && drug.id !== null) addToHistory(drug);
   }, [drug]);
+
+  // Interactions load on the client instead of during SSR: the DDInter
+  // json_each lookup is the heaviest D1 read in the whole drug page, and
+  // running it for every crawler hit burned the free-tier daily row-read
+  // quota. The endpoint is CDN-cached for 6h, so real users still get it
+  // cheaply after hydration.
+  useEffect(() => {
+    if (!medId) return;
+    let alive = true;
+    const cacheKey = `mediswitch_ix_v2_${medId}`;
+    try {
+      const raw = sessionStorage.getItem(cacheKey);
+      if (raw) setInteractions(JSON.parse(raw));
+    } catch {}
+    fetch(`${API_BASE}/api/interactions?med_id=${encodeURIComponent(medId)}&limit=50&v=2`, {
+      headers: { Accept: "application/json" },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        const list = payload && Array.isArray(payload.data) ? payload.data : [];
+        if (!alive) return;
+        setInteractions(list);
+        try {
+          sessionStorage.setItem(cacheKey, JSON.stringify(list));
+        } catch {}
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [medId]);
 
   const sortedAlternatives = useMemo(
     () =>

@@ -140,48 +140,21 @@ export async function generateMetadata({ params }) {
 export default async function DrugPage({ params }) {
   const { id } = params;
   let payload = null;
-  let loadError = null;
   try {
     payload = await api(`/api/web/drug/${id}`);
   } catch (e) {
-    loadError = String(e);
+    // Fail the render: the edge wrapper then serves the last good cached
+    // copy (STALE) or a 503 + Retry-After — never a soft-error 200 page
+    // and never a wrong 404.
+    throw e;
   }
-  // api() returns null ONLY on a genuine 404; thrown errors (outage, rate
-  // limit) render a retryable error page instead of a wrong 404.
-  if (!payload && !loadError) notFound();
-
-  if (loadError) {
-    return (
-      <>
-        <AppHeader />
-        <main style={{ padding: "24px 0" }}>
-          <div className="error-box">
-            <strong>Could not load this medicine right now.</strong>
-            <div style={{ fontSize: 12, marginTop: 6 }}>
-              Temporary cause: free database limits or source maintenance. Try refreshing the
-              page in a moment. ({loadError})
-            </div>
-            <div style={{ marginTop: 10 }}>
-              <Link href="/">← Back to home</Link>
-            </div>
-          </div>
-        </main>
-      </>
-    );
-  }
+  // api() returns null ONLY on a genuine 404.
+  if (!payload) notFound();
 
   const { drug, alternatives: rawAlternatives } = payload;
   const alternatives = Array.isArray(rawAlternatives) ? rawAlternatives : [];
 
   const activeName = cleanField(drug.active);
-  let interactions = [];
-  if (activeName) {
-    try {
-      // v=2 busts edge/browser caches that still hold the old empty responses.
-      const ix = await api(`/api/interactions?med_id=${encodeURIComponent(id)}&limit=50&v=2`);
-      interactions = Array.isArray(ix) ? ix : [];
-    } catch {}
-  }
 
   const year = new Date().getFullYear();
   const url = `${SITE_URL}/drug/${id}`;
@@ -456,7 +429,7 @@ export default async function DrugPage({ params }) {
           <AdSlot placement="drugDetailsTop" />
 
           <div className="drug-workspace">
-            <DrugTabs drug={drug} alternatives={alternatives} interactions={interactions} />
+            <DrugTabs drug={drug} alternatives={alternatives} medId={id} />
           </div>
 
           <section className="drug-overview" aria-labelledby="drug-overview-title">

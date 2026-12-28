@@ -31,10 +31,13 @@ export async function api(path) {
   } catch {}
 
   // Crawler bursts hit D1 with dozens of parallel unique lookups and D1
-  // occasionally answers 500 / drops the connection. These errors are
-  // transient — a short retry turns a 5xx SSR response into a 200.
+  // occasionally answers 500/429 / drops the connection. These errors are
+  // transient — exponential backoff retries turn a failing SSR response
+  // into a 200 instead of an error page.
+  const backoff = (attempt) =>
+    Math.min(900, 120 * 2 ** attempt) + Math.floor(Math.random() * 80);
   let lastError = null;
-  for (let attempt = 0; attempt < 3; attempt += 1) {
+  for (let attempt = 0; attempt < 4; attempt += 1) {
     let res;
     try {
       res = await fetch(url, {
@@ -44,16 +47,16 @@ export async function api(path) {
       });
     } catch (e) {
       lastError = e;
-      await sleep(90 * (attempt + 1));
+      await sleep(backoff(attempt));
       continue;
     }
     if (res.status === 404) return null;
-    if (res.status >= 500) {
+    if (res.status >= 500 || res.status === 429) {
       lastError = new Error(`API ${path} failed: ${res.status}`);
       try {
         await res.arrayBuffer();
       } catch {}
-      await sleep(90 * (attempt + 1));
+      await sleep(backoff(attempt));
       continue;
     }
     if (!res.ok) throw new Error(`API ${path} failed: ${res.status}`);

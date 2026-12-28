@@ -85,31 +85,14 @@ export async function generateMetadata({ params }) {
 
 export default async function FaqDetailPage({ params }) {
   let payload = null;
-  let loadError = null;
   try {
     payload = await fetchFaq(params.slug);
   } catch (error) {
-    loadError = String(error);
+    // Fail the render: the edge wrapper then serves the last good cached
+    // copy (STALE) or a 503 + Retry-After — never a soft-error 200 page.
+    throw error;
   }
-  if (!payload && !loadError) notFound();
-
-  if (loadError || !payload?.faq) {
-    return (
-      <>
-        <AppHeader />
-        <div className="faq-detail" dir="rtl" lang="ar">
-          <div className="error-box">
-            <strong>تعذر تحميل السؤال.</strong> {loadError}
-            <div style={{ marginTop: 8 }}>
-              <Link href={`/faq/${encodeURIComponent(params.slug || "")}`}>إعادة المحاولة</Link>{" "}
-              · <Link href="/faq">كل الأسئلة الشائعة</Link>
-            </div>
-          </div>
-        </div>
-        <PageFooter />
-      </>
-    );
-  }
+  if (!payload?.faq) notFound();
 
   const { faq, related: rawRelated } = payload;
   const related = Array.isArray(rawRelated) ? rawRelated : [];

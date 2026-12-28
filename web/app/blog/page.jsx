@@ -73,7 +73,6 @@ export default async function BlogPage({ searchParams }) {
   const page = Math.max(1, parseInt(firstParam(params.page), 10) || 1);
 
   let data = EMPTY_DATA;
-  let loadError = null;
 
   try {
     const query = new URLSearchParams();
@@ -84,7 +83,9 @@ export default async function BlogPage({ searchParams }) {
     const result = await api(`/api/web/blog?${query.toString()}`);
     if (result) data = { ...EMPTY_DATA, ...result };
   } catch (error) {
-    loadError = String(error);
+    // Fail the render: the edge wrapper then serves the last good cached
+    // copy (STALE) or a 503 + Retry-After — never a soft-error 200 page.
+    throw error;
   }
 
   const articles = Array.isArray(data.articles) ? data.articles : [];
@@ -191,10 +192,9 @@ export default async function BlogPage({ searchParams }) {
         </div>
       ) : null}
 
-      {!loadError ? <AdSlot placement="blogListTop" /> : null}
+      <AdSlot placement="blogListTop" />
 
-      {!loadError ? (
-        <div className="blog-list-meta">
+      <div className="blog-list-meta">
           <span>
             {total === 0
               ? hasFilters
@@ -205,20 +205,9 @@ export default async function BlogPage({ searchParams }) {
                 }`}
           </span>
           {hasFilters ? <Link href="/blog">مسح الفلاتر</Link> : <span>الأحدث أولًا</span>}
-        </div>
-      ) : null}
+      </div>
 
-      {loadError ? (
-        <div className="error-box">
-          <strong>تعذر تحميل المقالات.</strong> {loadError}
-          <div style={{ marginTop: 8 }}>
-            <Link href={buildHref({ q, category, page })}>إعادة المحاولة</Link> ·{" "}
-            <Link href="/">العودة للرئيسية</Link>
-          </div>
-        </div>
-      ) : null}
-
-      {!loadError && articles.length ? (
+      {articles.length ? (
         <section className="cards-col">
           {articles.map((article) => (
             <Link
@@ -251,7 +240,7 @@ export default async function BlogPage({ searchParams }) {
         </section>
       ) : null}
 
-      {!loadError && hasFilters && !articles.length ? (
+      {hasFilters && !articles.length ? (
         <div className="empty-state">
           لا توجد مقالات مطابقة{q ? ` عن "${q}"` : ""}.
           <br />
@@ -261,7 +250,7 @@ export default async function BlogPage({ searchParams }) {
         </div>
       ) : null}
 
-      {!loadError && (page > 1 || hasMore) ? (
+      {(page > 1 || hasMore) ? (
         <nav className="pagination" aria-label="صفحات المقالات">
           {page > 1 ? (
             <Link className="page-btn" rel="prev" href={buildHref({ q, category, page: page - 1 })}>

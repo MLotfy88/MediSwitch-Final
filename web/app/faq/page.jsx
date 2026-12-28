@@ -67,7 +67,6 @@ export default async function FaqPage({ searchParams }) {
   const page = Math.max(1, parseInt(firstParam(params.page), 10) || 1);
 
   let data = EMPTY_DATA;
-  let loadError = null;
 
   try {
     const query = new URLSearchParams();
@@ -78,7 +77,9 @@ export default async function FaqPage({ searchParams }) {
     const result = await api(`/api/web/faqs?${query.toString()}`);
     if (result) data = { ...EMPTY_DATA, ...result };
   } catch (error) {
-    loadError = String(error);
+    // Fail the render: the edge wrapper then serves the last good cached
+    // copy (STALE) or a 503 + Retry-After — never a soft-error 200 page.
+    throw error;
   }
 
   const faqs = Array.isArray(data.faqs) ? data.faqs : [];
@@ -174,8 +175,7 @@ export default async function FaqPage({ searchParams }) {
           </div>
         ) : null}
 
-        {!loadError ? (
-          <div className="blog-list-meta">
+        <div className="blog-list-meta">
             <span>
               {total === 0
                 ? hasFilters
@@ -190,20 +190,9 @@ export default async function FaqPage({ searchParams }) {
             ) : (
               <span>مرتبة حسب التصنيف</span>
             )}
-          </div>
-        ) : null}
+        </div>
 
-        {loadError ? (
-          <div className="error-box">
-            <strong>تعذر تحميل الأسئلة الشائعة.</strong> {loadError}
-            <div style={{ marginTop: 8 }}>
-              <Link href={buildHref({ q, category, page })}>إعادة المحاولة</Link> ·{" "}
-              <Link href="/">العودة للرئيسية</Link>
-            </div>
-          </div>
-        ) : null}
-
-        {!loadError && faqs.length ? (
+        {faqs.length ? (
           <section className="faq-list" aria-label="الأسئلة الشائعة">
             {faqs.map((faq, index) => (
               <details
@@ -234,7 +223,7 @@ export default async function FaqPage({ searchParams }) {
           </section>
         ) : null}
 
-        {!loadError && hasFilters && !faqs.length ? (
+        {hasFilters && !faqs.length ? (
           <div className="empty-state">
             لا توجد أسئلة مطابقة{q ? ` لـ "${q}"` : ""}.
             <br />
@@ -244,7 +233,7 @@ export default async function FaqPage({ searchParams }) {
           </div>
         ) : null}
 
-        {!loadError && (page > 1 || hasMore) ? (
+        {(page > 1 || hasMore) ? (
           <nav className="pagination" aria-label="صفحات الأسئلة الشائعة">
             {page > 1 ? (
               <Link className="page-btn" rel="prev" href={buildHref({ q, category, page: page - 1 })}>

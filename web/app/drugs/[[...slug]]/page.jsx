@@ -193,14 +193,15 @@ export default async function DirectoryPage({ params }) {
 
   const { letter, page } = parsed;
   let data = null;
-  let loadError = null;
   try {
     const path = letter
       ? `/api/web/directory?letter=${encodeURIComponent(letter)}&page=${page}&limit=${DIRECTORY_PAGE_SIZE}`
       : "/api/web/directory";
     data = await api(path);
   } catch (error) {
-    loadError = String(error);
+    // Fail the render: the edge wrapper then serves the last good cached
+    // copy (STALE) or a 503 + Retry-After — never a soft-error 200 page.
+    throw error;
   }
 
   if (letter) {
@@ -217,7 +218,7 @@ export default async function DirectoryPage({ params }) {
     const label = directoryLetterLabel(letter);
     const pageSuffix = page > 1 ? ` — صفحة ${page}` : "";
     const path = letterPath(letter, page);
-    const needsNoindex = !loadError && drugs.length === 0 && total === 0;
+    const needsNoindex = drugs.length === 0 && total === 0;
     const jsonLd = {
       "@context": "https://schema.org",
       "@graph": [
@@ -301,27 +302,16 @@ export default async function DirectoryPage({ params }) {
 
           <LetterChips active={letter} />
 
-          {loadError ? (
-            <div className="error-box">
-              <strong>تعذر تحميل قائمة الأدوية.</strong> {loadError}
-              <div style={{ marginTop: 8 }}>
-                <Link href={path}>إعادة المحاولة</Link> · <Link href="/drugs">كل الحروف</Link>
-              </div>
-            </div>
-          ) : null}
-
-          {!loadError ? (
-            <div className="blog-list-meta">
+          <div className="blog-list-meta">
               <span>
                 {total > 0
                   ? `${drugCountLabel(total)} — صفحة ${page} من ${totalPages}`
                   : "لا توجد أدوية في هذه الصفحة"}
               </span>
               <Link href="/drugs">كل الحروف</Link>
-            </div>
-          ) : null}
+          </div>
 
-          {!loadError && drugs.length ? (
+          {drugs.length ? (
             <section className="cards-col" aria-label={`${heading} — صفحة ${page}`}>
               {drugs.map((drug) => (
                 <DrugCard key={drug.id} drug={drug} />
@@ -329,7 +319,7 @@ export default async function DirectoryPage({ params }) {
             </section>
           ) : null}
 
-          {!loadError && !drugs.length ? (
+          {!drugs.length ? (
             <div className="empty-state">
               لا توجد أدوية في هذه الصفحة حاليًا.
               <br />
@@ -339,9 +329,7 @@ export default async function DirectoryPage({ params }) {
             </div>
           ) : null}
 
-          {!loadError ? (
-            <DirectoryPagination letter={letter} page={page} totalPages={totalPages} />
-          ) : null}
+          <DirectoryPagination letter={letter} page={page} totalPages={totalPages} />
 
           <PageFooter />
         </div>
@@ -414,16 +402,7 @@ export default async function DirectoryPage({ params }) {
           </p>
         </div>
 
-        {loadError ? (
-          <div className="error-box">
-            <strong>تعذر تحميل دليل الأدوية.</strong> {loadError}
-            <div style={{ marginTop: 8 }}>
-              <Link href="/drugs">إعادة المحاولة</Link> · <Link href="/">العودة للرئيسية</Link>
-            </div>
-          </div>
-        ) : null}
-
-        {!loadError && letters.length ? (
+        {letters.length ? (
           <section className="directory-letters" aria-label="اختر الحرف الأول من اسم الدواء">
             {letters.map((item) => (
               <Link
@@ -439,7 +418,7 @@ export default async function DirectoryPage({ params }) {
           </section>
         ) : null}
 
-        {!loadError && !letters.length ? (
+        {!letters.length ? (
           <div className="empty-state">
             لا توجد أدوية متاحة في الدليل حاليًا.
             <br />
