@@ -80,3 +80,24 @@ jobs:
             echo "⚠️ Deployment verification failed" >> $GITHUB_STEP_SUMMARY
             exit 1
           fi
+
+      # Pre-render the high-traffic entry pages into the edge HTML cache so the
+      # first crawler/user hit on each is served from cache instead of cold SSR.
+      - name: Warm edge HTML cache
+        run: |
+          URL="https://mediswitch-web.pages.dev"
+          PATHS="/ /drugs /blog /faq /about /contact /privacy /calculator /interactions"
+          for L in 0-9 a b c d e f g h i j k l m n o p q r s t u v w x y z other; do
+            PATHS="$PATHS /drugs/$L"
+          done
+          for ID in 1 100 500 1000 2000 3000 5000 8000 12000 16000 20000 24000 28000 32000 34000; do
+            PATHS="$PATHS /drug/$ID"
+          done
+          for P in $PATHS; do
+            CODE=$(curl -s -o /dev/null -w "%{http_code}" "$URL$P" || echo 000)
+            echo "$CODE $P"
+            sleep 0.3
+          done | tee /tmp/warmup.log
+          FAILED=$(grep -cv -E '^(200|404) ' /tmp/warmup.log || true)
+          echo "Warmup non-200/404 responses: $FAILED"
+          echo "Warmed $(wc -l < /tmp/warmup.log) URLs" >> $GITHUB_STEP_SUMMARY

@@ -1,0 +1,10 @@
+User-Agent: *
+Allow: /
+Disallow: /search
+Disallow: /favorites
+Disallow: /history
+Disallow: /profile
+Crawl-delay: 2
+
+Host: https://mediswitch-web.pages.dev
+Sitemap: https://mediswitch-web.pages.dev/sitemap.xml
