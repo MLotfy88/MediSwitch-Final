@@ -6,6 +6,7 @@
 
 - [الرئيسية](https://mediswitch-web.pages.dev/): أسعار الأدوية في مصر، البحث في دليل الأدوية، والوصول السريع لكل الأدوات.
 - [دليل الأدوية والبحث](https://mediswitch-web.pages.dev/search): البحث عن أي دواء بالاسم التجاري أو الاسم العلمي أو المادة الفعالة، مع عرض السعر والشركة المنتجة والبدائل.
+- [دليل الأدوية بالأحرف](https://mediswitch-web.pages.dev/drugs): تصفح كل الأدوية مرتبة أبجديًا حسب الحرف الأول من اسمها التجاري، مع صفحات ترقيم لكل حرف.
 - [فاحص التفاعلات الدوائية](https://mediswitch-web.pages.dev/interactions): التحقق من التفاعلات بين دوائين أو أكثر وتصنيف خطورتها (Major / Moderate / Minor) اعتمادًا على بيانات DDInter.
 - [حاسبة الجرعات](https://mediswitch-web.pages.dev/calculator): حساب جرعة الدواء للأطفال حسب الوزن والعمر.
 - [المدونة الطبية](https://mediswitch-web.pages.dev/blog): مقالات صحية وأدوية موثقة مع المصادر.
@@ -17,6 +18,7 @@
 ## Page patterns
 
 - Two drugs with the same active ingredient are alternatives for each other: https://mediswitch-web.pages.dev/drug/{id}
+- Alphabetical directory: https://mediswitch-web.pages.dev/drugs and https://mediswitch-web.pages.dev/drugs/{letter} (letter = a-z, 0-9, or other)
 - Blog articles: https://mediswitch-web.pages.dev/blog/{slug}
 - FAQ questions: https://mediswitch-web.pages.dev/faq/{slug}
 

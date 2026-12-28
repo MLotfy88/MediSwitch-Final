@@ -69,6 +69,7 @@ export function PageFooter() {
       </div>
       <footer className="page-footer">
         <div className="footer-links">
+          <Link href="/drugs">دليل الأدوية</Link>
           <Link href="/blog">المدونة</Link>
           <Link href="/faq">الأسئلة الشائعة</Link>
           <Link href="/calculator">الحاسبة</Link>

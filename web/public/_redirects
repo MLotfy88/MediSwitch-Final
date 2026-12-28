@@ -1,0 +1,20 @@
+# Normalise trailing-slash URLs with static 301 redirects (handled by the
+# Pages edge before the SSR worker) so they cost no function CPU and target
+# canonical non-slash URLs.
+/drug/:id/ /drug/:id 301
+/drugs/:letter/ /drugs/:letter 301
+/drugs/:letter/:page/ /drugs/:letter/:page 301
+/blog/:slug/ /blog/:slug 301
+/faq/:slug/ /faq/:slug 301
+/drugs/ /drugs 301
+/blog/ /blog 301
+/faq/ /faq 301
+/search/ /search 301
+/about/ /about 301
+/contact/ /contact 301
+/privacy/ /privacy 301
+/calculator/ /calculator 301
+/interactions/ /interactions 301
+/favorites/ /favorites 301
+/history/ /history 301
+/profile/ /profile 301

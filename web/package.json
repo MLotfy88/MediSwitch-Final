@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "build:pages": "next-on-pages",
+    "build:pages": "next-on-pages --custom-entrypoint=./worker/entry.js",
     "start": "next start"
   },
   "dependencies": {

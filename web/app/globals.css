@@ -1979,7 +1979,8 @@ table.data-table td.price-cell {
 }
 .pagination {
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px 10px;
   justify-content: center;
   padding: 14px 16px 0;
 }
@@ -1995,6 +1996,121 @@ table.data-table td.price-cell {
 .page-btn:hover {
   border-color: var(--primary);
   color: var(--primary);
+}
+.page-btn.active {
+  background: var(--primary-soft);
+  border-color: transparent;
+  color: var(--primary);
+  cursor: default;
+}
+.page-ellipsis {
+  align-self: center;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  padding: 0 2px;
+}
+
+/* ============ Drug directory (A-Z) ============ */
+.directory-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 16px 0;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  font-family: "Cairo", "Inter", sans-serif;
+}
+.directory-crumbs a {
+  color: var(--primary);
+  font-weight: 600;
+}
+.directory-intro {
+  padding: 0 16px 12px;
+  font-size: 12.5px;
+  line-height: 1.85;
+  color: var(--muted-foreground);
+  font-family: "Cairo", "Inter", sans-serif;
+}
+.directory-intro p {
+  margin: 0 0 6px;
+}
+.directory-intro p:last-child {
+  margin-bottom: 0;
+}
+.directory-intro strong {
+  color: var(--foreground);
+}
+.directory-letters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  gap: 8px;
+  padding: 0 16px 16px;
+}
+.directory-letter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 10px 4px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  transition: border-color 0.15s, color 0.15s;
+}
+.directory-letter:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.directory-letter-char {
+  font-family: "Inter", "Cairo", sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.directory-letter-count {
+  font-size: 10px;
+  color: var(--muted-foreground);
+  direction: ltr;
+}
+.directory-page .pagination {
+  padding-bottom: 6px;
+}
+.directory-page .page-btn {
+  padding: 7px 12px;
+  border-radius: 11px;
+  font-size: 12px;
+}
+@media (min-width: 960px) {
+  .directory-page .section-head {
+    padding: 22px 0 0;
+  }
+  .directory-crumbs {
+    padding: 16px 0 0;
+  }
+  .directory-intro {
+    padding: 0 0 14px;
+    font-size: 13.5px;
+  }
+  .directory-letters {
+    padding: 0 0 18px;
+    gap: 10px;
+    grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  }
+  .directory-page .blog-list-meta {
+    padding: 0 0 14px;
+  }
+  .directory-page .error-box {
+    margin: 0;
+  }
+  .directory-page .disclaimer {
+    margin: 14px 0;
+  }
+  .directory-page .empty-state {
+    padding: 48px 24px;
+  }
 }
 
 /* ============ Profile / menu ============ */
@@ -3161,6 +3277,10 @@ table.data-table td.price-cell {
 }
 .seo-intro strong {
   color: var(--foreground);
+  font-weight: 700;
+}
+.seo-intro p a {
+  color: var(--primary);
   font-weight: 700;
 }
 .seo-popular {

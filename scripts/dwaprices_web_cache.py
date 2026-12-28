@@ -20,10 +20,25 @@ from typing import Any
 
 import requests
 
-from dwaprices_common import is_cancelled_record
+from dwaprices_common import is_cancelled_record, is_placeholder_record
 
 WEB_CACHE_KEY = "web_cache"
 WEB_RECENT_LIMIT = 12
+# Must match DIRECTORY_LETTER_KEYS in cloudflare-worker/src/worker.js and the
+# public /drugs directory pages (so the sitemap lists exactly the real pages).
+DIRECTORY_LETTER_KEYS = ["0-9", *"abcdefghijklmnopqrstuvwxyz", "other"]
+
+
+def directory_letter_key(trade_name: Any) -> str:
+    text = str(trade_name or "").strip()
+    if not text:
+        return "other"
+    first = text[0]
+    if "0" <= first <= "9":
+        return "0-9"
+    if "A" <= first.upper() <= "Z":
+        return first.lower()
+    return "other"
 
 RECENT_FIELDS = (
     "id",
@@ -92,9 +107,14 @@ def build_web_cache(
     today_iso = now.date().isoformat()
     today_slash = now.strftime("%d/%m/%Y")
 
-    rows = [row for row in rows if not is_cancelled_record(row)]
+    rows = [
+        row
+        for row in rows
+        if not is_cancelled_record(row) and not is_placeholder_record(row)
+    ]
     today_updates = 0
     category_counts: Counter[str] = Counter()
+    letter_counts: Counter[str] = Counter()
     dated: list[tuple[str, int, dict[str, Any]]] = []
     max_updated_at = 0
 
@@ -102,6 +122,7 @@ def build_web_cache(
         updated = str(row.get("last_price_update") or "").strip()
         if updated in (today_iso, today_slash):
             today_updates += 1
+        letter_counts[directory_letter_key(row.get("trade_name"))] += 1
         category = str(row.get("category") or "").strip()
         if category:
             category_counts[category] += 1
@@ -132,6 +153,12 @@ def build_web_cache(
         "sync_version": max_updated_at,
         "recent": recent,
         "category_counts": dict(category_counts.most_common()),
+        # Letter counts for the public /drugs A-Z directory pages.
+        "letter_counts": {
+            key: letter_counts[key]
+            for key in DIRECTORY_LETTER_KEYS
+            if letter_counts.get(key)
+        },
     }
 
 

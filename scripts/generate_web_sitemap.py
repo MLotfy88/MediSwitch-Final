@@ -10,8 +10,10 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 import os
 import re
+from collections import Counter
 from datetime import date
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -27,6 +29,22 @@ OUTPUT = ROOT / "web" / "public" / "sitemap.xml"
 SITE_URL = (os.getenv("NEXT_PUBLIC_SITE_URL") or "https://mediswitch-web.pages.dev").rstrip("/")
 SLUG_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+# Must match DIRECTORY_PAGE_SIZE in cloudflare-worker/src/worker.js and
+# DIRECTORY_LETTER_KEYS / directoryLetterKey in both worker.js and web/lib/directory.js.
+DIRECTORY_PAGE_SIZE = 48
+DIRECTORY_LETTER_KEYS = ["0-9", *"abcdefghijklmnopqrstuvwxyz", "other"]
+
+
+def directory_letter_key(trade_name: object) -> str:
+    text = str(trade_name or "").strip()
+    if not text:
+        return "other"
+    first = text[0]
+    if "0" <= first <= "9":
+        return "0-9"
+    if "A" <= first.upper() <= "Z":
+        return first.lower()
+    return "other"
 
 
 def parse_legacy_posts() -> list[tuple[str, str]]:
@@ -107,12 +125,14 @@ def main() -> int:
         (f"{SITE_URL}/about", today, "monthly", "0.3"),
         (f"{SITE_URL}/contact", today, "monthly", "0.3"),
         (f"{SITE_URL}/privacy", today, "monthly", "0.3"),
+        (f"{SITE_URL}/drugs", today, "weekly", "0.8"),
     ]
     for slug, post_date in parse_blog_slugs():
         urls.append((f"{SITE_URL}/blog/{slug}", post_date or today, "monthly", "0.5"))
     for slug, faq_date in parse_faq_slugs():
         urls.append((f"{SITE_URL}/faq/{slug}", faq_date or today, "monthly", "0.6"))
 
+    directory_counts: Counter[str] = Counter()
     with MEDS.open(encoding="utf-8-sig", newline="") as handle:
         for row in csv.DictReader(handle):
             # Cancelled ("Aaa-<id>") and placeholder rows stay in storage but
@@ -123,10 +143,23 @@ def main() -> int:
             drug_id = str(row.get("id") or "").strip()
             if not drug_id:
                 continue
+            directory_counts[directory_letter_key(row.get("trade_name"))] += 1
             lastmod = str(row.get("last_price_update") or "").strip()
             if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", lastmod):
                 lastmod = today
             urls.append((f"{SITE_URL}/drug/{drug_id}", lastmod, "weekly", "0.7"))
+
+    # A-Z directory pages: every visible drug is linked from exactly one of
+    # these listings (the directory index links every letter). Keep the page
+    # math identical to the directory route + worker endpoint.
+    for key in DIRECTORY_LETTER_KEYS:
+        count = directory_counts.get(key, 0)
+        if count <= 0:
+            continue
+        pages = max(1, math.ceil(count / DIRECTORY_PAGE_SIZE))
+        urls.append((f"{SITE_URL}/drugs/{key}", today, "weekly", "0.5"))
+        for page in range(2, pages + 1):
+            urls.append((f"{SITE_URL}/drugs/{key}/{page}", today, "weekly", "0.4"))
 
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',

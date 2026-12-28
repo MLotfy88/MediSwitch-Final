@@ -94,6 +94,22 @@ export default async function BlogPage({ searchParams }) {
   const hasMore = Boolean(data.has_more) || page < totalPages;
   const hasFilters = Boolean(q || category);
 
+  // Compact numbered pagination so every listing page is one link away
+  // from the first page (crawlers don't have to walk a 75-page chain).
+  const pageItems = [];
+  if (totalPages > 1) {
+    const wanted = new Set([1, totalPages, page - 1, page, page + 1]);
+    if (page <= 3) [2, 3, 4].forEach((p) => wanted.add(p));
+    if (page >= totalPages - 2) [totalPages - 3, totalPages - 2, totalPages - 1].forEach((p) => wanted.add(p));
+    const sorted = [...wanted].filter((p) => p >= 1 && p <= totalPages).sort((a, b) => a - b);
+    let prev = 0;
+    for (const p of sorted) {
+      if (p - prev > 1) pageItems.push("…");
+      pageItems.push(p);
+      prev = p;
+    }
+  }
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -257,18 +273,33 @@ export default async function BlogPage({ searchParams }) {
       ) : null}
 
       {!loadError && (page > 1 || hasMore) ? (
-        <div className="pagination">
+        <nav className="pagination" aria-label="صفحات المقالات">
           {page > 1 ? (
-            <Link className="page-btn" href={buildHref({ q, category, page: page - 1 })}>
+            <Link className="page-btn" rel="prev" href={buildHref({ q, category, page: page - 1 })}>
               → السابق
             </Link>
           ) : null}
+          {pageItems.map((item, index) =>
+            item === "…" ? (
+              <span className="page-ellipsis" key={`gap-${index}`} aria-hidden="true">
+                …
+              </span>
+            ) : item === page ? (
+              <span className="page-btn active" key={item} aria-current="page">
+                {item}
+              </span>
+            ) : (
+              <Link className="page-btn" key={item} href={buildHref({ q, category, page: item })}>
+                {item}
+              </Link>
+            ),
+          )}
           {hasMore ? (
-            <Link className="page-btn" href={buildHref({ q, category, page: page + 1 })}>
+            <Link className="page-btn" rel="next" href={buildHref({ q, category, page: page + 1 })}>
               التالي ←
             </Link>
           ) : null}
-        </div>
+        </nav>
       ) : null}
 
       <AdSlot placement="blogListBottom" />

@@ -255,6 +255,11 @@ export default {
                 return cachedEndpoint(request, 21600, () => handleWebSitemapIds(DB));
             }
             if (path === '/api/web/categories' && method === 'GET') return handleWebCategories(DB);
+            if (path === '/api/web/directory' && method === 'GET') {
+                // Letter counts + paginated A-Z listings; edge-cached so the
+                // crawlable drug directory costs no D1 reads on cache hits.
+                return cachedEndpoint(request, 21600, () => handleWebDirectory(DB, url));
+            }
             if (path === '/api/web/high-risk' && method === 'GET') return handleWebHighRisk(INTERACTIONS_DB || DB, url);
             if (path === '/api/web/food-interactions' && method === 'GET') return handleWebFoodInteractions(INTERACTIONS_DB || DB, url);
             if (path === '/api/web/blog' && method === 'GET') return handleWebBlogList(DB, url);
@@ -3306,6 +3311,124 @@ async function handleWebCategories(DB) {
         return webJson(await liveWebCategories(DB), 21600);
     } catch (e) {
         console.error('Web categories error:', e);
+        return errorResponse(e.message, 500);
+    }
+}
+
+// ==========================================
+// Crawlable drug directory (A-Z / 0-9 / other)
+// ==========================================
+// Every visible drug must have at least one internal link, otherwise search
+// engines treat the 27k+ /drug/<id> pages as orphans. The directory pages
+// below are plain server-rendered listings linked from the site footer.
+const DIRECTORY_PAGE_SIZE = 48;
+const DIRECTORY_LETTER_KEYS = [
+    '0-9',
+    ...'abcdefghijklmnopqrstuvwxyz'.split(''),
+    'other',
+];
+
+function directoryLetterRange(letter) {
+    const key = String(letter || '').trim().toLowerCase();
+    if (key === '0-9') {
+        return { key, sql: "trade_name >= '0' AND trade_name < ':'", params: [] };
+    }
+    if (key === 'other') {
+        return { key, sql: "trade_name GLOB '[^A-Za-z0-9]*'", params: [] };
+    }
+    if (/^[a-z]$/.test(key)) {
+        const upper = key.toUpperCase();
+        const nextUpper = String.fromCharCode(upper.charCodeAt(0) + 1);
+        const nextLower = String.fromCharCode(key.charCodeAt(0) + 1);
+        return {
+            key,
+            sql: '((trade_name >= ? AND trade_name < ?) OR (trade_name >= ? AND trade_name < ?))',
+            params: [upper, nextUpper, key, nextLower],
+        };
+    }
+    return null;
+}
+
+function directoryLetterKey(firstChar) {
+    const ch = String(firstChar || '');
+    if (!ch) return 'other';
+    if (ch >= '0' && ch <= '9') return '0-9';
+    if (/^[A-Za-z]$/.test(ch)) return ch.toLowerCase();
+    return 'other';
+}
+
+function directoryLetterList(counts) {
+    const merged = {};
+    for (const key of DIRECTORY_LETTER_KEYS) {
+        const value = Number(counts && counts[key]) || 0;
+        if (value > 0) merged[key] = value;
+    }
+    return {
+        letters: DIRECTORY_LETTER_KEYS
+            .filter((key) => merged[key] > 0)
+            .map((key) => ({ key, count: merged[key] })),
+        total: Object.values(merged).reduce((sum, value) => sum + value, 0),
+    };
+}
+
+async function liveDirectoryLetterCounts(DB) {
+    const res = await DB.prepare(
+        `SELECT UPPER(SUBSTR(trade_name, 1, 1)) AS l, COUNT(*) AS n FROM drugs WHERE ${VISIBLE_DRUGS_SQL} GROUP BY l`
+    ).all();
+    const counts = {};
+    for (const row of res.results || []) {
+        const key = directoryLetterKey(row.l);
+        counts[key] = (counts[key] || 0) + (Number(row.n) || 0);
+    }
+    return counts;
+}
+
+async function handleWebDirectory(DB, url) {
+    if (!DB) return errorResponse('Database not configured', 500);
+    const letter = (url.searchParams.get('letter') || '').trim();
+    try {
+        if (!letter) {
+            // Prefer the precomputed counts written by the daily sync; fall
+            // back to a one-off indexed grouping query on cold caches.
+            const cache = await readWebCache(DB);
+            let counts = cache && cache.letter_counts && typeof cache.letter_counts === 'object'
+                ? cache.letter_counts
+                : null;
+            if (!counts) counts = await liveDirectoryLetterCounts(DB);
+            const payload = directoryLetterList(counts);
+            return webJson(payload, 21600);
+        }
+        const range = directoryLetterRange(letter);
+        if (!range) return errorResponse('Invalid letter', 400);
+        const page = Math.max(1, parseInt(url.searchParams.get('page'), 10) || 1);
+        const limit = Math.min(
+            60,
+            Math.max(1, parseInt(url.searchParams.get('limit'), 10) || DIRECTORY_PAGE_SIZE)
+        );
+        const offset = (page - 1) * limit;
+        const where = `${VISIBLE_DRUGS_SQL} AND ${range.sql}`;
+        const [countRes, rowsRes] = await DB.batch([
+            DB.prepare(`SELECT COUNT(*) AS total FROM drugs WHERE ${where}`).bind(...range.params),
+            DB.prepare(
+                `SELECT ${WEB_LIST_FIELDS} FROM drugs WHERE ${where} ORDER BY trade_name ASC, id ASC LIMIT ? OFFSET ?`
+            ).bind(...range.params, limit, offset),
+        ]);
+        const total = Number(countRes?.results?.[0]?.total) || 0;
+        const drugs = rowsRes?.results || [];
+        const totalPages = Math.max(1, Math.ceil(total / limit));
+        return webJson(
+            {
+                letter: range.key,
+                page,
+                limit,
+                total,
+                total_pages: totalPages,
+                drugs,
+            },
+            21600
+        );
+    } catch (e) {
+        console.error('Web directory error:', e);
         return errorResponse(e.message, 500);
     }
 }

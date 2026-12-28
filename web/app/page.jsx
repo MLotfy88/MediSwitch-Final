@@ -95,7 +95,8 @@ export default async function HomePage() {
           الدوائية.
         </p>
         <p>
-          استخدم البحث لمعرفة سعر دواء بالاسم التجاري أو المادة الفعالة، واكتشف{" "}
+          استخدم البحث لمعرفة سعر دواء بالاسم التجاري أو المادة الفعالة، أو تصفح{" "}
+          <Link href="/drugs">دليل الأدوية</Link> مرتبًا بالحروف، واكتشف{" "}
           <strong>بديل الدواء</strong> الأرخص، مع تحديث مستمر لأسعار الأدوية المصرية
           استنادًا إلى منشورات <strong>هيئة الدواء المصرية</strong> وOpenFDA.
         </p>
@@ -146,7 +147,7 @@ export default async function HomePage() {
           <div className="title">Medical Blog</div>
           <div className="sub">Guides &amp; tips</div>
         </Link>
-        <Link href="/search" className="tool-card tool-teal">
+        <Link href="/drugs" className="tool-card tool-teal">
           <span className="tile">
             <SearchIcon size={22} />
           </span>
