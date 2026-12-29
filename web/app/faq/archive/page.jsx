@@ -156,9 +156,11 @@ export default function FaqArchivePage() {
             <ul className="archive-list">
               {group.items.map((faq) => (
                 <li key={faq.faq_id} className="archive-item">
-                  <Link href={`/faq/${faq.faq_id}`} className="archive-link">
+                  {/* Plain <a> on purpose: hundreds of next/link prefetches on
+                      this index would hammer the SSR/D1 backend as users scroll. */}
+                  <a href={`/faq/${faq.faq_id}`} className="archive-link">
                     {faq.question}
-                  </Link>
+                  </a>
                 </li>
               ))}
             </ul>

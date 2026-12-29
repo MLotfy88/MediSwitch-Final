@@ -164,9 +164,11 @@ export default function BlogArchivePage() {
             <ul className="archive-list">
               {group.items.map((article) => (
                 <li key={article.slug} className="archive-item">
-                  <Link href={`/blog/${article.slug}`} className="archive-link">
+                  {/* Plain <a> on purpose: hundreds of next/link prefetches on
+                      this index would hammer the SSR/D1 backend as users scroll. */}
+                  <a href={`/blog/${article.slug}`} className="archive-link">
                     {article.title}
-                  </Link>
+                  </a>
                   <time className="archive-date" dateTime={article.published_at}>
                     {formatArticleDate(article.published_at)}
                   </time>
