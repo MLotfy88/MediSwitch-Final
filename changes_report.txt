@@ -1,6 +1,6 @@
 ## MediSwitch Drug Update Report
 
-- **Run time:** 2026-12-29T17:22:06+00:00
+- **Run time:** 2026-12-29T19:22:12+00:00
 - **Mode:** `production`
 - **Latest-table rows:** 50
 - **Changed rows in table:** 50
@@ -8,7 +8,7 @@
 - **Failed pages:** 0
 - **Records before:** 34001
 - **New records:** 0
-- **Updated records:** 10 (real price changes: 10 | metadata enrichment only: 0)
+- **Updated records:** 10 (real price changes: 0 | metadata enrichment only: 10)
 - **Unchanged source records:** 0
 - **Records after:** 34001
 - **CSV/SQLite/D1 pipeline:** `applied`
@@ -19,13 +19,13 @@
 
 | Status | ID | Name | Local old price | New price | Local old previous price | New old price | Last update |
 |---|---:|---|---:|---:|---:|---:|---|
-| price-change | 8676 | Bellezza vitapro sachets 180 gm / بيليزا فيتابرو اكياس 180 جم | 1 | 290 | 0 | 1 | 2026-12-29 |
-| price-change | 8628 | Bellezza vit d3 200 i.u oral drops 30 ml / بيليزا فيتامين د3 - 200 وحدة دولية نقط فم 30 مل | 1 | 90 | 0 | 1 | 2026-12-29 |
-| price-change | 8641 | Bellezza omega syrup 120 ml / بيليزا اوميجا شراب 120 مل | 1 | 105 | 0 | 1 | 2026-12-29 |
-| price-change | 8656 | Bellezza ivy syrup 120 ml / بيليزا ايفي شراب 120 مل | 1 | 69 | 0 | 1 | 2026-12-29 |
-| price-change | 8662 | Bellezza alfa amylase syrup 120 ml / بيليزا الفا اميليز شراب 120 مل | 1 | 58 | 0 | 1 | 2026-12-29 |
-| price-change | 8657 | Dozova alpha amylase syrup 200 ml / دوزوفا الفا اميليز شراب 200 مل | 1 | 69 | 0 | 1 | 2026-12-29 |
-| price-change | 8647 | Dozova alpha lipoic acid 300 mg 30 f.c. tablets / دوزوفا الفا ليبويك اسيد 300 مجم 30 قرص | 1 | 129 | 0 | 1 | 2026-12-29 |
-| price-change | 8634 | Dozova ashwagandha ksm-66 600 mg 30 capsules / دوزوفا اشواجندا كي اس ام 66 - 600 مجم 30 كبسولة | 1 | 249 | 0 | 1 | 2026-12-29 |
-| price-change | 8631 | On target vit 30 tablets / اون تارجت فيت 30 قرص | 1 | 255 | 0 | 1 | 2026-12-29 |
-| price-change | 8630 | Osteocare original 30 tablets / اوستيوكير اوريجينال 30 قرص | 1 | 550 | 0 | 1 | 2026-12-29 |
+| metadata-update | 8676 | Bellezza vitapro sachets 180 gm / بيليزا فيتابرو اكياس 180 جم | 290 | 290 | 1 | 1 | 2026-12-29 |
+| metadata-update | 8628 | Bellezza vit d3 200 i.u oral drops 30 ml / بيليزا فيتامين د3 - 200 وحدة دولية نقط فم 30 مل | 90 | 90 | 1 | 1 | 2026-12-29 |
+| metadata-update | 8641 | Bellezza omega syrup 120 ml / بيليزا اوميجا شراب 120 مل | 105 | 105 | 1 | 1 | 2026-12-29 |
+| metadata-update | 8656 | Bellezza ivy syrup 120 ml / بيليزا ايفي شراب 120 مل | 69 | 69 | 1 | 1 | 2026-12-29 |
+| metadata-update | 8662 | Bellezza alfa amylase syrup 120 ml / بيليزا الفا اميليز شراب 120 مل | 58 | 58 | 1 | 1 | 2026-12-29 |
+| metadata-update | 8657 | Dozova alpha amylase syrup 200 ml / دوزوفا الفا اميليز شراب 200 مل | 69 | 69 | 1 | 1 | 2026-12-29 |
+| metadata-update | 8647 | Dozova alpha lipoic acid 300 mg 30 f.c. tablets / دوزوفا الفا ليبويك اسيد 300 مجم 30 قرص | 129 | 129 | 1 | 1 | 2026-12-29 |
+| metadata-update | 8634 | Dozova ashwagandha ksm-66 600 mg 30 capsules / دوزوفا اشواجندا كي اس ام 66 - 600 مجم 30 كبسولة | 249 | 249 | 1 | 1 | 2026-12-29 |
+| metadata-update | 8631 | On target vit 30 tablets / اون تارجت فيت 30 قرص | 255 | 255 | 1 | 1 | 2026-12-29 |
+| metadata-update | 8630 | Osteocare original 30 tablets / اوستيوكير اوريجينال 30 قرص | 550 | 550 | 1 | 1 | 2026-12-29 |
