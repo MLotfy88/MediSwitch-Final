@@ -1,4 +1,8 @@
 import nextHandler from "@cloudflare/next-on-pages/fetch-handler";
+// Last-known /api/config snapshot (refreshed by deploy-web.yml before every
+// build). Used by this wrapper and lib/adConfig.js when the worker is
+// unreachable (D1 outage) so ads and the HTML cache hash stay stable.
+import adConfigSeed from "../data/ad-config-seed.json";
 
 /**
  * Edge HTML cache wrapper for the next-on-pages worker.
@@ -13,11 +17,12 @@ import nextHandler from "@cloudflare/next-on-pages/fetch-handler";
  * Correctness notes:
  *  - The cache key contains the deployment commit SHA, so a new deployment
  *    never serves HTML that references old hashed JS chunks.
- *  - The key also contains a hash of the cached ad-config snapshot (the same
- *    15s Cache API entry the root layout reads). When an admin flips any ad
- *    switch the snapshot changes, so stale HTML with the old AdSense script /
- *    placements is never served. If the snapshot is missing we bypass the
- *    HTML cache and let Next.js refresh it.
+ *  - The key also contains a hash of the ad-config snapshot (15s primary +
+ *    long-lived fallback + build-time seed — the same chain lib/adConfig.js
+ *    uses). When an admin flips any ad switch the snapshot changes, so stale
+ *    HTML with the old AdSense script / placements is never served. If every
+ *    copy is missing we fall back to a stable "nocfg" variant (ads off)
+ *    instead of bypassing the cache.
  *  - Only clean, public GET document URLs are cached. RSC/prefetch requests,
  *    cookies/auth, reloads, /search, /api and private pages bypass the cache.
  *  - Non-200 responses (404/500/503) and responses with Set-Cookie are never
@@ -28,8 +33,22 @@ const CACHE_BASE = "https://html-cache.mediswitch.internal";
 // expires with its TTL; this copy is only read when Next.js SSR fails, so a
 // transient D1/5xx error serves the last good render instead of an error page.
 const FALLBACK_CACHE_BASE = "https://html-fallback.mediswitch.internal";
-// Must match CACHE_KEY in lib/adConfig.js.
+// Cross-build last resort: keyed WITHOUT the commit SHA, read only when the
+// per-build fallback misses (e.g. right after a deploy while D1 is over
+// quota). Old HTML may reference hashed chunks that no longer exist, but for
+// crawlers and stranded visitors it beats a 503.
+const GLOBAL_FALLBACK_CACHE_BASE = "https://html-global-fallback.mediswitch.internal";
+// Must match CACHE_KEY / FALLBACK_CACHE_KEY in lib/adConfig.js.
 const AD_CONFIG_CACHE_KEY = "https://mediswitch-web.internal/ad-config";
+const AD_CONFIG_FALLBACK_CACHE_KEY = "https://mediswitch-web.internal/ad-config-fallback";
+
+// Load shedding for the Free-plan Pages Function: Next.js SSR of large pages
+// under a crawler burst pushes the isolate past its CPU/memory limits
+// (exceededResources -> 503/504). Static data (lib/data.js) made renders cheap,
+// but when this many renders are already running in this isolate we serve the
+// last good cached copy (or 503 + Retry-After) instead of queueing more work.
+const MAX_INFLIGHT_RENDERS = 12;
+let inflightRenders = 0;
 
 const STATIC_PATHS = new Set([
   "/about",
@@ -95,6 +114,26 @@ async function getCache() {
   return null;
 }
 
+/**
+ * The same ad-config snapshot the root layout reads (lib/adConfig.js): the 15s
+ * primary copy, its long-lived fallback copy, then the build-time seed. Returns
+ * "" when nothing is available (ads render off, stable "nocfg" cache variant).
+ */
+async function readConfigSnapshot(cache) {
+  for (const key of [AD_CONFIG_CACHE_KEY, AD_CONFIG_FALLBACK_CACHE_KEY]) {
+    try {
+      const cfg = await cache.match(new Request(key));
+      if (cfg) return await cfg.text();
+    } catch {}
+  }
+  try {
+    if (adConfigSeed && typeof adConfigSeed === "object" && Object.keys(adConfigSeed).length) {
+      return JSON.stringify(adConfigSeed);
+    }
+  } catch {}
+  return "";
+}
+
 export default {
   async fetch(request, env, ctx) {
     let url;
@@ -110,25 +149,25 @@ export default {
     const cache = await getCache();
     if (!cache) return nextHandler.fetch(request, env, ctx);
 
-    // Respect admin ad switches: hash the same 15s config snapshot the layout
-    // uses. A missing/expired snapshot bypasses HTML caching for this request.
-    let configSnapshot = "";
-    try {
-      const cfg = await cache.match(new Request(AD_CONFIG_CACHE_KEY));
-      if (!cfg) return nextHandler.fetch(request, env, ctx);
-      configSnapshot = await cfg.text();
-    } catch {
-      return nextHandler.fetch(request, env, ctx);
-    }
+    // Respect admin ad switches: hash the same config snapshot the layout
+    // uses (15s primary + long-lived fallback copy in lib/adConfig.js). The
+    // fallback keeps the hash STABLE across D1 outages, so cached pages stay
+    // hits instead of forcing a cold re-render; a real config change still
+    // produces a new hash. When both copies are missing we use a stable
+    // "nocfg" variant (ads render off) instead of bypassing the cache.
+    const configSnapshot = await readConfigSnapshot(cache);
 
     const buildId =
       (env && (env.CF_PAGES_COMMIT_SHA || env.CF_PAGES_VERIFICATION_ID)) || "dev";
-    const configHash = hashString(configSnapshot);
+    const configHash = configSnapshot ? hashString(configSnapshot) : "nocfg";
     const cacheKey = new Request(
       `${CACHE_BASE}/${buildId}/${configHash}${plan.key}`,
       { method: "GET" },
     );
     const fallbackKey = new Request(`${FALLBACK_CACHE_BASE}/${buildId}${plan.key}`, {
+      method: "GET",
+    });
+    const globalFallbackKey = new Request(`${GLOBAL_FALLBACK_CACHE_BASE}${plan.key}`, {
       method: "GET",
     });
 
@@ -147,22 +186,24 @@ export default {
     } catch {}
 
     // Serve the last good render when SSR fails (transient D1 errors, 5xx).
-    // Never used on the happy path, so slightly stale ad switches here are an
-    // acceptable trade for not handing crawlers a 500.
+    // Per-build copy first (same HTML/chunk generation), then the cross-build
+    // copy (older HTML, but real content). Never used on the happy path.
     const serveStale = async () => {
-      try {
-        const stale = await cache.match(fallbackKey);
-        if (stale) {
-          const headers = new Headers(stale.headers);
-          headers.set("X-Edge-Cache", "STALE");
-          headers.set("Cache-Control", "private, no-cache, max-age=0, must-revalidate");
-          return new Response(stale.body, {
-            status: 200,
-            statusText: stale.statusText,
-            headers,
-          });
-        }
-      } catch {}
+      for (const key of [fallbackKey, globalFallbackKey]) {
+        try {
+          const stale = await cache.match(key);
+          if (stale) {
+            const headers = new Headers(stale.headers);
+            headers.set("X-Edge-Cache", "STALE");
+            headers.set("Cache-Control", "private, no-cache, max-age=0, must-revalidate");
+            return new Response(stale.body, {
+              status: 200,
+              statusText: stale.statusText,
+              headers,
+            });
+          }
+        } catch {}
+      }
       return null;
     };
 
@@ -179,13 +220,23 @@ export default {
         },
       );
 
+    // Shed load before queueing another React render (see MAX_INFLIGHT_RENDERS).
+    if (inflightRenders >= MAX_INFLIGHT_RENDERS) {
+      const stale = await serveStale();
+      if (stale) return stale;
+      return tooBusy();
+    }
+
     let res;
+    inflightRenders += 1;
     try {
       res = await nextHandler.fetch(request, env, ctx);
     } catch {
       const stale = await serveStale();
       if (stale) return stale;
       return tooBusy();
+    } finally {
+      inflightRenders -= 1;
     }
 
     try {
@@ -221,6 +272,10 @@ export default {
                 );
                 await cache.put(
                   fallbackKey,
+                  new Response(html, { status: 200, headers: fallbackHeaders }),
+                );
+                await cache.put(
+                  globalFallbackKey,
                   new Response(html, { status: 200, headers: fallbackHeaders }),
                 );
               } catch {}

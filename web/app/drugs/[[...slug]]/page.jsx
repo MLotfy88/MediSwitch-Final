@@ -5,7 +5,8 @@ import { PageFooter } from "../../../components/chrome";
 import DrugCard from "../../../components/DrugCard";
 import JsonLd from "../../../components/JsonLd";
 import { GridIcon } from "../../../components/Icons";
-import { api, SITE_URL } from "../../../lib/site";
+import { SITE_URL } from "../../../lib/site";
+import { getDirectoryIndex, getDirectoryPage } from "../../../lib/data";
 import {
   DIRECTORY_PAGE_SIZE,
   DIRECTORY_LETTER_KEYS,
@@ -194,13 +195,12 @@ export default async function DirectoryPage({ params }) {
   const { letter, page } = parsed;
   let data = null;
   try {
-    const path = letter
-      ? `/api/web/directory?letter=${encodeURIComponent(letter)}&page=${page}&limit=${DIRECTORY_PAGE_SIZE}`
-      : "/api/web/directory";
-    data = await api(path);
-  } catch (error) {
-    // Fail the render: the edge wrapper then serves the last good cached
+    // Static snapshot first (zero D1 reads — see lib/data.js); the live API
+    // only serves as a fallback when a snapshot file is missing. On persistent
+    // failure this throws and the edge wrapper serves the last good cached
     // copy (STALE) or a 503 + Retry-After — never a soft-error 200 page.
+    data = letter ? await getDirectoryPage(letter, page) : await getDirectoryIndex();
+  } catch (error) {
     throw error;
   }
 

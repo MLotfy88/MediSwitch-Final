@@ -1,4 +1,8 @@
 import { API_BASE } from "./site";
+// Last-known /api/config snapshot (refreshed by deploy-web.yml before every
+// build; must stay in sync with worker/entry.js). Used when the worker is
+// unreachable so ads keep their last-known switches instead of turning off.
+import adConfigSeed from "../data/ad-config-seed.json";
 
 /**
  * Server-side reader for the admin dashboard's ad switches.
@@ -11,9 +15,11 @@ import { API_BASE } from "./site";
  *   ad_placement_*      per-placement switches
  *
  * Cached at the Cloudflare edge for 15s so dashboard changes reach the site
- * quickly without hitting the worker on every page view. If the config can't
- * be read we treat ads as off — never show ads the dashboard may have turned
- * off.
+ * quickly without hitting the worker on every page view, plus a long-lived
+ * fallback copy (read by this module and by worker/entry.js when computing the
+ * HTML cache key). The fallback keeps ads AND the cache hash stable across D1
+ * outages; if nothing can be read we treat ads as off — never show ads the
+ * dashboard may have turned off.
  */
 const PLACEMENT_KEYS = [
   "home_top",
@@ -28,7 +34,10 @@ const PLACEMENT_KEYS = [
 ];
 
 const CACHE_KEY = "https://mediswitch-web.internal/ad-config";
+// Must match AD_CONFIG_FALLBACK_CACHE_KEY in worker/entry.js.
+const FALLBACK_CACHE_KEY = "https://mediswitch-web.internal/ad-config-fallback";
 const CACHE_TTL_SECONDS = 15;
+const FALLBACK_TTL_SECONDS = 86400;
 
 function toBool(value, fallback) {
   if (value === undefined || value === null || value === "") return fallback;
@@ -41,6 +50,10 @@ export async function getAdConfig() {
     if (typeof caches !== "undefined" && caches.default) {
       const cached = await caches.default.match(new Request(CACHE_KEY));
       if (cached) return await cached.json();
+      // Primary expired and the worker may be unreachable (D1 outage): try the
+      // long-lived fallback copy, then the live worker, then the build seed.
+      const fallbackSnapshot = await caches.default.match(new Request(FALLBACK_CACHE_KEY));
+      if (fallbackSnapshot) return await fallbackSnapshot.json();
     }
   } catch {}
 
@@ -49,30 +62,26 @@ export async function getAdConfig() {
       headers: { Accept: "application/json" },
       cache: "no-store",
     });
-    if (!res.ok) return null;
-    const raw = await res.json();
-
-    const placements = {};
-    for (const key of PLACEMENT_KEYS) {
-      placements[key] = toBool(raw[`ad_placement_${key}`], true);
-    }
-
-    const config = {
-      adsEnabled:
-        toBool(raw.ads_master_enabled, false) &&
-        toBool(raw.banner_enabled, true),
-      testMode: toBool(raw.banner_test_mode, false),
-      placements,
-    };
+    if (!res.ok) return mapConfig(null);
+    const config = mapConfig(await res.json());
 
     try {
       if (typeof caches !== "undefined" && caches.default) {
+        const snapshot = JSON.stringify(config);
+        const primaryHeaders = {
+          "Content-Type": "application/json",
+          "Cache-Control": `public, max-age=${CACHE_TTL_SECONDS}, s-maxage=${CACHE_TTL_SECONDS}`,
+        };
         await caches.default.put(
           new Request(CACHE_KEY),
-          new Response(JSON.stringify(config), {
+          new Response(snapshot, { headers: primaryHeaders }),
+        );
+        await caches.default.put(
+          new Request(FALLBACK_CACHE_KEY),
+          new Response(snapshot, {
             headers: {
               "Content-Type": "application/json",
-              "Cache-Control": `public, max-age=${CACHE_TTL_SECONDS}, s-maxage=${CACHE_TTL_SECONDS}`,
+              "Cache-Control": `public, max-age=${FALLBACK_TTL_SECONDS}, s-maxage=${FALLBACK_TTL_SECONDS}`,
             },
           }),
         );
@@ -81,6 +90,34 @@ export async function getAdConfig() {
 
     return config;
   } catch {
-    return null;
+    return mapConfig(null);
   }
+}
+
+/**
+ * Map the raw dashboard config to the switches the layout uses. `raw` null
+ * (worker unreachable) falls back to the build-time seed, then to ads-off —
+ * never show ads the dashboard may have turned off.
+ */
+function mapConfig(raw) {
+  const source =
+    raw && typeof raw === "object" && Object.keys(raw).length
+      ? raw
+      : adConfigSeed && typeof adConfigSeed === "object" && Object.keys(adConfigSeed).length
+        ? adConfigSeed
+        : null;
+  if (!source) return null;
+
+  const placements = {};
+  for (const key of PLACEMENT_KEYS) {
+    placements[key] = toBool(source[`ad_placement_${key}`], true);
+  }
+
+  return {
+    adsEnabled:
+      toBool(source.ads_master_enabled, false) &&
+      toBool(source.banner_enabled, true),
+    testMode: toBool(source.banner_test_mode, false),
+    placements,
+  };
 }

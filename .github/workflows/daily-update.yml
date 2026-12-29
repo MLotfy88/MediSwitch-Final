@@ -100,6 +100,14 @@ jobs:
             echo "has_git_changes=true" >> $GITHUB_OUTPUT
           fi
 
+      # The web site renders from a static meds.csv snapshot (zero D1 reads),
+      # so push a fresh snapshot to production right after a data change.
+      - name: Redeploy web site with fresh static data
+        if: steps.commit_step.outputs.has_git_changes == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-web.yml --ref main
+
       # Reconcile AFTER the commit/rebase so it compares the freshest merged
       # meds.csv (the concurrent backfill workflow may have pushed newer rows
       # while this run was executing - comparing a stale snapshot used to

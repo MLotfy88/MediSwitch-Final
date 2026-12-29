@@ -32,6 +32,40 @@ jobs:
         with:
           node-version: "20"
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install Python deps
+        run: pip install requests --quiet
+
+      # Build the static data snapshots (home/directory/drug shards) from the
+      # committed meds.csv BEFORE the Next.js build, so public pages render
+      # with ZERO D1 reads and keep serving even while D1 is over quota.
+      - name: Generate static web data
+        run: |
+          if [ -f assets/meds.csv ]; then
+            python3 scripts/build_web_static_data.py
+          else
+            echo "::warning::assets/meds.csv missing — pages fall back to the live worker API"
+          fi
+
+      # Refresh the ad-config seed baked into the bundle: if D1 is down at
+      # runtime, the layout falls back to this snapshot instead of turning
+      # every ad off.
+      - name: Refresh ad-config seed
+        run: |
+          if curl -fsS --max-time 20 "https://mediswitch-api.m-m-lotfy-88.workers.dev/api/config" -o web/data/ad-config-seed.json; then
+            echo "ad-config seed refreshed ($(wc -c < web/data/ad-config-seed.json) bytes)"
+          else
+            echo "::warning::could not refresh ad-config seed; keeping the committed copy"
+          fi
+
+      # Keep sitemap.xml in sync with the same meds.csv snapshot.
+      - name: Regenerate sitemap
+        run: python3 scripts/generate_web_sitemap.py || echo "::warning::sitemap generation failed; keeping committed sitemap.xml"
+
       - name: Install dependencies
         working-directory: web
         run: npm install --legacy-peer-deps --no-audit --no-fund

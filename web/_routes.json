@@ -3,6 +3,7 @@
   "include": ["/*"],
   "exclude": [
     "/_next/static/*",
+    "/data/*",
     "/images/*",
     "/favicon.ico",
     "/favicon.png",
@@ -12,6 +13,7 @@
     "/icon-512.png",
     "/og-image.png",
     "/sitemap.xml",
+    "/sitemap_index.xml",
     "/robots.txt",
     "/llms.txt",
     "/ads.txt"

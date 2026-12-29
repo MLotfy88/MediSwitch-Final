@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { api, SITE_URL } from "../../../lib/site";
+import { SITE_URL } from "../../../lib/site";
+import { getDrug } from "../../../lib/data";
 import { formatPrice, formatUpdateDate, priceChange } from "../../../lib/format";
 import {
   ORGANIZATION_ID,
@@ -63,7 +64,8 @@ function coreNameOf(name) {
 export async function generateMetadata({ params }) {
   const { id } = params;
   try {
-    const payload = await api(`/api/web/drug/${id}`);
+    // Static snapshot first (zero D1); live API only for unknown ids.
+    const payload = await getDrug(id);
     if (!payload) {
       return { title: "الدواء غير موجود", robots: { index: false, follow: true } };
     }
@@ -141,14 +143,15 @@ export default async function DrugPage({ params }) {
   const { id } = params;
   let payload = null;
   try {
-    payload = await api(`/api/web/drug/${id}`);
+    // Static snapshot first (zero D1); the live API only serves ids that are
+    // not in meds.csv yet. On persistent failure this throws and the edge
+    // wrapper serves the last good cached copy (STALE) or a 503 + Retry-After
+    // — never a soft-error 200 page and never a wrong 404.
+    payload = await getDrug(id);
   } catch (e) {
-    // Fail the render: the edge wrapper then serves the last good cached
-    // copy (STALE) or a 503 + Retry-After — never a soft-error 200 page
-    // and never a wrong 404.
     throw e;
   }
-  // api() returns null ONLY on a genuine 404.
+  // getDrug() returns null ONLY on a genuine 404.
   if (!payload) notFound();
 
   const { drug, alternatives: rawAlternatives } = payload;
