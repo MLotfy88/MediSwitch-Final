@@ -4,7 +4,8 @@ import { PageFooter } from "../../components/chrome";
 import AdSlot from "../../components/AdSlot";
 import JsonLd from "../../components/JsonLd";
 import { BookOpenIcon, SearchIcon } from "../../components/Icons";
-import { api, SITE_URL } from "../../lib/site";
+import { SITE_URL } from "../../lib/site";
+import { getBlogList } from "../../lib/data";
 import { formatArticleDate } from "../../lib/blog";
 import {
   WEBSITE_ID,
@@ -98,12 +99,9 @@ export default async function BlogPage({ searchParams }) {
   let data = EMPTY_DATA;
 
   try {
-    const query = new URLSearchParams();
-    if (q) query.set("q", q);
-    if (category) query.set("category", category);
-    query.set("page", String(page));
-    query.set("limit", String(PAGE_LIMIT));
-    const result = await api(`/api/web/blog?${query.toString()}`);
+    // Static content snapshot first (zero D1 reads — see lib/data.js); the
+    // live API only serves as a fallback when the snapshot is missing.
+    const result = await getBlogList({ q, category, page, limit: PAGE_LIMIT });
     if (result) data = { ...EMPTY_DATA, ...result };
   } catch (error) {
     // Fail the render: the edge wrapper then serves the last good cached

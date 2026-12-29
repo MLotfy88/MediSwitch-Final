@@ -4,6 +4,7 @@
   "exclude": [
     "/_next/static/*",
     "/data/*",
+    "/content/*",
     "/images/*",
     "/favicon.ico",
     "/favicon.png",

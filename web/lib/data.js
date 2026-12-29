@@ -222,4 +222,103 @@ export function fallbackCategories() {
   return fallback.categories || [];
 }
 
+const CONTENT_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/**
+ * Blog listing. Same payload shape as GET /api/web/blog?page=N&category=C&q=Q.
+ * The committed snapshot (web/public/content/blog/articles.json) holds every
+ * article's list fields in the worker's order, so pagination/category/search
+ * filters run on the snapshot with zero D1 reads. Search covers title,
+ * excerpt and category (the API also scans full text; rarely used in the UI).
+ */
+export async function getBlogList({ page, category, q, limit }) {
+  const snapshot = await readSmallJson("/content/blog/articles.json");
+  if (snapshot && Array.isArray(snapshot.articles)) {
+    let rows = snapshot.articles;
+    if (category) rows = rows.filter((a) => a.category === category);
+    if (q) {
+      const needle = String(q).toLowerCase();
+      rows = rows.filter(
+        (a) =>
+          String(a.title || "").toLowerCase().includes(needle) ||
+          String(a.excerpt || "").toLowerCase().includes(needle) ||
+          String(a.category || "").toLowerCase().includes(needle),
+      );
+    }
+    const total = rows.length;
+    const start = (page - 1) * limit;
+    const slice = rows.slice(start, start + limit);
+    return {
+      articles: slice,
+      total,
+      page,
+      limit,
+      has_more: start + limit < total,
+      categories: Array.isArray(snapshot.categories) ? snapshot.categories : [],
+    };
+  }
+  const query = new URLSearchParams();
+  if (q) query.set("q", q);
+  if (category) query.set("category", category);
+  query.set("page", String(page));
+  query.set("limit", String(limit));
+  return api(`/api/web/blog?${query.toString()}`);
+}
+
+/** Blog article payload ({ article, related }) as GET /api/web/blog/:slug. */
+export async function getBlogArticle(slug) {
+  const key = String(slug ?? "");
+  if (!CONTENT_SLUG_RE.test(key)) return api(`/api/web/blog/${encodeURIComponent(key)}`);
+  const snapshot = await readSmallJson(`/content/blog/${key}.json`);
+  if (snapshot && snapshot.article) return snapshot;
+  return api(`/api/web/blog/${encodeURIComponent(key)}`);
+}
+
+/**
+ * FAQ listing. Same payload shape as GET /api/web/faqs?page=N&category=C&q=Q
+ * (search covers question/answer text/category from the snapshot).
+ */
+export async function getFaqList({ page, category, q, limit }) {
+  const snapshot = await readSmallJson("/content/faq/faqs.json");
+  if (snapshot && Array.isArray(snapshot.faqs)) {
+    let rows = snapshot.faqs;
+    if (category) rows = rows.filter((f) => f.category === category);
+    if (q) {
+      const needle = String(q).toLowerCase();
+      rows = rows.filter(
+        (f) =>
+          String(f.question || "").toLowerCase().includes(needle) ||
+          String(f.answer_text || "").toLowerCase().includes(needle) ||
+          String(f.category || "").toLowerCase().includes(needle),
+      );
+    }
+    const total = rows.length;
+    const start = (page - 1) * limit;
+    const slice = rows.slice(start, start + limit);
+    return {
+      faqs: slice,
+      total,
+      page,
+      limit,
+      has_more: start + limit < total,
+      categories: Array.isArray(snapshot.categories) ? snapshot.categories : [],
+    };
+  }
+  const query = new URLSearchParams();
+  if (q) query.set("q", q);
+  if (category) query.set("category", category);
+  query.set("page", String(page));
+  query.set("limit", String(limit));
+  return api(`/api/web/faqs?${query.toString()}`);
+}
+
+/** FAQ payload ({ faq, related }) as GET /api/web/faq/:faq_id. */
+export async function getFaqArticle(slug) {
+  const key = String(slug ?? "");
+  if (!CONTENT_SLUG_RE.test(key)) return api(`/api/web/faq/${encodeURIComponent(key)}`);
+  const snapshot = await readSmallJson(`/content/faq/${key}.json`);
+  if (snapshot && snapshot.faq) return snapshot;
+  return api(`/api/web/faq/${encodeURIComponent(key)}`);
+}
+
 export { fallback };

@@ -4,7 +4,7 @@ import AppHeader from "../../../components/AppHeader";
 import { PageFooter } from "../../../components/chrome";
 import AdSlot from "../../../components/AdSlot";
 import JsonLd from "../../../components/JsonLd";
-import { api } from "../../../lib/site";
+import { getFaqArticle } from "../../../lib/data";
 import {
   WEBSITE_ID,
   absoluteUrl,
@@ -43,7 +43,8 @@ function formatUpdated(value) {
 
 function fetchFaq(slug) {
   if (!SLUG_RE.test(String(slug || ""))) return Promise.resolve(null);
-  return api(`/api/web/faq/${encodeURIComponent(slug)}`);
+  // Static content snapshot first (zero D1); live API as fallback.
+  return getFaqArticle(slug);
 }
 
 export async function generateMetadata({ params }) {

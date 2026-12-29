@@ -4,7 +4,7 @@ import AppHeader from "../../../components/AppHeader";
 import { PageFooter } from "../../../components/chrome";
 import AdSlot from "../../../components/AdSlot";
 import JsonLd from "../../../components/JsonLd";
-import { api } from "../../../lib/site";
+import { getBlogArticle } from "../../../lib/data";
 import { formatArticleDate, readingMinutes } from "../../../lib/blog";
 import {
   OG_IMAGE,
@@ -22,7 +22,8 @@ export const runtime = "edge";
 export const dynamic = "force-dynamic";
 
 async function fetchArticle(slug) {
-  return api(`/api/web/blog/${encodeURIComponent(slug)}`);
+  // Static content snapshot first (zero D1); live API as fallback.
+  return getBlogArticle(slug);
 }
 
 function hostLabel(url) {
