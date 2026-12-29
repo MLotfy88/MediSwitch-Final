@@ -1,6 +1,6 @@
 ## MediSwitch Drug Update Report
 
-- **Run time:** 2026-12-29T01:19:30+00:00
+- **Run time:** 2026-12-29T03:19:47+00:00
 - **Mode:** `production`
 - **Latest-table rows:** 10
 - **Changed rows in table:** 10
@@ -19,13 +19,13 @@
 
 | Status | ID | Name | Local old price | New price | Local old previous price | New old price | Last update |
 |---|---:|---|---:|---:|---:|---:|---|
-| metadata-update | 15440 | Borgasone trio cream 15 gm / بورجازون تريو كريم 15 جم | 30.5 | 30.5 | 31 | 31 | 2026-12-22 |
-| metadata-update | 23839 | Nutri baby 2 milk 400 gm / نوتري بيبي لبن رقم 2 400جم | 150 | 150 | 0 | 0 | 2023-01-12 |
-| metadata-update | 32576 | Boninno syrup 120 ml / بونينو شراب 120 مل | 89 | 89 | 78 | 78 | 2026-12-23 |
-| metadata-update | 29352 | Villapurg 67% syrup 120 ml / فيلابورج 67% شراب 120مل | 12 | 12 | 0 | 0 | 2022-07-10 |
-| metadata-update | 25029 | Pollen forte 20 capsules / بولين فورت 20 كبسول | 18 | 18 | 0 | 0 | 2022-12-08 |
-| metadata-update | 23357 | Neocate spoon powder 400 gm / نيوكيت سبون باودر 400 جم | 361.85 | 361.85 | 362 | 362 | 2026-12-22 |
-| metadata-update | 7269 | Canofit 400 mg 20 caps / كانو فيت 400مجم 20 كبسولة | 195 | 195 | 140 | 140 | 2026-12-21 |
-| metadata-update | 2352 | Awadist 1000 mg 20 f.c. tabs / اواديست 1000مجم 20 قرص | 60 | 60 | 40 | 40 | 2024-05-31 |
-| metadata-update | 23385 | Neo-myxidine eye/ear drops 5 ml / نيو مكسدين قطرة للعين والاذن 5مل | 5.5 | 5.5 | 6 | 6 | 2026-12-22 |
-| metadata-update | 26055 | Ribavarin 200mg 12 caps / ريبافارين 200مجم 12 كبسولة | 24 | 24 | 0 | 0 | 2022-07-09 |
+| metadata-update | 30950 | Movelex massage cream 120 gm / موفيليكس مساج كريم 120 جم | 120 | 120 | 95 | 95 | 2025-10-14 |
+| metadata-update | 7715 | Vasquinon 120 mcg 30 h.g. caps / فاسكينون 120 مكجم 30 كبسولة | 180 | 180 | 0 | 0 | 2026-12-21 |
+| metadata-update | 3009 | Varocetam 50 mg 21 tab / فاروسيتام 50 مجم 21 قرص | 237 | 237 | 91.5 | 91.5 | 2026-12-21 |
+| metadata-update | 5830 | Finlim 0.5mg 30 capsules / فينليم 0.5مجم 30 كبسولة | 9977 | 9977 | 0 | 0 | 2022-05-19 |
+| metadata-update | 2034 | Carbapex 400 mg cr 30 tabs / كاربابكس سي ار 400مجم 30 قرص | 111 | 111 | 46.5 | 46.5 | 2024-11-25 |
+| metadata-update | 10631 | Sodium chloride 0.9% (el nasr) i.v. inf. 500 ml / صوديوم كلورايد 0.9% محلول ملح وريدي النصر 500 مل | 13 | 13 | 0 | 0 | 2022-06-02 |
+| metadata-update | 20365 | Hepta 150mg/ml oral drops 10 ml / هيبتا 150 مجم / مل نقط فموية 10 مل | 3.5 | 3.5 | 4 | 4 | 2026-12-22 |
+| metadata-update | 19526 | G.doux hair bath cream 200 ml / جي.دوكس حمام كريم للشعر 200 مل | 99 | 99 | 0 | 0 | 2022-08-05 |
+| metadata-update | 1008 | Asmakast 10 mg 30 f.c.tabs / ازماكاست 10مجم 30 قرص | 156 | 156 | 105 | 105 | 2024-10-23 |
+| metadata-update | 3982 | Ecoprin 325mg 10 enteric coated tab / ايكوبرن 325 مجم 10 اقراص | 5 | 5 | 0 | 0 | 2026-12-21 |
