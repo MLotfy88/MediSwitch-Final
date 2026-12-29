@@ -1,6 +1,6 @@
 ## MediSwitch Drug Update Report
 
-- **Run time:** 2026-12-29T03:19:47+00:00
+- **Run time:** 2026-12-29T05:20:07+00:00
 - **Mode:** `production`
 - **Latest-table rows:** 10
 - **Changed rows in table:** 10
@@ -19,13 +19,13 @@
 
 | Status | ID | Name | Local old price | New price | Local old previous price | New old price | Last update |
 |---|---:|---|---:|---:|---:|---:|---|
-| metadata-update | 30950 | Movelex massage cream 120 gm / موفيليكس مساج كريم 120 جم | 120 | 120 | 95 | 95 | 2025-10-14 |
-| metadata-update | 7715 | Vasquinon 120 mcg 30 h.g. caps / فاسكينون 120 مكجم 30 كبسولة | 180 | 180 | 0 | 0 | 2026-12-21 |
-| metadata-update | 3009 | Varocetam 50 mg 21 tab / فاروسيتام 50 مجم 21 قرص | 237 | 237 | 91.5 | 91.5 | 2026-12-21 |
-| metadata-update | 5830 | Finlim 0.5mg 30 capsules / فينليم 0.5مجم 30 كبسولة | 9977 | 9977 | 0 | 0 | 2022-05-19 |
-| metadata-update | 2034 | Carbapex 400 mg cr 30 tabs / كاربابكس سي ار 400مجم 30 قرص | 111 | 111 | 46.5 | 46.5 | 2024-11-25 |
-| metadata-update | 10631 | Sodium chloride 0.9% (el nasr) i.v. inf. 500 ml / صوديوم كلورايد 0.9% محلول ملح وريدي النصر 500 مل | 13 | 13 | 0 | 0 | 2022-06-02 |
-| metadata-update | 20365 | Hepta 150mg/ml oral drops 10 ml / هيبتا 150 مجم / مل نقط فموية 10 مل | 3.5 | 3.5 | 4 | 4 | 2026-12-22 |
-| metadata-update | 19526 | G.doux hair bath cream 200 ml / جي.دوكس حمام كريم للشعر 200 مل | 99 | 99 | 0 | 0 | 2022-08-05 |
-| metadata-update | 1008 | Asmakast 10 mg 30 f.c.tabs / ازماكاست 10مجم 30 قرص | 156 | 156 | 105 | 105 | 2024-10-23 |
-| metadata-update | 3982 | Ecoprin 325mg 10 enteric coated tab / ايكوبرن 325 مجم 10 اقراص | 5 | 5 | 0 | 0 | 2026-12-21 |
+| metadata-update | 24719 | Peptolanz 30mg 14 caps / بيبتولانز 30مجم 14 قرص | 32 | 32 | 0 | 0 | 2022-07-08 |
+| metadata-update | 30530 | Favibost 200 mg 40 f.c. tabs / فافيبوست 200مجم 40 قرص | 812 | 812 | 0 | 0 | 2026-12-22 |
+| metadata-update | 17930 | Ducray keracnyl gel moussant (foaming gel) 200 ml / دوكراي كيراكنيل جل للحلاقة 200 مل | 225 | 225 | 175 | 175 | 2023-09-02 |
+| metadata-update | 6026 | Mirramorcare emollient & soothing cream 50 gm / ميراموركير مرطب كريم 50 جم | 65 | 65 | 0 | 0 | 2025-07-17 |
+| metadata-update | 15678 | Calcium folinate stada 10mg/ml (1g) vial / فولينات الكالسيوم ستادا 10 مجم / مل فيال | 445 | 445 | 0 | 0 | 2022-07-30 |
+| metadata-update | 29318 | Vildaformin 50/1000mg 30 tabs / فيلدافورمين 50/1000مجم 30 قرص | 174 | 174 | 138 | 138 | 2024-09-15 |
+| metadata-update | 19335 | Fortamind 100mg/ml oral drops 30 ml / فورتاميند 100مجم/مل نقط للفم 300 مل | 99 | 99 | 59.5 | 59.5 | 2024-11-21 |
+| metadata-update | 17696 | Dipeptiven 20% i.v. inf. 100 ml / ديبيبتيفن 20% محلول وريدي 100 مل | 524 | 524 | 328 | 328 | 2026-03-30 |
+| metadata-update | 32375 | Alejon hand and nail cream 75 gm / اليجون هاند اند نيل كريم 75 جم | 180 | 180 | 140 | 140 | 2025-06-24 |
+| metadata-update | 23314 | Sanso d3 plus 28 tabs / سانسو د3 بلس 28 قرص | 180 | 180 | 28.5 | 28.5 | 2026-04-15 |
