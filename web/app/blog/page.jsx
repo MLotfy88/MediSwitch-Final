@@ -17,31 +17,54 @@ import {
 export const runtime = "edge";
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "المدونة الطبية — معلومات ونصائح مركزة",
-  description:
-    "مقالات طبية معلوماتية مركزة: البدائل الدوائية، فهم الأسعار، ونصائح عملية للاستخدام الآمن للأدوية في مصر.",
-  keywords: [
-    "المدونة الطبية",
-    "مقالات طبية",
-    "بدائل الأدوية",
-    "أسعار الأدوية في مصر",
-    "توعية دوائية",
-    "نصائح طبية",
-  ],
-  alternates: { canonical: `${SITE_URL}/blog` },
-  openGraph: pageOpenGraph({
-    title: "المدونة الطبية — معلومات ونصائح مركزة | MediSwitch",
-    description:
-      "مقالات طبية معلوماتية مركزة: البدائل الدوائية، فهم الأسعار، ونصائح عملية للاستخدام الآمن للأدوية في مصر.",
-    path: "/blog",
-  }),
-  twitter: pageTwitter({
-    title: "المدونة الطبية — معلومات ونصائح مركزة | MediSwitch",
-    description:
-      "مقالات طبية معلوماتية مركزة: البدائل الدوائية، فهم الأسعار، ونصائح عملية للاستخدام الآمن للأدوية.",
-  }),
-};
+const BLOG_TITLE = "المدونة الطبية — معلومات ونصائح مركزة";
+const BLOG_DESCRIPTION =
+  "مقالات طبية معلوماتية مركزة: البدائل الدوائية، فهم الأسعار، ونصائح عملية للاستخدام الآمن للأدوية في مصر.";
+const BLOG_KEYWORDS = [
+  "المدونة الطبية",
+  "مقالات طبية",
+  "بدائل الأدوية",
+  "أسعار الأدوية في مصر",
+  "توعية دوائية",
+  "نصائح طبية",
+];
+
+function pagedDescription(page) {
+  if (page <= 1) return BLOG_DESCRIPTION;
+  return `صفحة ${page} من المدونة الطبية: مقالات طبية معلوماتية عن البدائل الدوائية، فهم الأسعار، ونصائح عملية للاستخدام الآمن للأدوية في مصر.`;
+}
+
+export async function generateMetadata({ searchParams }) {
+  const params = searchParams || {};
+  const q = String(firstParam(params.q) || "").trim();
+  const category = String(firstParam(params.category) || "").trim();
+  const page = Math.max(1, parseInt(firstParam(params.page), 10) || 1);
+  // Filtered/search listings canonicalize to /blog; clean pagination pages
+  // (page 2, 3, ...) must self-canonicalize or crawlers treat every article
+  // linked only from those pages as orphaned.
+  const isPaged = !q && !category && page > 1;
+  const path = isPaged ? `/blog?page=${page}` : "/blog";
+  const title = isPaged ? `${BLOG_TITLE} — صفحة ${page}` : BLOG_TITLE;
+  const description = isPaged ? pagedDescription(page) : BLOG_DESCRIPTION;
+
+  return {
+    title,
+    description,
+    keywords: BLOG_KEYWORDS,
+    alternates: { canonical: absoluteUrl(path) },
+    openGraph: pageOpenGraph({
+      title: `${title} | MediSwitch`,
+      description,
+      path,
+    }),
+    twitter: pageTwitter({
+      title: `${title} | MediSwitch`,
+      description: isPaged
+        ? description
+        : "مقالات طبية معلوماتية مركزة: البدائل الدوائية، فهم الأسعار، ونصائح عملية للاستخدام الآمن للأدوية.",
+    }),
+  };
+}
 
 const PAGE_LIMIT = 12;
 const EMPTY_DATA = {
@@ -100,16 +123,21 @@ export default async function BlogPage({ searchParams }) {
   // older articles dozens of clicks deep (crawlers treat those as orphans).
   const pageNumbers = Array.from({ length: totalPages }, (_, index) => index + 1);
 
+  const isPaged = !hasFilters && page > 1;
+  const pagePath = isPaged ? `/blog?page=${page}` : "/blog";
+  const pageUrl = absoluteUrl(pagePath);
+  const pageTitle = isPaged ? `${BLOG_TITLE} — صفحة ${page}` : BLOG_TITLE;
+  const pageDescription = isPaged ? pagedDescription(page) : BLOG_DESCRIPTION;
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "CollectionPage",
-        "@id": `${SITE_URL}/blog#webpage`,
-        url: absoluteUrl("/blog"),
-        name: "المدونة الطبية — معلومات ونصائح مركزة",
-        description:
-          "مقالات طبية معلوماتية مركزة: البدائل الدوائية، فهم الأسعار، ونصائح عملية للاستخدام الآمن للأدوية في مصر.",
+        "@id": `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: pageTitle,
+        description: pageDescription,
         inLanguage: "ar",
         isPartOf: { "@id": WEBSITE_ID },
         breadcrumb: { "@id": `${SITE_URL}/blog#breadcrumb` },

@@ -4,8 +4,8 @@ import { PageFooter } from "../../components/chrome";
 import AdSlot from "../../components/AdSlot";
 import JsonLd from "../../components/JsonLd";
 import { HelpCircleIcon, SearchIcon } from "../../components/Icons";
-import { api, SITE_URL } from "../../lib/site";
-import { pageOpenGraph, pageTwitter } from "../../lib/seo";
+import { api } from "../../lib/site";
+import { absoluteUrl, pageOpenGraph, pageTwitter } from "../../lib/seo";
 
 export const runtime = "edge";
 export const dynamic = "force-dynamic";
@@ -14,28 +14,50 @@ const FAQ_TITLE = "الأسئلة الشائعة — إجابات طبية مب�
 const FAQ_DESCRIPTION =
   "إجابات موثوقة لأكثر من 470 سؤالًا طبيًا شائعًا: الأمراض المزمنة، الجراحة، الأدوية، صحة الأطفال والنساء، والتغذية — بأسلوب مبسط وموثوق.";
 
-export const metadata = {
-  title: FAQ_TITLE,
-  description: FAQ_DESCRIPTION,
-  keywords: [
-    "الأسئلة الشائعة",
-    "أسئلة طبية شائعة",
-    "إجابات طبية",
-    "معلومات طبية مبسطة",
-    "أسئلة وأجوبة طبية",
-    "ثقافة طبية",
-  ],
-  alternates: { canonical: `${SITE_URL}/faq` },
-  openGraph: pageOpenGraph({
-    title: "الأسئلة الشائعة — إجابات طبية مبسطة | MediSwitch",
-    description: FAQ_DESCRIPTION,
-    path: "/faq",
-  }),
-  twitter: pageTwitter({
-    title: "الأسئلة الشائعة — إجابات طبية مبسطة | MediSwitch",
-    description: "إجابات موثوقة لأكثر من 470 سؤالًا طبيًا شائعًا في مختلف التخصصات.",
-  }),
-};
+const FAQ_KEYWORDS = [
+  "الأسئلة الشائعة",
+  "أسئلة طبية شائعة",
+  "إجابات طبية",
+  "معلومات طبية مبسطة",
+  "أسئلة وأجوبة طبية",
+  "ثقافة طبية",
+];
+
+function pagedDescription(page) {
+  if (page <= 1) return FAQ_DESCRIPTION;
+  return `صفحة ${page} من الأسئلة الشائعة: إجابات موثوقة لأكثر من 470 سؤالًا طبيًا شائعًا في الأمراض المزمنة والجراحة والأدوية وصحة الأطفال والنساء والتغذية.`;
+}
+
+export async function generateMetadata({ searchParams }) {
+  const params = searchParams || {};
+  const q = String(firstParam(params.q) || "").trim();
+  const category = String(firstParam(params.category) || "").trim();
+  const page = Math.max(1, parseInt(firstParam(params.page), 10) || 1);
+  // Filtered/search listings canonicalize to /faq; clean pagination pages
+  // must self-canonicalize so questions linked from them are crawlable.
+  const isPaged = !q && !category && page > 1;
+  const path = isPaged ? `/faq?page=${page}` : "/faq";
+  const title = isPaged ? `${FAQ_TITLE} — صفحة ${page}` : FAQ_TITLE;
+  const description = isPaged ? pagedDescription(page) : FAQ_DESCRIPTION;
+
+  return {
+    title,
+    description,
+    keywords: FAQ_KEYWORDS,
+    alternates: { canonical: absoluteUrl(path) },
+    openGraph: pageOpenGraph({
+      title: `${title} | MediSwitch`,
+      description,
+      path,
+    }),
+    twitter: pageTwitter({
+      title: `${title} | MediSwitch`,
+      description: isPaged
+        ? description
+        : "إجابات موثوقة لأكثر من 470 سؤالًا طبيًا شائعًا في مختلف التخصصات.",
+    }),
+  };
+}
 
 const PAGE_LIMIT = 20;
 const EMPTY_DATA = {
