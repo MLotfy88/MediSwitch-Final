@@ -1,6 +1,6 @@
 ## MediSwitch Drug Update Report
 
-- **Run time:** 2026-12-29T13:21:11+00:00
+- **Run time:** 2026-12-29T15:21:58+00:00
 - **Mode:** `production`
 - **Latest-table rows:** 10
 - **Changed rows in table:** 10
@@ -19,13 +19,13 @@
 
 | Status | ID | Name | Local old price | New price | Local old previous price | New old price | Last update |
 |---|---:|---|---:|---:|---:|---:|---|
-| metadata-update | 6001 | Circlase syrup 100 ml / سيركليز شراب 100 مل | 65 | 65 | 0 | 0 | 2026-12-21 |
-| metadata-update | 8224 | Miopan 10.8gm/100ml 100ml susp / ميوبان معلق للحموضة 100 مل | 35 | 35 | 12 | 12 | 2026-01-27 |
-| metadata-update | 13407 | Actiher 10 sachets * 3 gm / اكتيهير 10 اكياس 3 جم | 34 | 34 | 0 | 0 | 2026-12-22 |
-| metadata-update | 9879 | Riscure 2mg 20 f.c. tab / ريسكيور 2مجم 20 قرص | 73 | 73 | 50 | 50 | 2024-01-28 |
-| metadata-update | 19866 | Glix sunscreen spf 50 lotion 120 ml / جليكس واقي ضد الشمس صن سكرين بمعامل حماية 50 لوشن 120 مل | 395 | 395 | 175 | 175 | 2024-04-26 |
-| metadata-update | 10912 | Stopspasm 20 f.c. tabs / ستوب سبازم 20 قرص | 60 | 60 | 38 | 38 | 2024-08-20 |
-| metadata-update | 28290 | Top hair shampoo 250 ml / توب هير شامبو 250مل | 190 | 190 | 175 | 175 | 2025-08-16 |
-| metadata-update | 15021 | Beesline pure carrot suntan oil spf 10 - 200 ml / بيزلين زيت الجزر النقي بمعامل حماية 10 200 مل | 350 | 350 | 0 | 0 | 2022-07-20 |
-| metadata-update | 6979 | Castolysis 2.4 gm gran. 280 gm / كاستوليسيس 2.4 جم حبيبات 280 جم | 239 | 239 | 0 | 0 | 2026-12-21 |
-| metadata-update | 4813 | Ferose 50mg/5ml 100ml syrup / فيروز 50مجم/5مل شراب 100 مل | 16.2 | 16.2 | 16 | 16 | 2026-12-21 |
+| metadata-update | 27111 | Snafi 20 mg 2 f.c.tab / سنافي 20 مجم 2 قرص | 148 | 148 | 148 | 148 | 2025-08-16 |
+| metadata-update | 27271 | Solvex 250mg/5ml syrup 120ml / سولفكس 250مجم/5مل شراب 120مل | 7 | 7 | 0 | 0 | 2022-12-08 |
+| metadata-update | 6078 | Up gong 10 sachets / اب جونج 10 اكياس | 145 | 145 | 0 | 0 | 2026-12-21 |
+| metadata-update | 14788 | Azarin 50 mg 30 tab / ازارين 50 مجم 30 قرص | 24 | 24 | 0 | 0 | 2022-07-15 |
+| metadata-update | 31986 | Movelex active massage foam 200 ml / موفيليكس اكتيف مساج فوم 200 مل | 295 | 295 | 245 | 245 | 2024-02-12 |
+| metadata-update | 8060 | Nilda hair serum 120 ml / نيلدا سيروم للشعر 120 مل | 200 | 200 | 0 | 0 | 2025-11-19 |
+| metadata-update | 20501 | Jc. ferr 30 cap / جي سي فير 30 كبسولة | 135 | 135 | 105 | 105 | 2025-09-08 |
+| metadata-update | 33300 | Nutriflax 5 sachets / ناتريفلاكس 5 كيس | 40 | 40 | 0 | 0 | 2026-12-21 |
+| metadata-update | 20883 | Intefen 3m.i.u. vial / انتيفين 3 مليون وحدة دولية فيال | 30 | 30 | 0 | 0 | 2022-07-25 |
+| metadata-update | 4086 | Mamanor 20 caps / مامانور 20 كبسولة | 120 | 120 | 0 | 0 | 2026-12-21 |
