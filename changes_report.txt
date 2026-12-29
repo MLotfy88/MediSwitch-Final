@@ -1,6 +1,6 @@
 ## MediSwitch Drug Update Report
 
-- **Run time:** 2026-12-28T23:19:07+00:00
+- **Run time:** 2026-12-29T01:19:30+00:00
 - **Mode:** `production`
 - **Latest-table rows:** 10
 - **Changed rows in table:** 10
@@ -19,13 +19,13 @@
 
 | Status | ID | Name | Local old price | New price | Local old previous price | New old price | Last update |
 |---|---:|---|---:|---:|---:|---:|---|
-| metadata-update | 11714 | Azibactocin 500 mg 3 tabs / ازيباكتوسين 500 مجم 3 اقراص | 61 | 61 | 76.5 | 76.5 | 2026-12-22 |
-| metadata-update | 15038 | Beesline whitening sensitive zone cream 50 ml / بيزلين كريم لتفتيح المناطق الحساسة 50 مل | 349 | 349 | 0 | 0 | 2022-07-23 |
-| metadata-update | 24037 | Olver skin lotion 120 ml / اولفر لوشن للجلد 120 مل | 135 | 135 | 80 | 80 | 2025-08-20 |
-| metadata-update | 24369 | Oxa 20 lozenges / اوكسا 20 قرص استحلاب | 60 | 60 | 0 | 0 | 2022-07-07 |
-| metadata-update | 5039 | Flutin 20 mg 14 caps / فلوتين 20مجم 14 كبسولة | 26 | 26 | 15.5 | 15.5 | 2025-01-22 |
-| metadata-update | 16001 | Cefazone 2gm vial / سيفازون 2جم فيال | 27.5 | 27.5 | 28 | 28 | 2026-12-22 |
-| metadata-update | 22981 | Morgabilon 1 mg 30 tabs / مورجابيلون 1مجم 30اقراص | 18 | 18 | 0 | 0 | 2022-07-15 |
-| metadata-update | 3705 | Melano intimate feminine wash 200 ml / ميلانو غسول للعناية الشخصية للسيدات 200 مل | 80 | 80 | 0 | 0 | 2024-06-11 |
-| metadata-update | 14681 | Avene akerat cream 200ml / افين كريم 200 مل | 339 | 339 | 0 | 0 | 2022-07-29 |
-| metadata-update | 7337 | Carnexis 20 tabs / كارنيكسيس 20 قرص | 160 | 160 | 96 | 96 | 2026-12-21 |
+| metadata-update | 15440 | Borgasone trio cream 15 gm / بورجازون تريو كريم 15 جم | 30.5 | 30.5 | 31 | 31 | 2026-12-22 |
+| metadata-update | 23839 | Nutri baby 2 milk 400 gm / نوتري بيبي لبن رقم 2 400جم | 150 | 150 | 0 | 0 | 2023-01-12 |
+| metadata-update | 32576 | Boninno syrup 120 ml / بونينو شراب 120 مل | 89 | 89 | 78 | 78 | 2026-12-23 |
+| metadata-update | 29352 | Villapurg 67% syrup 120 ml / فيلابورج 67% شراب 120مل | 12 | 12 | 0 | 0 | 2022-07-10 |
+| metadata-update | 25029 | Pollen forte 20 capsules / بولين فورت 20 كبسول | 18 | 18 | 0 | 0 | 2022-12-08 |
+| metadata-update | 23357 | Neocate spoon powder 400 gm / نيوكيت سبون باودر 400 جم | 361.85 | 361.85 | 362 | 362 | 2026-12-22 |
+| metadata-update | 7269 | Canofit 400 mg 20 caps / كانو فيت 400مجم 20 كبسولة | 195 | 195 | 140 | 140 | 2026-12-21 |
+| metadata-update | 2352 | Awadist 1000 mg 20 f.c. tabs / اواديست 1000مجم 20 قرص | 60 | 60 | 40 | 40 | 2024-05-31 |
+| metadata-update | 23385 | Neo-myxidine eye/ear drops 5 ml / نيو مكسدين قطرة للعين والاذن 5مل | 5.5 | 5.5 | 6 | 6 | 2026-12-22 |
+| metadata-update | 26055 | Ribavarin 200mg 12 caps / ريبافارين 200مجم 12 كبسولة | 24 | 24 | 0 | 0 | 2022-07-09 |
