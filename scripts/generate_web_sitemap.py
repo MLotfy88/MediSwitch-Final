@@ -3,7 +3,9 @@
 
 Serving the sitemap as a static file avoids the worker having to scan the whole
 D1 drug table whenever a crawler requests /sitemap.xml. Includes static pages,
-tool pages, blog articles, FAQ answer pages and all visible drug pages.
+tool pages, content archives, A-Z directory pages, blog articles, FAQ answer
+pages and all visible drug pages. Hub pages are listed before the detail URLs
+they link to.
 """
 
 from __future__ import annotations
@@ -116,23 +118,22 @@ def parse_faq_slugs() -> list[tuple[str, str]]:
 
 def main() -> int:
     today = date.today().isoformat()
+    # Hub pages come first, detail URLs after them. The archive pages and the
+    # A-Z directory pages link every article / FAQ / drug with plain <a href>
+    # tags, so a crawler working through the sitemap top-down has already seen
+    # an incoming link for each detail URL before it reaches that URL (detail
+    # URLs listed before their hub are reported as orphans mid-crawl).
     urls: list[tuple[str, str, str, str]] = [
         (f"{SITE_URL}/", today, "daily", "1.0"),
         (f"{SITE_URL}/calculator", today, "monthly", "0.8"),
         (f"{SITE_URL}/interactions", today, "monthly", "0.8"),
-        (f"{SITE_URL}/blog", today, "weekly", "0.6"),
-        (f"{SITE_URL}/faq", today, "weekly", "0.7"),
-        (f"{SITE_URL}/about", today, "monthly", "0.3"),
-        (f"{SITE_URL}/contact", today, "monthly", "0.3"),
-        (f"{SITE_URL}/privacy", today, "monthly", "0.3"),
+        (f"{SITE_URL}/blog/archive", today, "weekly", "0.7"),
+        (f"{SITE_URL}/faq/archive", today, "weekly", "0.8"),
         (f"{SITE_URL}/drugs", today, "weekly", "0.8"),
     ]
-    for slug, post_date in parse_blog_slugs():
-        urls.append((f"{SITE_URL}/blog/{slug}", post_date or today, "monthly", "0.5"))
-    for slug, faq_date in parse_faq_slugs():
-        urls.append((f"{SITE_URL}/faq/{slug}", faq_date or today, "monthly", "0.6"))
 
     directory_counts: Counter[str] = Counter()
+    drug_urls: list[tuple[str, str, str, str]] = []
     with MEDS.open(encoding="utf-8-sig", newline="") as handle:
         for row in csv.DictReader(handle):
             # Cancelled ("Aaa-<id>") and placeholder rows stay in storage but
@@ -147,7 +148,7 @@ def main() -> int:
             lastmod = str(row.get("last_price_update") or "").strip()
             if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", lastmod):
                 lastmod = today
-            urls.append((f"{SITE_URL}/drug/{drug_id}", lastmod, "weekly", "0.7"))
+            drug_urls.append((f"{SITE_URL}/drug/{drug_id}", lastmod, "weekly", "0.7"))
 
     # A-Z directory pages: every visible drug is linked from exactly one of
     # these listings (the directory index links every letter). Keep the page
@@ -160,6 +161,23 @@ def main() -> int:
         urls.append((f"{SITE_URL}/drugs/{key}", today, "weekly", "0.5"))
         for page in range(2, pages + 1):
             urls.append((f"{SITE_URL}/drugs/{key}/{page}", today, "weekly", "0.4"))
+
+    urls.extend(
+        [
+            (f"{SITE_URL}/blog", today, "weekly", "0.6"),
+            (f"{SITE_URL}/faq", today, "weekly", "0.7"),
+            (f"{SITE_URL}/about", today, "monthly", "0.3"),
+            (f"{SITE_URL}/contact", today, "monthly", "0.3"),
+            (f"{SITE_URL}/privacy", today, "monthly", "0.3"),
+        ]
+    )
+
+    # Detail URLs go last, after every hub that links them.
+    for slug, post_date in parse_blog_slugs():
+        urls.append((f"{SITE_URL}/blog/{slug}", post_date or today, "monthly", "0.5"))
+    for slug, faq_date in parse_faq_slugs():
+        urls.append((f"{SITE_URL}/faq/{slug}", faq_date or today, "monthly", "0.6"))
+    urls.extend(drug_urls)
 
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',

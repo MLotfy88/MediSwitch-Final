@@ -207,11 +207,15 @@ export default async function FaqPage({ searchParams }) {
                     totalPages > 1 ? ` — صفحة ${page} من ${totalPages}` : ""
                   }`}
             </span>
-            {hasFilters ? (
-              <Link href="/faq">مسح الفلاتر</Link>
-            ) : (
-              <span>مرتبة حسب التصنيف</span>
-            )}
+            <span className="blog-meta-links">
+              {hasFilters ? (
+                <Link href="/faq">مسح الفلاتر</Link>
+              ) : (
+                <span>مرتبة حسب التصنيف</span>
+              )}
+              <span aria-hidden="true">·</span>
+              <Link href="/faq/archive">أرشيف كل الأسئلة</Link>
+            </span>
         </div>
 
         {faqs.length ? (

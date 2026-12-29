@@ -10,7 +10,9 @@
 - [فاحص التفاعلات الدوائية](https://mediswitch-web.pages.dev/interactions): التحقق من التفاعلات بين دوائين أو أكثر وتصنيف خطورتها (Major / Moderate / Minor) اعتمادًا على بيانات DDInter.
 - [حاسبة الجرعات](https://mediswitch-web.pages.dev/calculator): حساب جرعة الدواء للأطفال حسب الوزن والعمر.
 - [المدونة الطبية](https://mediswitch-web.pages.dev/blog): مقالات صحية وأدوية موثقة مع المصادر.
+- [أرشيف المقالات الطبية](https://mediswitch-web.pages.dev/blog/archive): فهرس كامل لكل مقالات المدونة مرتبة حسب التصنيف.
 - [الأسئلة الشائعة](https://mediswitch-web.pages.dev/faq): إجابات عن أسعار الأدوية، البدائل، التحديثات، والاستخدام.
+- [أرشيف الأسئلة الشائعة](https://mediswitch-web.pages.dev/faq/archive): فهرس كامل لكل الأسئلة الشائعة مرتبة حسب التصنيف.
 - [من نحن](https://mediswitch-web.pages.dev/about): تعريف بالمنصة والمصادر وطريقة تحديث البيانات.
 - [اتصل بنا](https://mediswitch-web.pages.dev/contact): الإبلاغ عن خطأ في سعر أو بيانات دواء، أو إرسال اقتراح.
 - [خريطة الموقع](https://mediswitch-web.pages.dev/sitemap.xml): قائمة روابط صفحات الأدوية والمقالات والصفحات الرئيسية.
@@ -19,8 +21,8 @@
 
 - Two drugs with the same active ingredient are alternatives for each other: https://mediswitch-web.pages.dev/drug/{id}
 - Alphabetical directory: https://mediswitch-web.pages.dev/drugs and https://mediswitch-web.pages.dev/drugs/{letter} (letter = a-z, 0-9, or other)
-- Blog articles: https://mediswitch-web.pages.dev/blog/{slug}
-- FAQ questions: https://mediswitch-web.pages.dev/faq/{slug}
+- Blog articles: https://mediswitch-web.pages.dev/blog/{slug} (full index: https://mediswitch-web.pages.dev/blog/archive)
+- FAQ questions: https://mediswitch-web.pages.dev/faq/{slug} (full index: https://mediswitch-web.pages.dev/faq/archive)
 
 ## Data sources
 

@@ -3406,6 +3406,30 @@ async function handleWebDirectory(DB, url) {
             Math.max(1, parseInt(url.searchParams.get('limit'), 10) || DIRECTORY_PAGE_SIZE)
         );
         const offset = (page - 1) * limit;
+        if (range.key === 'other') {
+            // GLOB with a negated character class can't use the trade_name
+            // index, so it scans the whole drugs table (~34k rows) per cache
+            // miss. The daily sync stores the complete "other" list in
+            // web_cache; serve it from there while that list is complete.
+            const cache = await readWebCache(DB);
+            const cachedOther = cache && Array.isArray(cache.other_drugs) ? cache.other_drugs : null;
+            const cachedCount = cache && cache.letter_counts ? Number(cache.letter_counts.other) || 0 : 0;
+            if (cachedOther && cachedOther.length === cachedCount) {
+                const total = cachedOther.length;
+                const totalPages = Math.max(1, Math.ceil(total / limit));
+                return webJson(
+                    {
+                        letter: range.key,
+                        page,
+                        limit,
+                        total,
+                        total_pages: totalPages,
+                        drugs: cachedOther.slice(offset, offset + limit),
+                    },
+                    21600
+                );
+            }
+        }
         const where = `${VISIBLE_DRUGS_SQL} AND ${range.sql}`;
         const [countRes, rowsRes] = await DB.batch([
             DB.prepare(`SELECT COUNT(*) AS total FROM drugs WHERE ${where}`).bind(...range.params),

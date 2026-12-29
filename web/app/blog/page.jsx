@@ -232,7 +232,11 @@ export default async function BlogPage({ searchParams }) {
                   totalPages > 1 ? ` — صفحة ${page} من ${totalPages}` : ""
                 }`}
           </span>
-          {hasFilters ? <Link href="/blog">مسح الفلاتر</Link> : <span>الأحدث أولًا</span>}
+          <span className="blog-meta-links">
+            {hasFilters ? <Link href="/blog">مسح الفلاتر</Link> : <span>الأحدث أولًا</span>}
+            <span aria-hidden="true">·</span>
+            <Link href="/blog/archive">أرشيف كل المقالات</Link>
+          </span>
       </div>
 
       {articles.length ? (

@@ -24,6 +24,9 @@ from dwaprices_common import is_cancelled_record, is_placeholder_record
 
 WEB_CACHE_KEY = "web_cache"
 WEB_RECENT_LIMIT = 12
+# Complete "other" (non-Latin-named) list is tiny and stored in web_cache so
+# /drugs/other never needs a full-table GLOB scan; cap only as a safety net.
+WEB_OTHER_DRUGS_LIMIT = 100
 # Must match DIRECTORY_LETTER_KEYS in cloudflare-worker/src/worker.js and the
 # public /drugs directory pages (so the sitemap lists exactly the real pages).
 DIRECTORY_LETTER_KEYS = ["0-9", *"abcdefghijklmnopqrstuvwxyz", "other"]
@@ -115,6 +118,7 @@ def build_web_cache(
     today_updates = 0
     category_counts: Counter[str] = Counter()
     letter_counts: Counter[str] = Counter()
+    other_rows: list[dict[str, Any]] = []
     dated: list[tuple[str, int, dict[str, Any]]] = []
     max_updated_at = 0
 
@@ -122,7 +126,10 @@ def build_web_cache(
         updated = str(row.get("last_price_update") or "").strip()
         if updated in (today_iso, today_slash):
             today_updates += 1
-        letter_counts[directory_letter_key(row.get("trade_name"))] += 1
+        letter_key = directory_letter_key(row.get("trade_name"))
+        letter_counts[letter_key] += 1
+        if letter_key == "other":
+            other_rows.append(row)
         category = str(row.get("category") or "").strip()
         if category:
             category_counts[category] += 1
@@ -140,6 +147,12 @@ def build_web_cache(
     recent = [
         {field: (row.get(field) if row.get(field) is not None else "") for field in RECENT_FIELDS}
         for _, _, row in dated[:WEB_RECENT_LIMIT]
+    ]
+    # Sorted the same way as the directory listing (trade_name ASC, id ASC).
+    other_rows.sort(key=lambda row: (str(row.get("trade_name") or ""), _id_int(row.get("id"))))
+    other_drugs = [
+        {field: (row.get(field) if row.get(field) is not None else "") for field in RECENT_FIELDS}
+        for row in other_rows[:WEB_OTHER_DRUGS_LIMIT]
     ]
 
     return {
@@ -159,6 +172,10 @@ def build_web_cache(
             for key in DIRECTORY_LETTER_KEYS
             if letter_counts.get(key)
         },
+        # Complete "other" listing (Arabic-named items). Without this the
+        # worker's GLOB "[^A-Za-z0-9]*" filter scans the whole drugs table on
+        # every cache miss; the daily sync keeps this list fresh.
+        "other_drugs": other_drugs,
     }
 
 
