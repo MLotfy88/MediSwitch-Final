@@ -132,8 +132,10 @@ jobs:
           echo "Drug page: status=$DRUG_STATUS cache=$DRUG_CACHE encoding=$DRUG_ENC html=$DRUG_BODY_OK"
           SITEMAP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$URL/sitemap.xml" || echo 000)
           echo "Sitemap status: $SITEMAP_STATUS"
-          if [ "$ROBOTS_STATUS" = "200" ] && [ "$SITEMAP_STATUS" = "200" ] && [ "$STATUS" = "200" ] && [ "$DRUG_STATUS" = "200" ] && [ "$HOME_ENC" = "gzip" ] && [ "$DRUG_ENC" = "gzip" ] && [ "$HOME_BODY_OK" = "yes" ] && [ "$DRUG_BODY_OK" = "yes" ] && [[ "$HOME_CACHE" == PRERENDER-* ]] && [[ "$DRUG_CACHE" == PRERENDER-* ]]; then
-            echo "✅ Site is live and prerendered (homepage/drug: $STATUS/$DRUG_STATUS, cache: $HOME_CACHE/$DRUG_CACHE, encoding: gzip)" >> $GITHUB_STEP_SUMMARY
+          # The edge may transcode our pre-compressed gzip to brotli (or zstd)
+          # for clients that advertise it, so accept any compressed encoding.
+          if [ "$ROBOTS_STATUS" = "200" ] && [ "$SITEMAP_STATUS" = "200" ] && [ "$STATUS" = "200" ] && [ "$DRUG_STATUS" = "200" ] && [[ "$HOME_ENC" =~ ^(gzip|br|zstd)$ ]] && [[ "$DRUG_ENC" =~ ^(gzip|br|zstd)$ ]] && [ "$HOME_BODY_OK" = "yes" ] && [ "$DRUG_BODY_OK" = "yes" ] && [[ "$HOME_CACHE" == PRERENDER-* ]] && [[ "$DRUG_CACHE" == PRERENDER-* ]]; then
+            echo "✅ Site is live and prerendered (homepage/drug: $STATUS/$DRUG_STATUS, cache: $HOME_CACHE/$DRUG_CACHE, encoding: $HOME_ENC/$DRUG_ENC)" >> $GITHUB_STEP_SUMMARY
           else
             echo "⚠️ Deployment verification failed (homepage/drug: $STATUS/$DRUG_STATUS, cache: $HOME_CACHE/$DRUG_CACHE, encoding: $HOME_ENC/$DRUG_ENC, html: $HOME_BODY_OK/$DRUG_BODY_OK)" >> $GITHUB_STEP_SUMMARY
             exit 1
