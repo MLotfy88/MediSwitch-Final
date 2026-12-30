@@ -26,6 +26,10 @@ const STORE_CACHE_CONTROL = "public, max-age=86400, s-maxage=86400";
 const indexCache = new Map();
 const chunkCache = new Map();
 
+// Fallback deployment/build id resolved from the archive manifest when the
+// runtime does not expose the Pages commit SHA. Memoized per isolate.
+let manifestBuildIdPromise = null;
+
 const DRUG_PATH_RE = /^\/drug\/(\d+)$/;
 
 function touch(map, key, value, max) {
@@ -110,6 +114,26 @@ async function readAsset(env, path, binary) {
   return binary ? await res.arrayBuffer() : await res.json();
 }
 
+/**
+ * Per-deployment cache namespace. Prefer the Pages commit SHA; if the runtime
+ * does not expose it, use the archive manifest's generation timestamp so a new
+ * deploy never serves Cache API HTML from the previous build.
+ */
+export async function resolveBuildId(env) {
+  const sha = env && (env.CF_PAGES_COMMIT_SHA || env.CF_PAGES_VERIFICATION_ID);
+  if (sha) return sha;
+  if (!manifestBuildIdPromise) {
+    manifestBuildIdPromise = readAsset(env, "/prerender/manifest.json", false)
+      .then((manifest) =>
+        manifest && typeof manifest.generated_at === "string" && manifest.generated_at
+          ? manifest.generated_at
+          : "dev",
+      )
+      .catch(() => "dev");
+  }
+  return manifestBuildIdPromise;
+}
+
 async function readIndex(env, shard) {
   if (indexCache.has(shard)) {
     const cached = indexCache.get(shard);
@@ -167,8 +191,7 @@ export async function servePrerender(request, env, ctx, parsedUrl) {
 
   const wantsGzip = /\bgzip\b/i.test(request.headers.get("accept-encoding") || "");
   const encoding = wantsGzip ? "gzip" : "identity";
-  const buildId =
-    (env && (env.CF_PAGES_COMMIT_SHA || env.CF_PAGES_VERIFICATION_ID)) || "dev";
+  const buildId = await resolveBuildId(env);
   const cache = await getEdgeCache();
   const cacheKey = cache
     ? new Request(

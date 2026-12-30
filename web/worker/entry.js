@@ -1,5 +1,5 @@
 import nextHandler from "@cloudflare/next-on-pages/fetch-handler";
-import { isRscRequest, servePrerender } from "./prerender.js";
+import { isRscRequest, resolveBuildId, servePrerender } from "./prerender.js";
 
 /**
  * Cloudflare Pages Functions entrypoint.
@@ -96,8 +96,7 @@ async function legacyFetch(request, env, ctx, url) {
   const cache = await getCache();
   if (!cache) return nextHandler.fetch(request, env, ctx);
 
-  const buildId =
-    (env && (env.CF_PAGES_COMMIT_SHA || env.CF_PAGES_VERIFICATION_ID)) || "dev";
+  const buildId = await resolveBuildId(env);
   const cacheKey = new Request(`${CACHE_BASE}/${buildId}${plan.key}`, {
     method: "GET",
   });
