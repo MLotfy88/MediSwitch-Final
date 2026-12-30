@@ -20,7 +20,10 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.example.mediswitch"
+        // Real unique application id (required for Google Play publishing and
+        // AdMob app linking). com.example.* ids cannot be published on Play.
+        // Verified unused on Google Play as of 2026-12-30.
+        applicationId "com.mediswitch.app"
         minSdk 28
         targetSdk 35
         versionCode flutter.versionCode
