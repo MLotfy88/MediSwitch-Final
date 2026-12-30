@@ -553,8 +553,51 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
 
+        const SliverToBoxAdapter(child: SizedBox(height: 8)),
+
+        // Medical disclaimer (store review requirement) — same style as the
+        // calculator disclaimer.
+        SliverToBoxAdapter(child: _buildMedicalDisclaimer(context)),
+
         const SliverPadding(padding: EdgeInsets.only(bottom: 80)),
       ],
+    );
+  }
+
+  /// App-wide medical disclaimer shown at the end of the home feed. Required
+  /// by app store review guidelines for health-related apps: makes clear the
+  /// data is informational only and does not replace professional advice.
+  Widget _buildMedicalDisclaimer(BuildContext context) {
+    final appColors = Theme.of(context).appColors;
+    final isRTL = Directionality.of(context) == TextDirection.rtl;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: appColors.muted.withValues(alpha: 0.5),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(LucideIcons.info, size: 20, color: appColors.mutedForeground),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                isRTL
+                    ? 'المعلومات في التطبيق (الأسعار، البدائل، التفاعلات، الحسابات) إرشادية فقط ولا تغني عن استشارة الطبيب أو الصيدلي. السعر النهائي هو المعروض في الصيدلية.'
+                    : 'Information in this app (prices, alternatives, interactions, calculations) is for guidance only and does not replace advice from a doctor or pharmacist. The final price is the one displayed at the pharmacy.',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: appColors.mutedForeground,
+                  height: 1.5,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
