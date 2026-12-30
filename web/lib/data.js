@@ -79,16 +79,15 @@ function bucketOf(id) {
 }
 
 /**
- * Home page data. Stats/recent/popular come from the bundled static snapshot
- * (one tiny ASSETS read, no D1). Categories still come from the worker
- * (`/api/web/categories` = one app_config row read, edge-cached) so the
- * specialty mapping stays server-side; the bundled fallback covers outages.
+ * Home page data. Stats/recent/popular/categories all come from the bundled
+ * static snapshot (one tiny ASSETS read, zero D1/worker subrequests). The
+ * specialty categories are precomputed at build time by
+ * scripts/build_web_categories.mjs using the worker's category mapper, so the
+ * home page keeps working while D1 is over quota or the worker is unavailable;
+ * the bundled fallback covers a missing snapshot/categories field.
  */
 export async function getHomeData() {
-  const [snapshot, liveCategories] = await Promise.all([
-    readSmallJson("/data/home.json"),
-    safe("/api/web/categories"),
-  ]);
+  const snapshot = await readSmallJson("/data/home.json");
 
   if (snapshot && typeof snapshot === "object") {
     return {
@@ -97,11 +96,17 @@ export async function getHomeData() {
       recent: Array.isArray(snapshot.recent) && snapshot.recent.length ? snapshot.recent : fallback.recent || [],
       popular: Array.isArray(snapshot.popular) ? snapshot.popular : [],
       categories:
-        Array.isArray(liveCategories) && liveCategories.length
-          ? liveCategories
+        Array.isArray(snapshot.categories) && snapshot.categories.length
+          ? snapshot.categories
           : fallback.categories || [],
-      highRisk: fallback.high_risk || [],
-      food: fallback.food_interactions || [],
+      highRisk:
+        Array.isArray(snapshot.high_risk) && snapshot.high_risk.length
+          ? snapshot.high_risk
+          : fallback.high_risk || [],
+      food:
+        Array.isArray(snapshot.food_interactions) && snapshot.food_interactions.length
+          ? snapshot.food_interactions
+          : fallback.food_interactions || [],
       lastUpdate: snapshot.generated_at || fallback.generated_at,
     };
   }

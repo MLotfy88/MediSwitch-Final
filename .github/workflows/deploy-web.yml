@@ -10,6 +10,9 @@ on:
     paths:
       - "web/**"
       - "cloudflare-worker/**"
+      - "scripts/build_web_static_data.py"
+      - "scripts/build_web_categories.mjs"
+      - "scripts/generate_web_sitemap.py"
       - ".github/workflows/deploy-web.yml"
   workflow_dispatch:
 

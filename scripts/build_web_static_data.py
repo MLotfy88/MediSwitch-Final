@@ -10,7 +10,7 @@ which turned every uncached page into a 5xx.
 This script converts assets/meds.csv (the same source of truth the daily sync
 pushes into D1) into small static JSON files under web/public/data/:
 
-  data/home.json                  home stats + recent + popular
+  data/home.json                  home stats + recent + popular + specialty categories
   data/dir/index.json             /drugs letter index (counts)
   data/dir/<letter>/<page>.json   one directory page (48 cards)
   data/drugs/<bucket>.json        drug details + alternative ids (bucket = id // 1000)
@@ -31,6 +31,7 @@ import csv
 import json
 import math
 import re
+import subprocess
 import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
@@ -173,6 +174,36 @@ def write_json(path: Path, payload) -> int:
     return len(text.encode("utf-8"))
 
 
+def build_specialty_categories(category_counts: dict[str, int]) -> list[dict]:
+    """Map raw category counts to specialty tiles via the worker's own mapper.
+
+    Runs scripts/build_web_categories.mjs (Node is available in CI before the
+    Next.js build). On any failure the home snapshot simply omits `categories`
+    and the web data layer keeps using the bundled fallback.
+    """
+    helper = ROOT / "scripts" / "build_web_categories.mjs"
+    try:
+        proc = subprocess.run(
+            ["node", str(helper)],
+            input=json.dumps({"category_counts": category_counts}, ensure_ascii=False),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=60,
+            check=True,
+        )
+        parsed = json.loads(proc.stdout)
+        if isinstance(parsed, list):
+            return parsed
+        raise ValueError("unexpected helper output")
+    except Exception as exc:  # pragma: no cover - best effort at build time
+        print(
+            f"WARN: category snapshot skipped ({exc}); home uses bundled fallback categories",
+            file=sys.stderr,
+        )
+        return []
+
+
 def main() -> int:
     if not MEDS.exists():
         print(f"SKIP: {MEDS} not found; web falls back to the live API")
@@ -279,15 +310,20 @@ def main() -> int:
     )
 
     # ------------------------------------------------------------------
-    # Home snapshot: stats + newest 12 + most visited 12.
-    # (categories/high_risk/food keep coming from the API/bundled fallback.)
+    # Home snapshot: stats + newest 12 + most visited 12 + specialty tiles.
+    # Categories are computed here so the home page has ZERO worker/D1
+    # requests; high_risk/food remain static constants bundled in the web app.
     # ------------------------------------------------------------------
     today_updates = 0
+    category_counts: Counter[str] = Counter()
     dated: list[tuple[str, int, dict]] = []
     for row in rows:
         updated = str(row.get("last_price_update") or "").strip()
         if updated in (today_iso, today_slash):
             today_updates += 1
+        category = str(row.get("category") or "").strip()
+        if category:
+            category_counts[category] += 1
         iso = parse_update_date(updated)
         if iso:
             dated.append((iso, row["_id"], row))
@@ -297,6 +333,7 @@ def main() -> int:
         list_card(row)
         for row in sorted(rows, key=lambda r: (-r["_visits"], r["_id"]))[:12]
     ]
+    categories = build_specialty_categories(dict(category_counts.most_common()))
     home_bytes = write_json(
         OUT / "home.json",
         {
@@ -305,6 +342,7 @@ def main() -> int:
             "total_drugs": len(rows),
             "recent": recent,
             "popular": popular,
+            "categories": categories,
         },
     )
 
