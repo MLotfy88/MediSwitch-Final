@@ -114,7 +114,7 @@ export default async function HomePage() {
 
       <SearchBar />
 
-      <Link href="/search" className="updates-banner" aria-label="Today's updates">
+      <Link href="/search" className="updates-banner">
         <span className="label">
           <TrendingUpIcon size={20} />
           Today&apos;s Updates

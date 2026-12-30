@@ -5,3 +5,7 @@
 
 /prerender/*
   X-Robots-Tag: noindex, nofollow
+
+# Self-hosted variable fonts never change without a new deploy.
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable

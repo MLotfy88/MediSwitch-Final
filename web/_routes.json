@@ -4,6 +4,7 @@
   "exclude": [
     "/_next/static/*",
     "/prerender/*",
+    "/fonts/*",
     "/data/*",
     "/content/*",
     "/images/*",

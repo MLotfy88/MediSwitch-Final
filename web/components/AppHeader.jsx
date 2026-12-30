@@ -77,7 +77,7 @@ export default function AppHeader({ lastUpdate = "", todayUpdates = null }) {
 
   return (
     <header className="app-header">
-      <Link href="/" className="brand" aria-label="MediSwitch home">
+      <Link href="/" className="brand">
         <span className="brand-logo">
           <img src="/icon-512.png" alt="" width="54" height="54" />
         </span>

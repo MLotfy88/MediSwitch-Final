@@ -155,6 +155,7 @@ web/.next/
 web/.vercel/
 web/.open-next/
 web/.wrangler/
+/.wrangler/
 
 # Static web data snapshots generated from assets/meds.csv by
 # scripts/build_web_static_data.py (deploy-web.yml regenerates them on every
