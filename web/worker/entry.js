@@ -42,13 +42,11 @@ const GLOBAL_FALLBACK_CACHE_BASE = "https://html-global-fallback.mediswitch.inte
 const AD_CONFIG_CACHE_KEY = "https://mediswitch-web.internal/ad-config";
 const AD_CONFIG_FALLBACK_CACHE_KEY = "https://mediswitch-web.internal/ad-config-fallback";
 
-// Load shedding for the Free-plan Pages Function: Next.js SSR of large pages
-// under a crawler burst pushes the isolate past its CPU/memory limits
-// (exceededResources -> 503/504). Static data (lib/data.js) made renders cheap,
-// but when this many renders are already running in this isolate we serve the
-// last good cached copy (or 503 + Retry-After) instead of queueing more work.
-const MAX_INFLIGHT_RENDERS = 12;
-let inflightRenders = 0;
+// NOTE: do NOT add an in-memory "max concurrent renders" gate here. When the
+// Workers runtime kills an over-limit render (exceededResources -> 503), the
+// pending promise never settles, so a module-level counter can never be
+// decremented and the isolate stays poisoned, returning 503 for every later
+// cold-cache render (this turned ~50 platform kills into 300+ crawl 5xx).
 
 const STATIC_PATHS = new Set([
   "/about",
@@ -220,23 +218,13 @@ export default {
         },
       );
 
-    // Shed load before queueing another React render (see MAX_INFLIGHT_RENDERS).
-    if (inflightRenders >= MAX_INFLIGHT_RENDERS) {
-      const stale = await serveStale();
-      if (stale) return stale;
-      return tooBusy();
-    }
-
     let res;
-    inflightRenders += 1;
     try {
       res = await nextHandler.fetch(request, env, ctx);
     } catch {
       const stale = await serveStale();
       if (stale) return stale;
       return tooBusy();
-    } finally {
-      inflightRenders -= 1;
     }
 
     try {
