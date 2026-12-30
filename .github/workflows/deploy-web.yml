@@ -13,6 +13,7 @@ on:
       - "scripts/build_web_static_data.py"
       - "scripts/build_web_categories.mjs"
       - "scripts/generate_web_sitemap.py"
+      - "scripts/prerender_pages.mjs"
       - ".github/workflows/deploy-web.yml"
   workflow_dispatch:
 
@@ -54,9 +55,9 @@ jobs:
             echo "::warning::assets/meds.csv missing — pages fall back to the live worker API"
           fi
 
-      # Refresh the ad-config seed baked into the bundle: if D1 is down at
-      # runtime, the layout falls back to this snapshot instead of turning
-      # every ad off.
+      # Refresh the ad-config seed baked into the bundle: /api/ad-config (and
+      # the Auto ads loader) fall back to this snapshot if D1/worker is down
+      # instead of turning every ad off.
       - name: Refresh ad-config seed
         run: |
           if curl -fsS --max-time 20 "https://mediswitch-api.m-m-lotfy-88.workers.dev/api/config" -o web/data/ad-config-seed.json; then
@@ -76,6 +77,14 @@ jobs:
       - name: Build for Cloudflare Pages
         working-directory: web
         run: npm run build:pages
+
+      # Render every crawlable public page with the real Next.js server (all
+      # data from the static snapshots, zero D1/worker calls), gzip it, and
+      # pack the pages into ~128 KB archive chunks + small index shards under
+      # .vercel/output/static/prerender. The thin Pages Function then serves
+      # them without React SSR, staying inside the Free plan's 10 ms CPU limit.
+      - name: Prerender public pages into static archive
+        run: node scripts/prerender_pages.mjs
 
       - name: Upload build output (deployable from anywhere)
         uses: actions/upload-artifact@v4
@@ -107,20 +116,26 @@ jobs:
           URL="https://mediswitch-web.pages.dev"
           ROBOTS_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$URL/robots.txt" || echo 000)
           echo "Robots.txt status (static asset): $ROBOTS_STATUS"
-          # SSR pages answer 200 normally; during a D1 free-tier outage the
-          # wrapper answers 503 + Retry-After (or STALE 200). Both prove the
-          # deployment is live; a connection failure or 5xx from a static
-          # asset is the only real failure.
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$URL" || echo 000)
-          echo "Homepage status: $STATUS"
-          DRUG_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$URL/drug/1" || echo 000)
-          echo "Drug page status: $DRUG_STATUS"
+          # A normal browser/gzip page must be served from the pre-rendered
+          # archive, not fall back to Next.js SSR (the old 10 ms CPU failure).
+          HOME_HEADERS=$(curl -s --compressed -D - -o /dev/null "$URL/" || true)
+          DRUG_HEADERS=$(curl -s --compressed -D - -o /dev/null "$URL/drug/1" || true)
+          STATUS=$(printf '%s\n' "$HOME_HEADERS" | head -n1 | awk '{print $2}')
+          DRUG_STATUS=$(printf '%s\n' "$DRUG_HEADERS" | head -n1 | awk '{print $2}')
+          HOME_CACHE=$(printf '%s\n' "$HOME_HEADERS" | tr -d '\r' | awk 'tolower($1)=="x-edge-cache:" {print $2; exit}')
+          DRUG_CACHE=$(printf '%s\n' "$DRUG_HEADERS" | tr -d '\r' | awk 'tolower($1)=="x-edge-cache:" {print $2; exit}')
+          HOME_ENC=$(printf '%s\n' "$HOME_HEADERS" | tr -d '\r' | awk 'tolower($1)=="content-encoding:" {print $2; exit}')
+          DRUG_ENC=$(printf '%s\n' "$DRUG_HEADERS" | tr -d '\r' | awk 'tolower($1)=="content-encoding:" {print $2; exit}')
+          HOME_BODY_OK=$(curl -s --compressed "$URL/" | grep -q "</html>" && echo yes || echo no)
+          DRUG_BODY_OK=$(curl -s --compressed "$URL/drug/1" | grep -q "MediSwitch" && echo yes || echo no)
+          echo "Homepage: status=$STATUS cache=$HOME_CACHE encoding=$HOME_ENC html=$HOME_BODY_OK"
+          echo "Drug page: status=$DRUG_STATUS cache=$DRUG_CACHE encoding=$DRUG_ENC html=$DRUG_BODY_OK"
           SITEMAP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$URL/sitemap.xml" || echo 000)
           echo "Sitemap status: $SITEMAP_STATUS"
-          if [ "$ROBOTS_STATUS" = "200" ] && [ "$SITEMAP_STATUS" = "200" ] && { [ "$STATUS" = "200" ] || [ "$STATUS" = "503" ]; } && { [ "$DRUG_STATUS" = "200" ] || [ "$DRUG_STATUS" = "503" ]; }; then
-            echo "✅ Site is live (homepage/drug: $STATUS/$DRUG_STATUS)" >> $GITHUB_STEP_SUMMARY
+          if [ "$ROBOTS_STATUS" = "200" ] && [ "$SITEMAP_STATUS" = "200" ] && [ "$STATUS" = "200" ] && [ "$DRUG_STATUS" = "200" ] && [ "$HOME_ENC" = "gzip" ] && [ "$DRUG_ENC" = "gzip" ] && [ "$HOME_BODY_OK" = "yes" ] && [ "$DRUG_BODY_OK" = "yes" ] && [[ "$HOME_CACHE" == PRERENDER-* ]] && [[ "$DRUG_CACHE" == PRERENDER-* ]]; then
+            echo "✅ Site is live and prerendered (homepage/drug: $STATUS/$DRUG_STATUS, cache: $HOME_CACHE/$DRUG_CACHE, encoding: gzip)" >> $GITHUB_STEP_SUMMARY
           else
-            echo "⚠️ Deployment verification failed" >> $GITHUB_STEP_SUMMARY
+            echo "⚠️ Deployment verification failed (homepage/drug: $STATUS/$DRUG_STATUS, cache: $HOME_CACHE/$DRUG_CACHE, encoding: $HOME_ENC/$DRUG_ENC, html: $HOME_BODY_OK/$DRUG_BODY_OK)" >> $GITHUB_STEP_SUMMARY
             exit 1
           fi
 
@@ -137,10 +152,14 @@ jobs:
             PATHS="$PATHS /drug/$ID"
           done
           for P in $PATHS; do
-            CODE=$(curl -s -o /dev/null -w "%{http_code}" "$URL$P" || echo 000)
+            CODE=$(curl -s --compressed -o /dev/null -w "%{http_code}" "$URL$P" || echo 000)
             echo "$CODE $P"
             sleep 0.3
           done | tee /tmp/warmup.log
           FAILED=$(grep -cv -E '^(200|404) ' /tmp/warmup.log || true)
           echo "Warmup non-200/404 responses: $FAILED"
           echo "Warmed $(wc -l < /tmp/warmup.log) URLs" >> $GITHUB_STEP_SUMMARY
+          if [ "$FAILED" != "0" ]; then
+            echo "❌ Warmup found $FAILED non-200/404 responses" >> $GITHUB_STEP_SUMMARY
+            exit 1
+          fi

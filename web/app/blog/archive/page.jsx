@@ -1,7 +1,6 @@
 import Link from "next/link";
 import AppHeader from "../../../components/AppHeader";
 import { PageFooter } from "../../../components/chrome";
-import AdSlot from "../../../components/AdSlot";
 import JsonLd from "../../../components/JsonLd";
 import { BookOpenIcon } from "../../../components/Icons";
 import { formatArticleDate } from "../../../lib/blog";
@@ -182,7 +181,6 @@ export default function BlogArchivePage() {
           ⚕️ المحتوى تعليمي معلوماتي ولا يُغني عن استشارة الطبيب أو الصيدلي.
         </div>
 
-        <AdSlot placement="blogListBottom" />
       </div>
       <PageFooter />
     </>

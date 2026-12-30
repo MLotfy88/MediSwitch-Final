@@ -3,7 +3,6 @@ import AppHeader from "../../components/AppHeader";
 import InteractionChecker from "../../components/InteractionChecker";
 import JsonLd from "../../components/JsonLd";
 import { PageFooter, SectionHeader } from "../../components/chrome";
-import AdSlot from "../../components/AdSlot";
 import { CompareIcon } from "../../components/Icons";
 import {
   ORGANIZATION_ID,
@@ -112,7 +111,6 @@ export default function InteractionsPage() {
           أضف الأدوية التي يتناولها المريض (اثنان أو أكثر) لعرض التفاعلات المسجلة بين
           مادتها الفعالة، مع تمييز التفاعلات بين الأدوية المختارة نفسها.
         </p>
-        <AdSlot placement="toolTop" />
         <InteractionChecker />
         <section className="seo-article" aria-labelledby="ix-guide-title">
           <h2 id="ix-guide-title">فاحص التفاعلات الدوائية — تداخل الأدوية مع بعضها</h2>
@@ -149,7 +147,6 @@ export default function InteractionsPage() {
             الأدوية.
           </p>
         </section>
-        <AdSlot placement="toolBottom" />
       </div>
       <PageFooter />
     </>

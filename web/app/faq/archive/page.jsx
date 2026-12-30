@@ -1,7 +1,6 @@
 import Link from "next/link";
 import AppHeader from "../../../components/AppHeader";
 import { PageFooter } from "../../../components/chrome";
-import AdSlot from "../../../components/AdSlot";
 import JsonLd from "../../../components/JsonLd";
 import { HelpCircleIcon } from "../../../components/Icons";
 import {
@@ -171,7 +170,6 @@ export default function FaqArchivePage() {
           ⚕️ المحتوى تعليمي معلوماتي ولا يُغني عن استشارة الطبيب أو الصيدلي.
         </div>
 
-        <AdSlot placement="faqBottom" />
       </div>
       <PageFooter />
     </>

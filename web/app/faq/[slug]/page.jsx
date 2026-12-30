@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AppHeader from "../../../components/AppHeader";
 import { PageFooter } from "../../../components/chrome";
-import AdSlot from "../../../components/AdSlot";
 import JsonLd from "../../../components/JsonLd";
 import { getFaqArticle } from "../../../lib/data";
 import {
@@ -170,7 +169,6 @@ export default async function FaqDetailPage({ params }) {
           {updatedLabel ? <span>آخر تحديث: {updatedLabel}</span> : null}
         </div>
 
-        <AdSlot placement="faqTop" />
 
         <div
           className="faq-detail-answer"
@@ -188,7 +186,6 @@ export default async function FaqDetailPage({ params }) {
           ⚕️ المحتوى تعليمي معلوماتي ولا يُغني عن استشارة الطبيب أو الصيدلي.
         </div>
 
-        <AdSlot placement="faqBottom" />
 
         {related.length ? (
           <section className="faq-related" aria-labelledby="faq-related-title">

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import AppHeader from "../../components/AppHeader";
 import { PageFooter } from "../../components/chrome";
-import AdSlot from "../../components/AdSlot";
 import JsonLd from "../../components/JsonLd";
 import { BookOpenIcon, SearchIcon } from "../../components/Icons";
 import { SITE_URL } from "../../lib/site";
@@ -218,7 +217,6 @@ export default async function BlogPage({ searchParams }) {
         </div>
       ) : null}
 
-      <AdSlot placement="blogListTop" />
 
       <div className="blog-list-meta">
           <span>
@@ -306,7 +304,6 @@ export default async function BlogPage({ searchParams }) {
         </nav>
       ) : null}
 
-      <AdSlot placement="blogListBottom" />
       </div>
       <PageFooter />
     </>

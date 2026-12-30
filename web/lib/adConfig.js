@@ -11,33 +11,22 @@ import adConfigSeed from "../data/ad-config-seed.json";
  * `/api/config`:
  *   ads_master_enabled  master kill switch
  *   banner_enabled      banner ads (Auto ads on the web)
- *   banner_test_mode    Google test ads for manual units (data-adtest="on")
- *   ad_placement_*      per-placement switches
+ *   banner_test_mode    Google test ads (manual units — not used by web)
+ *   ad_placement_*      per-placement switches (manual units — not used by web)
  *
- * Cached at the Cloudflare edge for 15s so dashboard changes reach the site
- * quickly without hitting the worker on every page view, plus a long-lived
- * fallback copy (read by this module and by worker/entry.js when computing the
- * HTML cache key). The fallback keeps ads AND the cache hash stable across D1
- * outages; if nothing can be read we treat ads as off — never show ads the
- * dashboard may have turned off.
+ * Used by /api/ad-config for the client-side Auto ads loader. The primary
+ * snapshot is cached at the Cloudflare edge for 15s so dashboard changes reach
+ * the site quickly. A long-lived fallback copy plus the build-time seed keep
+ * the last-known switches when the worker/D1 is unreachable; if nothing can be
+ * read we treat ads as off — never show ads the dashboard may have turned off.
  */
-const PLACEMENT_KEYS = [
-  "home_top",
-  "home_mid",
-  "home_bottom",
-  "search_bottom",
-  "drug_details_top",
-  "drug_details_bottom",
-  "between_search_results",
-  "between_alternatives",
-  "other_bottom",
-];
-
 const CACHE_KEY = "https://mediswitch-web.internal/ad-config";
-// Must match AD_CONFIG_FALLBACK_CACHE_KEY in worker/entry.js.
+// Kept in sync with the cache snapshot written here; no longer part of any HTML
+// cache key because HTML is pre-rendered without per-request ad decisions.
 const FALLBACK_CACHE_KEY = "https://mediswitch-web.internal/ad-config-fallback";
 const CACHE_TTL_SECONDS = 15;
 const FALLBACK_TTL_SECONDS = 86400;
+const FETCH_TIMEOUT_MS = 5000;
 
 function toBool(value, fallback) {
   if (value === undefined || value === null || value === "") return fallback;
@@ -45,57 +34,91 @@ function toBool(value, fallback) {
   return String(value).trim().toLowerCase() === "true";
 }
 
-export async function getAdConfig() {
+async function readCachedJson(cache, key) {
+  if (!cache) return null;
   try {
-    if (typeof caches !== "undefined" && caches.default) {
-      const cached = await caches.default.match(new Request(CACHE_KEY));
-      if (cached) return await cached.json();
-      // Primary expired and the worker may be unreachable (D1 outage): try the
-      // long-lived fallback copy, then the live worker, then the build seed.
-      const fallbackSnapshot = await caches.default.match(new Request(FALLBACK_CACHE_KEY));
-      if (fallbackSnapshot) return await fallbackSnapshot.json();
-    }
-  } catch {}
-
-  try {
-    const res = await fetch(`${API_BASE}/api/config`, {
-      headers: { Accept: "application/json" },
-      cache: "no-store",
-    });
-    if (!res.ok) return mapConfig(null);
-    const config = mapConfig(await res.json());
-
-    try {
-      if (typeof caches !== "undefined" && caches.default) {
-        const snapshot = JSON.stringify(config);
-        const primaryHeaders = {
-          "Content-Type": "application/json",
-          "Cache-Control": `public, max-age=${CACHE_TTL_SECONDS}, s-maxage=${CACHE_TTL_SECONDS}`,
-        };
-        await caches.default.put(
-          new Request(CACHE_KEY),
-          new Response(snapshot, { headers: primaryHeaders }),
-        );
-        await caches.default.put(
-          new Request(FALLBACK_CACHE_KEY),
-          new Response(snapshot, {
-            headers: {
-              "Content-Type": "application/json",
-              "Cache-Control": `public, max-age=${FALLBACK_TTL_SECONDS}, s-maxage=${FALLBACK_TTL_SECONDS}`,
-            },
-          }),
-        );
-      }
-    } catch {}
-
-    return config;
+    const hit = await cache.match(new Request(key));
+    if (!hit) return null;
+    return await hit.json();
   } catch {
-    return mapConfig(null);
+    return null;
   }
 }
 
+async function writeConfigCache(cache, config) {
+  if (!cache || !config) return;
+  try {
+    const snapshot = JSON.stringify(config);
+    await cache.put(
+      new Request(CACHE_KEY),
+      new Response(snapshot, {
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": `public, max-age=${CACHE_TTL_SECONDS}, s-maxage=${CACHE_TTL_SECONDS}`,
+        },
+      }),
+    );
+    await cache.put(
+      new Request(FALLBACK_CACHE_KEY),
+      new Response(snapshot, {
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": `public, max-age=${FALLBACK_TTL_SECONDS}, s-maxage=${FALLBACK_TTL_SECONDS}`,
+        },
+      }),
+    );
+  } catch {}
+}
+
+async function fetchLiveConfig() {
+  let timer = null;
+  try {
+    const controller = new AbortController();
+    timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+    const res = await fetch(`${API_BASE}/api/config`, {
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    if (!res.ok) return null;
+    const raw = await res.json();
+    if (!raw || typeof raw !== "object" || !Object.keys(raw).length) return null;
+    return mapConfig(raw) || null;
+  } catch {
+    return null;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+export async function getAdConfig() {
+  const cache =
+    typeof caches !== "undefined" && caches && caches.default
+      ? caches.default
+      : null;
+
+  // Fresh primary snapshot (15s TTL) — dashboard switches stay live.
+  const primary = await readCachedJson(cache, CACHE_KEY);
+  if (primary) return primary;
+
+  // Primary expired: try the live worker first so toggling ads in the admin
+  // dashboard takes effect within one 15s window.
+  const live = await fetchLiveConfig();
+  if (live) {
+    await writeConfigCache(cache, live);
+    return live;
+  }
+
+  // Worker unreachable / D1 outage: keep the last-known switches.
+  const fallbackSnapshot = await readCachedJson(cache, FALLBACK_CACHE_KEY);
+  if (fallbackSnapshot) return fallbackSnapshot;
+
+  // Cold edge + worker down: fall back to the build-time seed, then ads-off.
+  return mapConfig(null);
+}
+
 /**
- * Map the raw dashboard config to the switches the layout uses. `raw` null
+ * Map the raw dashboard config to the switch the web layout uses. `raw` null
  * (worker unreachable) falls back to the build-time seed, then to ads-off —
  * never show ads the dashboard may have turned off.
  */
@@ -108,16 +131,9 @@ function mapConfig(raw) {
         : null;
   if (!source) return null;
 
-  const placements = {};
-  for (const key of PLACEMENT_KEYS) {
-    placements[key] = toBool(source[`ad_placement_${key}`], true);
-  }
-
   return {
     adsEnabled:
       toBool(source.ads_master_enabled, false) &&
       toBool(source.banner_enabled, true),
-    testMode: toBool(source.banner_test_mode, false),
-    placements,
   };
 }

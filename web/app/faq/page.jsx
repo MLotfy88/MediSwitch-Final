@@ -1,7 +1,6 @@
 import Link from "next/link";
 import AppHeader from "../../components/AppHeader";
 import { PageFooter } from "../../components/chrome";
-import AdSlot from "../../components/AdSlot";
 import JsonLd from "../../components/JsonLd";
 import { HelpCircleIcon, SearchIcon } from "../../components/Icons";
 import { getFaqList } from "../../lib/data";
@@ -152,7 +151,6 @@ export default async function FaqPage({ searchParams }) {
           </div>
         </div>
 
-        <AdSlot placement="faqTop" />
 
         <form className="blog-search" action="/faq" method="get" role="search">
           {category ? <input type="hidden" name="category" value={category} /> : null}
@@ -286,7 +284,6 @@ export default async function FaqPage({ searchParams }) {
           ⚕️ المحتوى تعليمي معلوماتي ولا يُغني عن استشارة الطبيب أو الصيدلي.
         </div>
 
-        <AdSlot placement="faqBottom" />
       </div>
       <PageFooter />
     </>

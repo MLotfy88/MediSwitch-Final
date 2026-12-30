@@ -20,6 +20,16 @@ import fallback from "../data/fallback.json";
 
 const ASSETS_ORIGIN = "https://assets.mediswitch.internal";
 
+// Build-time prerendering runs the real Next.js server locally without the
+// Cloudflare Pages ASSETS binding. In that one context the workflow sets
+// PRERENDER_PUBLIC_ORIGIN to a tiny local server that serves web/public, so
+// generateMetadata + pages read the same static snapshots with zero worker
+// API/D1 calls. Runtime (Cloudflare) never sets this variable.
+const PRERENDER_PUBLIC_ORIGIN =
+  typeof process !== "undefined" && process.env
+    ? process.env["PRERENDER_PUBLIC_ORIGIN"] || ""
+    : "";
+
 // Parsed-shard caches (per isolate). Bucket files are ~0.5-0.8 MB, so keep the
 // bucket cache small to stay well inside the 128 MB isolate memory limit.
 const smallCache = new Map();
@@ -31,13 +41,26 @@ async function readAssetJson(path) {
   try {
     const context = getRequestContext();
     const assets = context?.env?.ASSETS;
-    if (!assets || typeof assets.fetch !== "function") return null;
-    const res = await assets.fetch(new Request(`${ASSETS_ORIGIN}${path}`));
-    if (!res || !res.ok) return null;
-    return await res.json();
-  } catch {
-    return null;
+    if (assets && typeof assets.fetch === "function") {
+      const res = await assets.fetch(new Request(`${ASSETS_ORIGIN}${path}`));
+      if (!res || !res.ok) return null;
+      return await res.json();
+    }
+  } catch {}
+
+  if (PRERENDER_PUBLIC_ORIGIN) {
+    try {
+      const res = await fetch(`${PRERENDER_PUBLIC_ORIGIN}${path}`, {
+        headers: { Accept: "application/json" },
+        // Never let Next's build-time fetch cache satisfy these reads: each
+        // prerender server must hit the local snapshot server (and the
+        // startup proof checks that it does).
+        cache: "no-store",
+      });
+      if (res && res.ok) return await res.json();
+    } catch {}
   }
+  return null;
 }
 
 async function readSmallJson(path) {

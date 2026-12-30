@@ -8,7 +8,6 @@ import JsonLd from "../components/JsonLd";
 import { SearchBar, SectionHeader, GridDivider, PageFooter } from "../components/chrome";
 import DrugCard from "../components/DrugCard";
 import Marquee from "../components/Marquee";
-import AdSlot from "../components/AdSlot";
 import {
   CategoryIcon,
   TrendingUpIcon,
@@ -123,7 +122,6 @@ export default async function HomePage() {
         <span className="pill">+{formatCount(todayUpdates)} drugs</span>
       </Link>
 
-      <AdSlot placement="homeTop" />
 
       <div className="tools-grid">
         <Link href="/interactions" className="tool-card tool-orange">
@@ -191,7 +189,6 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      <AdSlot placement="homeMid" />
 
       <GridDivider />
 
@@ -288,7 +285,6 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      <AdSlot placement="homeBottom" />
 
       <div
         style={{

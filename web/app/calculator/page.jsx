@@ -3,7 +3,6 @@ import AppHeader from "../../components/AppHeader";
 import DosageCalculator from "../../components/DosageCalculator";
 import JsonLd from "../../components/JsonLd";
 import { PageFooter } from "../../components/chrome";
-import AdSlot from "../../components/AdSlot";
 import { CalculatorIcon, CheckIcon } from "../../components/Icons";
 import {
   ORGANIZATION_ID,
@@ -111,7 +110,6 @@ export default function CalculatorPage() {
             <span><CheckIcon size={14} /> نتيجة فورية</span>
           </div>
         </section>
-        <AdSlot placement="toolTop" />
         <div className="calc-wrap">
           <DosageCalculator />
         </div>
@@ -138,7 +136,6 @@ export default function CalculatorPage() {
             في دليل الأدوية المصري.
           </p>
         </section>
-        <AdSlot placement="toolBottom" />
       </div>
       <PageFooter />
     </>

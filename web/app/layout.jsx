@@ -1,8 +1,7 @@
 import "./globals.css";
 import BottomNav from "../components/BottomNav";
 import JsonLd from "../components/JsonLd";
-import { AdConfigProvider } from "../components/AdConfigProvider";
-import { getAdConfig } from "../lib/adConfig";
+import AutoAds from "../components/AutoAds";
 import { ADSENSE_CLIENT } from "../lib/adsense";
 import { OG_IMAGE, SITE_JSONLD, pageOpenGraph, pageTwitter } from "../lib/seo";
 import { SITE_URL } from "../lib/site";
@@ -90,42 +89,34 @@ try {
 } catch (e) {}
 `;
 
-export default async function RootLayout({ children }) {
-  // Same switches the Flutter app reads from the admin dashboard: the AdSense
-  // script (Auto ads + manual units) only loads when ads and banners are on.
-  const adConfig = await getAdConfig();
-  const adsOn = Boolean(adConfig && adConfig.adsEnabled);
-
+export default function RootLayout({ children }) {
+  // Ads are Auto ads only: the AdSense script is injected client-side after
+  // checking the same admin switches (/api/ad-config: ads_master_enabled +
+  // banner_enabled). The HTML therefore contains no ad markup or per-request
+  // ad decision, which lets every public page be pre-rendered once at build
+  // time and served as a static archive.
   return (
     <html lang="ar" dir="ltr" className="dark" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        {adsOn ? <link rel="preconnect" href="https://pagead2.googlesyndication.com" /> : null}
+        <link rel="preconnect" href="https://pagead2.googlesyndication.com" />
         <link rel="preconnect" href="https://analytics.ahrefs.com" />
         <link
           href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"
           rel="stylesheet"
         />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        {adsOn ? (
-          <script
-            async
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
-            crossOrigin="anonymous"
-          />
-        ) : null}
         {/* Ahrefs Web Analytics */}
         <script async src="https://analytics.ahrefs.com/analytics.js" data-key="uXzg/M1tYtX7eEN8XuCHtw" />
       </head>
       <body>
         <JsonLd data={SITE_JSONLD} />
-        <AdConfigProvider config={adConfig}>
-          <div className="app-shell">
-            <div className="app-body">{children}</div>
-            <BottomNav />
-          </div>
-        </AdConfigProvider>
+        <AutoAds />
+        <div className="app-shell">
+          <div className="app-body">{children}</div>
+          <BottomNav />
+        </div>
       </body>
     </html>
   );

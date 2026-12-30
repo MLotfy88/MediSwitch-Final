@@ -4,7 +4,6 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import DosageCalculator from "./DosageCalculator";
 import DrugCard from "./DrugCard";
-import AdSlot from "./AdSlot";
 import { API_BASE } from "../lib/site";
 import { addToHistory } from "../lib/store";
 import { formatPrice, formatUpdateDate, priceChange } from "../lib/format";
@@ -456,7 +455,6 @@ export default function DrugTabs({
               </div>
             ) : null}
 
-            <AdSlot placement="drugDetailsBottom" />
           </div>
         ) : null}
 
@@ -478,7 +476,6 @@ export default function DrugTabs({
             <div className="drug-dosage-calc">
               <DosageCalculator defaultConcentration={concentration} medName={displayName} />
             </div>
-            <AdSlot placement="drugDetailsBottom" />
           </div>
         ) : null}
 
@@ -580,11 +577,6 @@ export default function DrugTabs({
                           </span>
                         </Link>
                       </li>
-                      {index === 9 && index < similarTop.length - 1 ? (
-                        <li className="drug-sim-ad">
-                          <AdSlot placement="betweenAlternatives" />
-                        </li>
-                      ) : null}
                     </Fragment>
                   );
                 })}
@@ -607,7 +599,6 @@ export default function DrugTabs({
                 </p>
               </div>
             )}
-            <AdSlot placement="drugDetailsBottom" />
           </div>
         ) : null}
 
@@ -662,7 +653,6 @@ export default function DrugTabs({
                 ) : null}
               </div>
             )}
-            <AdSlot placement="drugDetailsBottom" />
           </div>
         ) : null}
 
@@ -740,7 +730,6 @@ export default function DrugTabs({
               </Link>
             </div>
 
-            <AdSlot placement="drugDetailsBottom" />
           </div>
         ) : null}
       </div>

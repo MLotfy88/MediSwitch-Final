@@ -5,7 +5,6 @@ import { fallbackCategories } from "../../lib/data";
 import AppHeader from "../../components/AppHeader";
 import { SearchBar, PageFooter } from "../../components/chrome";
 import DrugCard from "../../components/DrugCard";
-import AdSlot from "../../components/AdSlot";
 
 export const runtime = "edge";
 export const dynamic = "force-dynamic";
@@ -96,7 +95,6 @@ export default async function SearchPage({ searchParams }) {
         </div>
       ) : null}
 
-      {q || category ? <AdSlot placement="searchTop" /> : null}
 
       {loadError ? (
         <div className="error-box">
@@ -145,7 +143,6 @@ export default async function SearchPage({ searchParams }) {
 
           {results.length > 5 ? (
             <>
-              <AdSlot placement="betweenSearchResults" />
               <section className="cards-col">
                 {results.slice(5).map((drug) => (
                   <DrugCard key={drug.id} drug={drug} />
@@ -181,7 +178,6 @@ export default async function SearchPage({ searchParams }) {
         </div>
       ) : null}
 
-      <AdSlot placement="searchBottom" />
       <PageFooter />
     </>
   );

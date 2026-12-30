@@ -26,7 +26,6 @@ import {
 import AppHeader from "../../../components/AppHeader";
 import DrugTabs from "../../../components/DrugTabs";
 import DrugHeroActions from "../../../components/DrugHeroActions";
-import AdSlot from "../../../components/AdSlot";
 import JsonLd from "../../../components/JsonLd";
 import {
   BookOpenIcon,
@@ -429,7 +428,6 @@ export default async function DrugPage({ params }) {
             </aside>
           </section>
 
-          <AdSlot placement="drugDetailsTop" />
 
           <div className="drug-workspace">
             <DrugTabs drug={drug} alternatives={alternatives} medId={id} />
