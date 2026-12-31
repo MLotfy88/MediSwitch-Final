@@ -6,6 +6,7 @@ import { pageOpenGraph, pageTwitter } from "../lib/seo";
 import AppHeader from "../components/AppHeader";
 import JsonLd from "../components/JsonLd";
 import { SearchBar, SectionHeader, GridDivider, PageFooter } from "../components/chrome";
+import AdSlot from "../components/AdSlot";
 import DrugCard from "../components/DrugCard";
 import Marquee from "../components/Marquee";
 import {
@@ -113,6 +114,8 @@ export default async function HomePage() {
       </section>
 
       <SearchBar />
+
+      <AdSlot slot="web_home_top" />
 
       <Link href="/search" className="updates-banner">
         <span className="label">
@@ -296,6 +299,8 @@ export default async function HomePage() {
       >
         {formatCount(totalDrugs)} medicines indexed • prices in EGP
       </div>
+
+      <AdSlot slot="web_home_bottom" />
 
       <PageFooter />
     </>

@@ -50,5 +50,7 @@
 		<!-- Sample AdMob App ID. Replace with your actual App ID -->
 		<key>GADApplicationIdentifier</key>
 		<string>ca-app-pub-3940256099942544~1458002511</string>
+		<key>NSUserTrackingUsageDescription</key>
+		<string>يُستخدم هذا المعرّف لعرض إعلانات أكثر ملاءمة لك ودعم استمرار تطبيق MediSwitch.</string>
 	</dict>
 </plist>

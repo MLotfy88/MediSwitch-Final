@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AppHeader from "../../../components/AppHeader";
 import { PageFooter } from "../../../components/chrome";
+import AdSlot from "../../../components/AdSlot";
 import JsonLd from "../../../components/JsonLd";
 import { getFaqArticle } from "../../../lib/data";
 import {
@@ -186,6 +187,7 @@ export default async function FaqDetailPage({ params }) {
           ⚕️ المحتوى تعليمي معلوماتي ولا يُغني عن استشارة الطبيب أو الصيدلي.
         </div>
 
+        <AdSlot slot="web_faq_article" />
 
         {related.length ? (
           <section className="faq-related" aria-labelledby="faq-related-title">

@@ -26,8 +26,37 @@ class ConfigRemoteDataSourceImpl implements ConfigRemoteDataSource {
 
   @override
   Future<AdMobConfigModel> getAdMobConfig() async {
+    // Primary: rich multi-provider public config for the app surface.
+    // Fallback: legacy flat /api/config (older worker deployments).
+    final publicUrl = Uri.parse('$baseUrl/api/ads/public?surface=app');
+    print('Fetching public ad config from: $publicUrl');
+    try {
+      final response = await client
+          .get(publicUrl, headers: {'Content-Type': 'application/json'})
+          .timeout(const Duration(seconds: 12));
+      if (response.statusCode == 200) {
+        final decoded = json.decode(response.body);
+        if (decoded is Map<String, dynamic> &&
+            AdMobConfigModel.isPublicSurfacePayload(decoded)) {
+          return AdMobConfigModel.fromPublicJson(decoded);
+        }
+        print(
+          'Public ad config payload has unexpected shape; falling back to /api/config.',
+        );
+      } else {
+        print(
+          'Public ad config returned ${response.statusCode}; falling back to /api/config.',
+        );
+      }
+    } catch (e) {
+      print('Public ad config unavailable ($e); falling back to /api/config.');
+    }
+    return _getLegacyAdMobConfig();
+  }
+
+  Future<AdMobConfigModel> _getLegacyAdMobConfig() async {
     final url = Uri.parse('$baseUrl/api/config');
-    print('Fetching AdMob config from: $url'); // Logging
+    print('Fetching legacy AdMob config from: $url'); // Logging
     try {
       final response = await client
           .get(url, headers: {'Content-Type': 'application/json'})

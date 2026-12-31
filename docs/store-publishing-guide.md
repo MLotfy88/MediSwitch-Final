@@ -95,12 +95,13 @@ price + alternatives, interaction checker, dosage calculator, search results.
 Use the dark theme (app default).
 
 **Privacy policy URL:** `https://mediswitch-web.pages.dev/privacy`
-(already documents the app package + AdMob advertising-ID disclosure).
+(documents the app package and advertising-ID processing for the enabled ad
+networks: AdMob and/or AppLovin MAX).
 
 **Data safety / content rating answers (consistent across stores):**
 - Does the app collect user data? No account, no personal data; app-local
-  storage only (favorites/history/settings). AdMob may process device
-  advertising ID for ads (see privacy policy §AdMob).
+  storage only (favorites/history/settings). The enabled ad network (AdMob or
+  AppLovin MAX) may process device advertising ID for ads (see privacy policy).
 - Health content: informational reference only, no diagnosis/treatment claims,
   in-app disclaimer shown.
 - Target audience: general users + pharmacy professionals; not directed at
@@ -112,3 +113,46 @@ Use the dark theme (app default).
   click your own live ads.
 - One AdMob account only; don't create a second one.
 - The app's `applicationId` must stay `com.mediswitch.app` on every store.
+
+## 6. Multi-provider Ads Control Center
+
+The worker now owns a real multi-provider ad control plane in D1
+(`ad_providers`, `ad_placements`, `ad_settings`, seeded from legacy
+`app_config`; legacy keys are mirrored back on every change).
+
+- **Admin dashboard:** `https://mediswitch-admin-dashboard.pages.dev/` →
+  login with the `ADMIN_API_KEY` worker secret → **Ads Control Center**
+  (`/ads`). The old client-side `1234` password no longer works.
+- **Rotate/set the admin key:**
+  `npx wrangler secret put ADMIN_API_KEY --name mediswitch-api` (also accepts
+  the existing `API_KEY` / `UPDATE_API_KEY` secrets as fallback). Every
+  `/api/admin/*` route and `POST/PUT /api/config` require this bearer token.
+- **Public endpoints:** `GET /api/ads/public?surface=app|web` (no secrets;
+  provider snippets/public IDs only, 15 s cache). The web site reads it through
+  same-origin `/api/ad-config`; the Flutter app reads it directly and falls
+  back to legacy `/api/config`.
+- **App providers (integrated):**
+  - **Google AdMob** (`google_mobile_ads`): banner, interstitial, rewarded.
+  - **AppLovin MAX** (`applovin_max`): banner/MREC via `MaxAdView`,
+    interstitial, rewarded. Add the SDK key in the dashboard; test mode uses
+    `test_device_ids` (set those before initialization). AdMob test mode uses
+    Google's official sample unit IDs.
+- **Web providers (integrated):**
+  - **Google AdSense**: Auto ads (`web_auto_ads`) and manual display slots.
+  - **Yandex RTB**: block ID per slot.
+  - **ClickAdilla** (opt-in only): one-tag/global snippet and per-zone code.
+    Publisher terms forbid drug ads, and the network skews to
+    adult/dating/gambling/crypto/popunder inventory. Do **not** enable popunder
+    or in-page push, and keep it off while AdSense is under review.
+  - **Custom Script / HTML**: any other network snippet.
+- **Web slots:** ten empty `[data-ad-slot]` markers live in the server pages
+  (`web_home_top/bottom`, `web_drug_top/bottom`, `web_search_top/bottom`,
+  `web_blog_article`, `web_faq_article`, `web_interactions_bottom`,
+  `web_calculator_bottom`). They collapse to zero height and are only filled
+  in the browser after load, so pre-rendered HTML stays ad-decision-free.
+  All web display slots are seeded **disabled**; `web_auto_ads` mirrors the
+  previous AdSense Auto ads state (`ads_master_enabled` + `banner_enabled`).
+- **App slots:** all 10 banner anchors, interstitial and rewarded are real
+  placement keys; each supports provider choice, per-platform unit IDs, test
+  mode, device targeting, schedule, frequency caps (`everyN`, `perSession`,
+  `minIntervalSec`) and display options (ad size, margins).

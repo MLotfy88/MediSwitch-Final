@@ -3,6 +3,7 @@ import AppHeader from "../../components/AppHeader";
 import DosageCalculator from "../../components/DosageCalculator";
 import JsonLd from "../../components/JsonLd";
 import { PageFooter } from "../../components/chrome";
+import AdSlot from "../../components/AdSlot";
 import { CalculatorIcon, CheckIcon } from "../../components/Icons";
 import {
   ORGANIZATION_ID,
@@ -137,6 +138,7 @@ export default function CalculatorPage() {
           </p>
         </section>
       </div>
+      <AdSlot slot="web_calculator_bottom" />
       <PageFooter />
     </>
   );

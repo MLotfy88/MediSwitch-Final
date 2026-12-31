@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AppHeader from "../../../components/AppHeader";
 import { PageFooter } from "../../../components/chrome";
+import AdSlot from "../../../components/AdSlot";
 import JsonLd from "../../../components/JsonLd";
 import { getBlogArticle } from "../../../lib/data";
 import { formatArticleDate, readingMinutes } from "../../../lib/blog";
@@ -231,6 +232,7 @@ export default async function BlogPostPage({ params }) {
           ⚕️ المحتوى تعليمي معلوماتي ولا يُغني عن استشارة الطبيب أو الصيدلي.
         </div>
 
+        <AdSlot slot="web_blog_article" />
 
         {related.length ? (
           <section className="related" dir="rtl" aria-label="مقالات ذات صلة">

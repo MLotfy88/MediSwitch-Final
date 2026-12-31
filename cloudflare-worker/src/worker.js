@@ -9,6 +9,12 @@ import {
     mapCategoryToSpecialty,
 } from './category_mapper.js';
 import { WEB_FOOD_INTERACTIONS, WEB_HIGH_RISK } from './web_static.js';
+import {
+    handleAdminAds,
+    handleAdminVerify,
+    handleGetPublicAds,
+    isAdminAuthorized,
+} from './ads.js';
 
 // ==========================================
 // CORS Headers
@@ -147,7 +153,29 @@ export default {
                 return handleDailyAnalytics(request, DB);
             }
 
+            // ========== MULTI-PROVIDER AD MANAGER ==========
+            // Public read-only config used by the website and mobile app.
+            // Edge-cached so bursts of page views / app launches do not burn
+            // D1 reads; changes propagate within ~30 seconds.
+            if (path === '/api/ads/public' && method === 'GET') {
+                return cachedEndpoint(request, 30, () => handleGetPublicAds(request, env, url));
+            }
+
             // ========== ADMIN API (STRATEGY COMMAND CENTER) ==========
+            // Every /api/admin/* request requires the admin bearer token. The
+            // admin dashboard validates the key through /api/admin/auth/verify
+            // on login, so the token it stores is always a real server key.
+            if (path.startsWith('/api/admin/')) {
+                if (!isAdminAuthorized(request, env)) {
+                    return errorResponse('Unauthorized', 401);
+                }
+                if (path === '/api/admin/auth/verify' && (method === 'GET' || method === 'POST')) {
+                    return handleAdminVerify();
+                }
+                if (path === '/api/admin/ads' || path.startsWith('/api/admin/ads/')) {
+                    return handleAdminAds(request, env, path, method);
+                }
+            }
 
             // Drugs
             if (path === '/api/admin/drugs' && method === 'GET') return handleAdminGetDrugs(request, DB);
@@ -241,7 +269,12 @@ export default {
             // Configuration
             if (path === '/api/config') {
                 if (method === 'GET') return handleGetConfig(DB);
-                if (method === 'POST' || method === 'PUT') return handleUpdateConfig(request, DB);
+                if (method === 'POST' || method === 'PUT') {
+                    if (!isAdminAuthorized(request, env)) {
+                        return errorResponse('Unauthorized', 401);
+                    }
+                    return handleUpdateConfig(request, DB);
+                }
             }
 
             // Public Web (SEO site) Read API

@@ -61,6 +61,7 @@ dependencies:
   sqflite: ^2.3.3+1 # SQLite database plugin
   path: ^1.9.0 # Path manipulation utilities (needed by sqflite)
   google_mobile_ads: ^5.1.0 # Google Mobile Ads SDK
+  applovin_max: ^4.6.4 # AppLovin MAX mediation SDK
   logger: ^2.4.0 # For logging
   lucide_icons: ^0.257.0 # Use suggested older version
   collection: ^1.18.0 # For firstWhereOrNull

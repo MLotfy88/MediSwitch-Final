@@ -1,57 +1,99 @@
+import 'dart:async';
+
+import 'package:applovin_max/applovin_max.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:mediswitch/domain/entities/ad_placement_config.dart';
 import 'package:mediswitch/presentation/bloc/ad_config_provider.dart';
 
-/// Service for managing Rewarded Ads
-/// Allows users to watch ads in exchange for rewards
+/// Service for managing Rewarded Ads (AdMob or AppLovin MAX, as configured in
+/// the admin Ads Control Center for the `app_rewarded` placement).
 class RewardedAdService {
   RewardedAd? _rewardedAd;
-  bool _isAdLoaded = false;
+  bool _isAdmobLoaded = false;
+  bool _isAppLovinReady = false;
+  String? _loadedSignature;
+  Completer<RewardItem?>? _rewardCompleter;
   final AdConfigProvider _configProvider;
 
   RewardedAdService(this._configProvider);
 
+  AdPlacementConfig? get _placement =>
+      _configProvider.placementByKey('app_rewarded');
+
   /// Load a rewarded ad
   Future<void> loadAd() async {
-    final config = _configProvider.config;
-
-    // Check if rewarded ads are enabled
-    if (config == null || !(config.rewardedEnabled)) {
+    final placement = _placement;
+    if (placement == null || !_configProvider.canDisplayPlacement(placement)) {
       debugPrint('Rewarded ads are disabled');
       return;
     }
+    final unitId = _configProvider.resolveUnitId(placement);
+    if (unitId == null || unitId.isEmpty) {
+      debugPrint('Rewarded ad has no unit ID for this provider/platform');
+      return;
+    }
+    final signature = '${placement.provider}|$unitId';
+    if (signature == _loadedSignature &&
+        (_isAdmobLoaded || _isAppLovinReady)) {
+      return;
+    }
+    _disposeCurrent();
+    _loadedSignature = signature;
 
-    // Get ad unit ID based on platform and test mode
-    String adUnitId;
-    if (config.rewardedTestMode) {
-      // Test ad unit IDs
-      adUnitId =
-          defaultTargetPlatform == TargetPlatform.android
-              ? 'ca-app-pub-3940256099942544/5224354917' // Google test ID
-              : 'ca-app-pub-3940256099942544/1712485313';
-    } else {
-      // Production ad unit IDs from config
-      adUnitId =
-          defaultTargetPlatform == TargetPlatform.android
-              ? ((config.rewardedAdUnitIdAndroid).isNotEmpty
-                  ? config.rewardedAdUnitIdAndroid
-                  : 'ca-app-pub-3940256099942544/5224354917')
-              : ((config.rewardedAdUnitIdIos).isNotEmpty
-                  ? config.rewardedAdUnitIdIos
-                  : 'ca-app-pub-3940256099942544/1712485313');
+    if (placement.provider == 'applovin') {
+      AppLovinMAX.setRewardedAdListener(
+        RewardedAdListener(
+          onAdLoadedCallback: (ad) {
+            debugPrint('Rewarded ad (AppLovin) loaded successfully');
+            _isAppLovinReady = true;
+          },
+          onAdLoadFailedCallback: (adUnitId, error) {
+            debugPrint('Rewarded ad (AppLovin) failed to load: $error');
+            _isAppLovinReady = false;
+            _completeReward(null);
+          },
+          onAdDisplayedCallback: (ad) {},
+          onAdDisplayFailedCallback: (ad, error) {
+            debugPrint('Rewarded ad (AppLovin) failed to show: $error');
+            _isAppLovinReady = false;
+            _completeReward(null);
+          },
+          onAdClickedCallback: (ad) {},
+          onAdHiddenCallback: (ad) {
+            debugPrint('Rewarded ad (AppLovin) dismissed');
+            _isAppLovinReady = false;
+            _completeReward(null);
+            loadAd();
+          },
+          onAdReceivedRewardCallback: (ad, reward) {
+            debugPrint(
+              'User earned reward: ${reward.amount} ${reward.label}',
+            );
+            _completeReward(RewardItem(reward.amount, reward.label));
+          },
+        ),
+      );
+      AppLovinMAX.loadRewardedAd(unitId);
+      return;
     }
 
-    debugPrint('Loading rewarded ad with unit ID: $adUnitId');
+    if (placement.provider != 'admob') return;
 
+    debugPrint('Loading rewarded ad with unit ID: $unitId');
     try {
       await RewardedAd.load(
-        adUnitId: adUnitId,
+        adUnitId: unitId,
         request: const AdRequest(),
         rewardedAdLoadCallback: RewardedAdLoadCallback(
           onAdLoaded: (ad) {
+            if (_loadedSignature != signature) {
+              ad.dispose();
+              return;
+            }
             debugPrint('Rewarded ad loaded successfully');
             _rewardedAd = ad;
-            _isAdLoaded = true;
+            _isAdmobLoaded = true;
 
             // Set up full screen content callback
             _rewardedAd!.fullScreenContentCallback = FullScreenContentCallback(
@@ -62,7 +104,7 @@ class RewardedAdService {
                 debugPrint('Rewarded ad dismissed');
                 ad.dispose();
                 _rewardedAd = null;
-                _isAdLoaded = false;
+                _isAdmobLoaded = false;
                 // Preload next ad
                 loadAd();
               },
@@ -70,27 +112,62 @@ class RewardedAdService {
                 debugPrint('Rewarded ad failed to show: $error');
                 ad.dispose();
                 _rewardedAd = null;
-                _isAdLoaded = false;
+                _isAdmobLoaded = false;
               },
             );
           },
           onAdFailedToLoad: (error) {
             debugPrint('Rewarded ad failed to load: $error');
             _rewardedAd = null;
-            _isAdLoaded = false;
+            _isAdmobLoaded = false;
           },
         ),
       );
     } catch (e) {
       debugPrint('Error loading rewarded ad: $e');
-      _isAdLoaded = false;
+      _isAdmobLoaded = false;
     }
   }
 
   /// Show the rewarded ad and return the reward
   /// Returns Future<RewardItem?> - null if ad wasn't shown or user closed early
   Future<RewardItem?> showAd() async {
-    if (!_isAdLoaded || _rewardedAd == null) {
+    final placement = _placement;
+    if (placement == null || !_configProvider.canDisplayPlacement(placement)) {
+      debugPrint('Rewarded ad not available (disabled by config)');
+      return null;
+    }
+    final unitId = _configProvider.resolveUnitId(placement);
+    if (unitId == null || unitId.isEmpty) {
+      debugPrint('Rewarded ad not available (no unit ID)');
+      return null;
+    }
+
+    if (placement.provider == 'applovin') {
+      if (!_isAppLovinReady) {
+        debugPrint('Rewarded ad (AppLovin) not ready');
+        await loadAd();
+        return null;
+      }
+      _isAppLovinReady = false;
+      final completer = Completer<RewardItem?>();
+      _rewardCompleter = completer;
+      try {
+        AppLovinMAX.showRewardedAd(unitId);
+      } catch (e) {
+        debugPrint('Error showing rewarded ad: $e');
+        _completeReward(null);
+      }
+      return completer.future.timeout(
+        const Duration(minutes: 10),
+        onTimeout: () {
+          _completeReward(null);
+          return null;
+        },
+      );
+    }
+
+    if (!_isAdmobLoaded || _rewardedAd == null) {
       debugPrint('Rewarded ad not ready');
       await loadAd();
       return null;
@@ -114,14 +191,36 @@ class RewardedAdService {
     return reward;
   }
 
+  void _completeReward(RewardItem? reward) {
+    final completer = _rewardCompleter;
+    _rewardCompleter = null;
+    if (completer != null && !completer.isCompleted) {
+      completer.complete(reward);
+    }
+  }
+
   /// Check if ad is ready to show
-  bool get isAdReady => _isAdLoaded && _rewardedAd != null;
+  bool get isAdReady {
+    final placement = _placement;
+    if (placement == null || !_configProvider.canDisplayPlacement(placement)) {
+      return false;
+    }
+    if (placement.provider == 'applovin') return _isAppLovinReady;
+    return _isAdmobLoaded && _rewardedAd != null;
+  }
+
+  void _disposeCurrent() {
+    _rewardedAd?.dispose();
+    _rewardedAd = null;
+    _isAdmobLoaded = false;
+    _isAppLovinReady = false;
+    _loadedSignature = null;
+  }
 
   /// Dispose the ad
   void dispose() {
-    _rewardedAd?.dispose();
-    _rewardedAd = null;
-    _isAdLoaded = false;
+    _completeReward(null);
+    _disposeCurrent();
   }
 }
 

@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import 'ad_placement_config.dart';
+
 class AdMobConfigEntity extends Equatable {
   final String admobAppIdAndroid;
   final String admobAppIdIos;
@@ -30,6 +32,11 @@ class AdMobConfigEntity extends Equatable {
   final bool otherBottomEnabled;
   final int interstitialAdFrequency; // e.g., show after every N uses
 
+  /// Rich multi-provider data from `/api/ads/public?surface=app`. Legacy
+  /// `/api/config` responses are normalised into the same list by the model.
+  final List<AdPlacementConfig> placements;
+  final List<AdProviderConfig> providers;
+
   const AdMobConfigEntity({
     required this.admobAppIdAndroid,
     required this.admobAppIdIos,
@@ -59,7 +66,23 @@ class AdMobConfigEntity extends Equatable {
     required this.betweenAlternativesEnabled,
     required this.otherBottomEnabled,
     required this.interstitialAdFrequency,
+    this.placements = const [],
+    this.providers = const [],
   });
+
+  AdProviderConfig? provider(String slug) {
+    for (final p in providers) {
+      if (p.slug == slug) return p;
+    }
+    return null;
+  }
+
+  AdPlacementConfig? placement(String key) {
+    for (final p in placements) {
+      if (p.key == key) return p;
+    }
+    return null;
+  }
 
   // Default empty state
   factory AdMobConfigEntity.empty() {
@@ -125,5 +148,7 @@ class AdMobConfigEntity extends Equatable {
     betweenAlternativesEnabled,
     otherBottomEnabled,
     interstitialAdFrequency,
+    placements,
+    providers,
   ];
 }

@@ -1,29 +1,28 @@
 import { API_BASE } from "./site";
-// Last-known /api/config snapshot (refreshed by deploy-web.yml before every
-// build; must stay in sync with worker/entry.js). Used when the worker is
-// unreachable so ads keep their last-known switches instead of turning off.
+import { ADSENSE_CLIENT } from "./adsense";
+// Last-known public ad snapshot (refreshed by deploy-web.yml before every
+// build from GET /api/ads/public?surface=web). Also tolerates the legacy flat
+// app_config shape so an older seed never breaks the site.
 import adConfigSeed from "../data/ad-config-seed.json";
 
 /**
- * Server-side reader for the admin dashboard's ad switches.
+ * Server-side reader for the multi-provider ad control plane.
  *
- * The dashboard writes the same `app_config` row the Flutter app reads from
- * `/api/config`:
- *   ads_master_enabled  master kill switch
- *   banner_enabled      banner ads (Auto ads on the web)
- *   banner_test_mode    Google test ads (manual units — not used by web)
- *   ad_placement_*      per-placement switches (manual units — not used by web)
+ * Source of truth: worker `GET /api/ads/public?surface=web` (D1 tables
+ * ad_settings / ad_providers / ad_placements). The payload contains only
+ * enabled providers (no secrets) and every web placement with its schedule,
+ * targeting, frequency caps and display options. All ad decisions happen in
+ * the browser (AutoAds component); the pre-rendered HTML carries nothing but
+ * empty `[data-ad-slot]` markers, so turning ads on/off never needs a rebuild.
  *
- * Used by /api/ad-config for the client-side Auto ads loader. The primary
- * snapshot is cached at the Cloudflare edge for 15s so dashboard changes reach
- * the site quickly. A long-lived fallback copy plus the build-time seed keep
- * the last-known switches when the worker/D1 is unreachable; if nothing can be
- * read we treat ads as off — never show ads the dashboard may have turned off.
+ * Caching:
+ *   - 15 s primary edge cache (dashboard changes go live within ~15-30 s)
+ *   - 24 h last-known-good fallback (worker / D1 outage keeps current state)
+ *   - build-time seed (cold edge + worker down)
+ *   - nothing at all -> ads OFF (never show ads the dashboard may have disabled)
  */
-const CACHE_KEY = "https://mediswitch-web.internal/ad-config";
-// Kept in sync with the cache snapshot written here; no longer part of any HTML
-// cache key because HTML is pre-rendered without per-request ad decisions.
-const FALLBACK_CACHE_KEY = "https://mediswitch-web.internal/ad-config-fallback";
+const CACHE_KEY = "https://mediswitch-web.internal/ad-config-v2";
+const FALLBACK_CACHE_KEY = "https://mediswitch-web.internal/ad-config-fallback-v2";
 const CACHE_TTL_SECONDS = 15;
 const FALLBACK_TTL_SECONDS = 86400;
 const FETCH_TIMEOUT_MS = 5000;
@@ -34,12 +33,17 @@ function toBool(value, fallback) {
   return String(value).trim().toLowerCase() === "true";
 }
 
+function emptyConfig() {
+  return { surface: "web", enabled: false, testMode: false, version: 0, providers: [], placements: [] };
+}
+
 async function readCachedJson(cache, key) {
   if (!cache) return null;
   try {
     const hit = await cache.match(new Request(key));
     if (!hit) return null;
-    return await hit.json();
+    const value = await hit.json();
+    return value && typeof value === "object" ? value : null;
   } catch {
     return null;
   }
@@ -75,15 +79,14 @@ async function fetchLiveConfig() {
   try {
     const controller = new AbortController();
     timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-    const res = await fetch(`${API_BASE}/api/config`, {
+    const res = await fetch(`${API_BASE}/api/ads/public?surface=web`, {
       headers: { Accept: "application/json" },
       cache: "no-store",
       signal: controller.signal,
     });
     if (!res.ok) return null;
     const raw = await res.json();
-    if (!raw || typeof raw !== "object" || !Object.keys(raw).length) return null;
-    return mapConfig(raw) || null;
+    return normalizePublicConfig(raw);
   } catch {
     return null;
   } finally {
@@ -97,43 +100,126 @@ export async function getAdConfig() {
       ? caches.default
       : null;
 
-  // Fresh primary snapshot (15s TTL) — dashboard switches stay live.
+  // Fresh primary snapshot (15 s TTL) — dashboard changes stay live.
   const primary = await readCachedJson(cache, CACHE_KEY);
   if (primary) return primary;
 
-  // Primary expired: try the live worker first so toggling ads in the admin
-  // dashboard takes effect within one 15s window.
+  // Primary expired: ask the worker first so admin changes propagate quickly.
   const live = await fetchLiveConfig();
   if (live) {
     await writeConfigCache(cache, live);
     return live;
   }
 
-  // Worker unreachable / D1 outage: keep the last-known switches.
+  // Worker unreachable / D1 outage: keep the last-known-good snapshot.
   const fallbackSnapshot = await readCachedJson(cache, FALLBACK_CACHE_KEY);
   if (fallbackSnapshot) return fallbackSnapshot;
 
   // Cold edge + worker down: fall back to the build-time seed, then ads-off.
-  return mapConfig(null);
+  return normalizePublicConfig(adConfigSeed) || emptyConfig();
+}
+
+function normalizeUnit(unit) {
+  if (!unit || typeof unit !== "object") return { android: "", ios: "", web: "" };
+  return {
+    android: String(unit.android || ""),
+    ios: String(unit.ios || ""),
+    web: String(unit.web || ""),
+  };
 }
 
 /**
- * Map the raw dashboard config to the switch the web layout uses. `raw` null
- * (worker unreachable) falls back to the build-time seed, then to ads-off —
- * never show ads the dashboard may have turned off.
+ * Validate / slim a raw config into the public web config shape. Accepts both
+ * the new `/api/ads/public?surface=web` payload and the legacy flat
+ * app_config payload (old seed / pre-migration snapshot).
  */
-function mapConfig(raw) {
-  const source =
-    raw && typeof raw === "object" && Object.keys(raw).length
-      ? raw
-      : adConfigSeed && typeof adConfigSeed === "object" && Object.keys(adConfigSeed).length
-        ? adConfigSeed
-        : null;
-  if (!source) return null;
+export function normalizePublicConfig(raw) {
+  if (!raw || typeof raw !== "object") return null;
 
-  return {
-    adsEnabled:
-      toBool(source.ads_master_enabled, false) &&
-      toBool(source.banner_enabled, true),
-  };
+  if (raw.surface === "web" && Array.isArray(raw.providers) && Array.isArray(raw.placements)) {
+    return {
+      surface: "web",
+      enabled: toBool(raw.enabled, false),
+      testMode: toBool(raw.testMode, false),
+      version: Number(raw.version) || 0,
+      providers: raw.providers
+        .filter((p) => p && typeof p === "object" && p.slug && p.public && typeof p.public === "object")
+        .map((p) => ({
+          id: p.id,
+          slug: String(p.slug),
+          name: String(p.name || p.slug),
+          priority: Number(p.priority) || 0,
+          testMode: Boolean(p.testMode),
+          public: p.public,
+        })),
+      placements: raw.placements
+        .filter((p) => p && typeof p === "object" && p.key)
+        .map((p) => ({
+          id: p.id,
+          key: String(p.key),
+          name: String(p.name || p.key),
+          format: String(p.format || "banner"),
+          provider: p.provider ? String(p.provider) : null,
+          active: Boolean(p.active),
+          inactiveReason: typeof p.inactiveReason === "string" ? p.inactiveReason : "",
+          enabled: Boolean(p.enabled),
+          testMode: Boolean(p.testMode),
+          unit: normalizeUnit(p.unit),
+          deviceTargeting: ["all", "mobile", "desktop"].includes(p.deviceTargeting)
+            ? p.deviceTargeting
+            : "all",
+          pageScope: typeof p.pageScope === "string" ? p.pageScope : "",
+          schedule: p.schedule && typeof p.schedule === "object" ? p.schedule : {},
+          frequency: p.frequency && typeof p.frequency === "object" ? p.frequency : {},
+          options: p.options && typeof p.options === "object" ? p.options : {},
+          priority: Number(p.priority) || 0,
+        })),
+    };
+  }
+
+  // Legacy flat app_config snapshot: ads_master_enabled + banner_enabled ran
+  // the AdSense Auto ads script on the web.
+  if (typeof raw.ads_master_enabled !== "undefined" || typeof raw.banner_enabled !== "undefined") {
+    const enabled = toBool(raw.ads_master_enabled, false) && toBool(raw.banner_enabled, true);
+    return {
+      surface: "web",
+      enabled,
+      testMode: false,
+      version: 0,
+      providers: enabled
+        ? [
+            {
+              id: 0,
+              slug: "adsense",
+              name: "Google AdSense",
+              priority: 10,
+              testMode: false,
+              public: { client_id: ADSENSE_CLIENT },
+            },
+          ]
+        : [],
+      placements: [
+        {
+          id: 0,
+          key: "web_auto_ads",
+          name: "Website Auto ads",
+          format: "auto",
+          provider: "adsense",
+          active: enabled,
+          inactiveReason: enabled ? "" : "disabled",
+          enabled,
+          testMode: false,
+          unit: { android: "", ios: "", web: "" },
+          deviceTargeting: "all",
+          pageScope: "",
+          schedule: {},
+          frequency: {},
+          options: { deferSeconds: 0 },
+          priority: 0,
+        },
+      ],
+    };
+  }
+
+  return null;
 }

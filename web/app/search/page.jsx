@@ -4,6 +4,7 @@ import { categoryName } from "../../lib/catalog";
 import { fallbackCategories } from "../../lib/data";
 import AppHeader from "../../components/AppHeader";
 import { SearchBar, PageFooter } from "../../components/chrome";
+import AdSlot from "../../components/AdSlot";
 import DrugCard from "../../components/DrugCard";
 
 export const runtime = "edge";
@@ -59,6 +60,8 @@ export default async function SearchPage({ searchParams }) {
     <>
       <AppHeader />
       <SearchBar defaultValue={q} autoFocus={!q && !category} />
+
+      <AdSlot slot="web_search_top" />
 
       <div className="chip-scroll" aria-label="Categories">
         <Link href="/search" className={`cat-chip ${!category ? "active" : ""}`}>
@@ -177,6 +180,8 @@ export default async function SearchPage({ searchParams }) {
           ) : null}
         </div>
       ) : null}
+
+      <AdSlot slot="web_search_bottom" />
 
       <PageFooter />
     </>

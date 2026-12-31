@@ -4,21 +4,27 @@ export const runtime = "edge";
 export const dynamic = "force-dynamic";
 
 /**
- * Same-origin ad switch endpoint for the Auto ads client loader.
+ * Same-origin public ad config endpoint used by the client-side ad runtime
+ * (components/AutoAds.jsx).
  *
- * Reads the admin dashboard's ads_master_enabled + banner_enabled switches
- * with the existing 15s edge cache and 24h fallback snapshot in lib/adConfig,
- * so the thin endpoint stays cheap and keeps working if D1 is over quota.
+ * Reads the worker's public web config (`/api/ads/public?surface=web`) through
+ * lib/adConfig's 15 s edge cache + 24 h fallback snapshot + build-time seed.
+ * The browser receives only public identifiers (publisher IDs, unit IDs,
+ * portal snippets) — never admin credentials. `adsEnabled` is kept for
+ * backwards compatibility with older clients.
  */
 export async function GET() {
-  let adsEnabled = false;
+  let config = null;
   try {
-    const config = await getAdConfig();
-    adsEnabled = Boolean(config && config.adsEnabled);
+    config = await getAdConfig();
   } catch {
-    adsEnabled = false;
+    config = null;
   }
-  return new Response(JSON.stringify({ adsEnabled }), {
+  const payload = config
+    ? { ...config, adsEnabled: Boolean(config.enabled) }
+    : { surface: "web", enabled: false, adsEnabled: false, testMode: false, version: 0, providers: [], placements: [] };
+
+  return new Response(JSON.stringify(payload), {
     status: 200,
     headers: {
       "Content-Type": "application/json; charset=utf-8",

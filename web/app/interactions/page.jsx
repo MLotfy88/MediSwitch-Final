@@ -3,6 +3,7 @@ import AppHeader from "../../components/AppHeader";
 import InteractionChecker from "../../components/InteractionChecker";
 import JsonLd from "../../components/JsonLd";
 import { PageFooter, SectionHeader } from "../../components/chrome";
+import AdSlot from "../../components/AdSlot";
 import { CompareIcon } from "../../components/Icons";
 import {
   ORGANIZATION_ID,
@@ -148,6 +149,7 @@ export default function InteractionsPage() {
           </p>
         </section>
       </div>
+      <AdSlot slot="web_interactions_bottom" />
       <PageFooter />
     </>
   );

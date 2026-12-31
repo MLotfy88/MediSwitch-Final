@@ -24,6 +24,7 @@ import {
   validOldPrice,
 } from "../../../lib/drugDisplay";
 import AppHeader from "../../../components/AppHeader";
+import AdSlot from "../../../components/AdSlot";
 import DrugTabs from "../../../components/DrugTabs";
 import DrugHeroActions from "../../../components/DrugHeroActions";
 import JsonLd from "../../../components/JsonLd";
@@ -428,6 +429,7 @@ export default async function DrugPage({ params }) {
             </aside>
           </section>
 
+          <AdSlot slot="web_drug_top" />
 
           <div className="drug-workspace">
             <DrugTabs drug={drug} alternatives={alternatives} medId={id} />
@@ -552,6 +554,8 @@ export default async function DrugPage({ params }) {
             </section>
           ) : null}
         </div>
+
+        <AdSlot slot="web_drug_bottom" />
       </div>
     </>
   );
