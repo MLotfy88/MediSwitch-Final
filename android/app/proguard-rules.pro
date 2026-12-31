@@ -33,6 +33,14 @@
 -keep class net.sqlcipher.** { *; }
 -keep class net.sqlcipher.database.** { *; }
 
+# AppLovin MAX mediation SDK (R8 misses optional Amazon PrivacyPass classes
+# referenced by AppLovin's bundled IAB OMR/OMID library).
+-keep class com.applovin.** { *; }
+-dontwarn com.applovin.**
+-keep class com.iab.omid.library.applovin.** { *; }
+-dontwarn com.iab.omid.library.applovin.**
+-dontwarn com.amazon.privacypass.**
+
 # Keep rules for Google Play Core (to fix R8 release build errors - broader rule)
 -keep class com.google.android.play.** { *; }
 
