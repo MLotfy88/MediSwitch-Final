@@ -169,6 +169,9 @@ def main() -> int:
             (f"{SITE_URL}/about", today, "monthly", "0.3"),
             (f"{SITE_URL}/contact", today, "monthly", "0.3"),
             (f"{SITE_URL}/privacy", today, "monthly", "0.3"),
+            (f"{SITE_URL}/terms", today, "monthly", "0.2"),
+            (f"{SITE_URL}/disclaimer", today, "monthly", "0.2"),
+            (f"{SITE_URL}/editorial-policy", today, "monthly", "0.2"),
         ]
     )
 

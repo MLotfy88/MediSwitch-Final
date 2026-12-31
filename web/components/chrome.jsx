@@ -79,6 +79,9 @@ export function PageFooter() {
           <Link href="/about">من نحن</Link>
           <Link href="/contact">اتصل بنا</Link>
           <Link href="/privacy">الخصوصية</Link>
+          <Link href="/terms">شروط الاستخدام</Link>
+          <Link href="/disclaimer">إخلاء المسؤولية</Link>
+          <Link href="/editorial-policy">سياسة المحتوى</Link>
         </div>
         <div>MediSwitch © {new Date().getFullYear()}</div>
       </footer>

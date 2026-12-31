@@ -5,6 +5,8 @@ Disallow: /favorites
 Disallow: /history
 Disallow: /profile
 Disallow: /prerender/
+Disallow: /content/
+Disallow: /data/
 Crawl-delay: 2
 
 Host: https://mediswitch-web.pages.dev
