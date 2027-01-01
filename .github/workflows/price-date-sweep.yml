@@ -1,0 +1,100 @@
+name: Price Date Sweep (EXPERIMENT — report only)
+
+# Experimental replacement for the price-update detection loop.
+#
+# What it does (report-only — NO database writes, NO commits):
+#   1. 7 parallel jobs, each on its own runner IP, sweep a balanced shard of
+#      the catalog through dwaprices.com's public search API (the site's own
+#      search endpoint), collecting price + oldprice + Date_updated (verified
+#      = the page's "تحديث السعر") for every drug.
+#   2. Each job rides the site's rate limit (measured: ~30 requests then 429,
+#      ~4 min recovery) — it sleeps through the block and retries.
+#   3. A final job merges the shards, compares against meds.csv, and reports
+#      today's price-date candidates.
+#
+# Run it manually while experimenting. If the results are good, scheduling
+# (cron every 2 h) and the apply step are added later.
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_minutes:
+        description: "Per-shard time budget (minutes)"
+        required: false
+        default: "110"
+      delay:
+        description: "Seconds between requests"
+        required: false
+        default: "1.8"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: price-date-sweep
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    strategy:
+      max-parallel: 6
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install deps
+        run: pip install requests --quiet
+
+      - name: Sweep shard ${{ matrix.shard }}
+        run: |
+          python3 scripts/dwaprices_sweep.py \
+            --shard-index ${{ matrix.shard }} \
+            --shard-count 6 \
+            --max-minutes ${{ github.event.inputs.max_minutes || '110' }} \
+            --delay ${{ github.event.inputs.delay || '1.8' }} \
+            --out-dir reports/sweep
+
+      - name: Upload shard artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sweep-shard-${{ matrix.shard }}
+          path: reports/sweep/
+          retention-days: 14
+
+  report:
+    needs: sweep
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download all shard artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: sweep-shard-*
+          merge-multiple: true
+
+      - name: Merge + final report
+        run: python3 scripts/dwaprices_sweep_report.py artifacts
+
+      - name: Upload final report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sweep-final-report
+          path: artifacts/
+          retention-days: 14
