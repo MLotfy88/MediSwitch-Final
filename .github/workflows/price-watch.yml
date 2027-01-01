@@ -121,12 +121,15 @@ jobs:
       - run: pip install requests --quiet
       - name: AAA audit slice
         env:
-          AAA_SLICE: ${{ (github.run_number % 6) * 2 + matrix.shard }}
+          RUN_NUMBER: ${{ github.run_number }}
+          SHARD: ${{ matrix.shard }}
         run: |
           # rotating audit: 12 slices of the cancelled list; 2 slices per full
           # cycle -> the whole cancelled set is re-audited every 6 cycles
           # (~36 h). Revivals appearing meanwhile are caught live by the feed.
-          echo "AAA slice index: $AAA_SLICE"
+          # (bash does the modulo — GitHub expressions have no % operator)
+          AAA_SLICE=$(( (RUN_NUMBER % 6) * 2 + SHARD ))
+          echo "AAA slice index: $AAA_SLICE (run $RUN_NUMBER, shard $SHARD)"
           python3 scripts/dwaprices_aaa_watch.py \
             --shard-index "$AAA_SLICE" \
             --shard-count 12 \
