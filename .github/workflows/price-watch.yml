@@ -33,6 +33,10 @@ on:
         description: "Per-sweep-shard time budget (minutes)"
         required: false
         default: "340"
+      delay:
+        description: "Base seconds between requests"
+        required: false
+        default: "1.5"
   schedule:
     # light cycle: feed only, every 2 h at :23 UTC
     - cron: "23 0-23/2 * * *"
