@@ -1,0 +1,50 @@
+name: New Drugs Feed (EXPERIMENT — report only)
+
+# The free 2-hourly radar: med.php hosts a stable 60-row table titled
+# "آخر التعديلات في بيانات أسعار الأدوية الجديدة" — the site's own
+# latest-new-drugs feed. One request per run catches brand-new registrations
+# and filled 'Aaa-<id>' slots within minutes. (Verified: the table does NOT
+# list old drugs with updated prices — price changes are the name-sweep's job.)
+#
+# EXPERIMENT: report-only.
+
+on:
+  workflow_dispatch:
+  schedule:
+    # every 2 h at :23 UTC (odd minute; Cairo even-hour +2)
+    - cron: "23 0-23/2 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: new-drugs-feed
+  cancel-in-progress: false
+
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install deps
+        run: pip install requests --quiet
+
+      - name: Check new-drugs feed
+        run: |
+          python3 scripts/dwaprices_feed_check.py \
+            --jitter-max 600 \
+            --out-dir reports/feed
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: feed-report-${{ github.run_id }}
+          path: reports/feed/
+          retention-days: 30

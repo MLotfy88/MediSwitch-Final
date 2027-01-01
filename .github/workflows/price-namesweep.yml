@@ -1,0 +1,106 @@
+name: Price Name-Sweep (EXPERIMENT — report only)
+
+# The adopted production design: one search-API query per drug using its FULL
+# name from meds.csv (Arabic fallback, page fallback) — deterministic 1:1
+# coverage of all 27,849 visible drugs, with Date_updated (= the page's
+# price-update date) captured per drug.
+#
+# 40 shards x ~700 queries, max-parallel 20 (GitHub free concurrency cap):
+# two staggered waves, ~3.8 h wall time, per-IP load only ~700 gentle
+# queries. Randomized start delays + jittered request gaps break clockwork
+# patterns; fresh runner IPs every run.
+#
+# Cadence: every 6 h (cron at odd minutes). The every-2 h med.php feed
+# (new-drugs-feed.yml) runs alongside for new registrations.
+#
+# EXPERIMENT: report-only — no DB writes, no commits. A single manual run
+# validates real coverage before enabling the schedule.
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_minutes:
+        description: "Per-shard time budget (minutes)"
+        required: false
+        default: "125"
+      delay:
+        description: "Base seconds between requests"
+        required: false
+        default: "1.5"
+  schedule:
+    # every 6 h at odd minutes (UTC) — Cairo 03:43 / 09:43 / 15:43 / 21:43
+    - cron: "43 1,7,13,19 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: price-namesweep
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 145
+    strategy:
+      max-parallel: 20
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+                20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install deps
+        run: pip install requests --quiet
+
+      - name: Sweep shard ${{ matrix.shard }}
+        run: |
+          python3 scripts/dwaprices_namesweep.py \
+            --shard-index ${{ matrix.shard }} \
+            --shard-count 40 \
+            --max-minutes ${{ github.event.inputs.max_minutes || '125' }} \
+            --delay ${{ github.event.inputs.delay || '1.5' }} \
+            --start-jitter-max 900 \
+            --out-dir reports/namesweep
+
+      - name: Upload shard artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: namesweep-shard-${{ matrix.shard }}
+          path: reports/namesweep/
+          retention-days: 14
+
+  report:
+    needs: sweep
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download all shard artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: namesweep-shard-*
+          merge-multiple: true
+
+      - name: Merge + final report
+        run: python3 scripts/dwaprices_sweep_report.py artifacts
+
+      - name: Upload final report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: namesweep-final-report
+          path: artifacts/
+          retention-days: 14
