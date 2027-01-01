@@ -25,6 +25,10 @@ on:
         description: "Run the full sweep + aaa audit (else feed only)"
         required: false
         default: "true"
+      aaa_only:
+        description: "Run ONLY the aaa audit slices (feed still runs)"
+        required: false
+        default: "false"
       max_minutes:
         description: "Per-sweep-shard time budget (minutes)"
         required: false
@@ -74,6 +78,7 @@ jobs:
       fail-fast: false
       matrix:
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    # full cycles only: explicit full dispatch, or the 6 h schedule
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.full == 'true' || github.event.schedule == '43 1,7,13,19 * * *'
     steps:
       - uses: actions/checkout@v4
@@ -86,8 +91,8 @@ jobs:
           python3 scripts/dwaprices_namesweep.py \
             --shard-index ${{ matrix.shard }} \
             --shard-count 13 \
-            --max-minutes 340 \
-            --delay 1.5 \
+            --max-minutes ${{ github.event.inputs.max_minutes || '340' }} \
+            --delay ${{ github.event.inputs.delay || '1.5' }} \
             --start-jitter-max 900 \
             --out-dir reports/watch
       - uses: actions/upload-artifact@v4
@@ -106,7 +111,8 @@ jobs:
       fail-fast: false
       matrix:
         shard: [0, 1]
-    if: github.event_name == 'workflow_dispatch' && github.event.inputs.full == 'true' || github.event.schedule == '43 1,7,13,19 * * *'
+    # full cycles (or aaa-only dispatch): 2 of the 12 rotating slices
+    if: github.event_name == 'workflow_dispatch' && (github.event.inputs.full == 'true' || github.event.inputs.aaa_only == 'true') || github.event.schedule == '43 1,7,13,19 * * *'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -114,12 +120,15 @@ jobs:
           python-version: "3.11"
       - run: pip install requests --quiet
       - name: AAA audit slice
+        env:
+          AAA_SLICE: ${{ (github.run_number % 6) * 2 + matrix.shard }}
         run: |
           # rotating audit: 12 slices of the cancelled list; 2 slices per full
           # cycle -> the whole cancelled set is re-audited every 6 cycles
           # (~36 h). Revivals appearing meanwhile are caught live by the feed.
+          echo "AAA slice index: $AAA_SLICE"
           python3 scripts/dwaprices_aaa_watch.py \
-            --shard-index $(( (github.run_number % 6) * 2 + ${{ matrix.shard }} )) \
+            --shard-index "$AAA_SLICE" \
             --shard-count 12 \
             --max-minutes 130 \
             --start-jitter-max 600 \
