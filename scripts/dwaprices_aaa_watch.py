@@ -35,8 +35,14 @@ API = f"{BASE}/mainsearchz_api.php"
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/125.0 Safari/537.36")
 CAIRO = ZoneInfo("Africa/Cairo")
+PLACEHOLDER_NAME = "متابعة تحديثات اسعار الادوية يوميا"
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def is_cancelled(name: str) -> bool:
+    low = (name or "").strip().lower()
+    return low.startswith("aaa-") or (name or "").strip() == PLACEHOLDER_NAME
 
 
 def log(msg: str) -> None:
@@ -169,6 +175,8 @@ def main() -> int:
     log(f"shard {args.shard_index}/{args.shard_count}: ids[{lo}..{lo + len(mine)}) = {len(mine)}")
 
     revivals, still, vanished, unresolved = [], 0, 0, 0
+    per_id: dict[str, dict] = {}   # persist EVERY id's outcome (v2 fix)
+    k = -1
     for k, item in enumerate(mine):
         if client.aborted or time.time() > deadline:
             log(f"  time budget reached at {k}/{len(mine)} — {len(mine) - k} unchecked")
@@ -177,12 +185,34 @@ def main() -> int:
         items = client.search(f"Aaa-{rid}")
         hit = next((i for i in items if str(i.get("id")) == rid), None)
         if hit is None:
+            # The placeholder name no longer matches -> the record was renamed
+            # (revived with a real drug) or removed. Page-fetch reveals which.
             vanished += 1
-            unresolved += 1
+            page = client.page(rid)
+            page_title = (page or {}).get("page_title") or ""
+            if page and not is_cancelled(page_title):
+                entry = {"id": rid, "status": "revived", "new_name": page_title, "page": page}
+                revivals.append({
+                    "id": rid,
+                    "old_placeholder": item["placeholder"],
+                    "api_name": page_title,
+                    "api_price": page.get("price"),
+                    "api_oldprice": page.get("old_price"),
+                    "price_date": page.get("price_date"),
+                    "page": page,
+                })
+                log(f"  REVIVED (via page): id {rid} -> {page_title[:60]} (price {page.get('price')})")
+            elif page:
+                entry = {"id": rid, "status": "still-cancelled-page", "page": page}
+            else:
+                entry = {"id": rid, "status": "unresolved"}
+                unresolved += 1
+            per_id[rid] = entry
             continue
         name = (hit.get("name") or "").strip()
         if name.lower().startswith("aaa-"):
             still += 1
+            per_id[rid] = {"id": rid, "status": "still-cancelled"}
             continue
         # REVIVAL: the placeholder now carries a real drug
         log(f"  REVIVED: id {rid} -> {name[:60]} (price {hit.get('price')})")
@@ -199,6 +229,7 @@ def main() -> int:
                            if hit.get("Date_updated") else None),
             "page": page,
         })
+        per_id[rid] = {"id": rid, "status": "revived", "name": name}
         time.sleep(random.uniform(1.5, 3.0))
         if (k + 1) % 100 == 0:
             log(f"  {k + 1}/{len(mine)} | revivals so far: {len(revivals)}")
@@ -214,7 +245,7 @@ def main() -> int:
         "duration_minutes": round(dur / 60, 1),
         "requests_total": client.queries,
         "blocks": client.blocks,
-        "checked": len(mine) - (len(mine) - (k + 1) if mine and 'k' in dir() else 0),
+        "checked": k + 1 if k >= 0 else 0,
         "revivals_count": len(revivals),
         "revivals": revivals,
         "still_cancelled": still,
@@ -225,6 +256,8 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     (out / f"aaawatch-shard-{args.shard_index}.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+    (out / f"aaawatch-perid-{args.shard_index}.json").write_text(
+        json.dumps(per_id, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     print("\n===== AAA-WATCH SHARD REPORT =====")
     print(json.dumps({k: v for k, v in report.items() if k != "revivals"},
