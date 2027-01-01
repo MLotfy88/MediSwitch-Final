@@ -1,0 +1,158 @@
+name: Price Watch (unified)
+
+# ONE workflow, ONE cycle, ONE merged report — replaces the four scattered
+# experimental workflows (tree sweep, name-sweep, new-drugs feed, aaa-watch).
+#
+# Two schedules inside one file:
+#   light cron (every 2 h) : the med.php new-drugs feed only (1 request)
+#   full cron (every 6 h)  : feed + full-name sweep (13 shards) + rotating
+#                            AAA revival audit (2 of 12 slices per cycle)
+#
+# Everything lands in ONE merged final report: price changes (old -> new),
+# new registrations, revivals, polluted last_price_update dates, coverage,
+# and the consolidated apply-queue for the apply step.
+#
+# Concurrency: 1 (feed) + 13 (sweep) + 2 (aaa) = 16 jobs <= free-tier cap 20.
+# Runner IPs are fresh every run; start jitter + request jitter break patterns.
+#
+# CURRENT PHASE: report-only (no DB writes, no commits). The apply step is
+# added after the unified cycle is validated.
+
+on:
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Run the full sweep + aaa audit (else feed only)"
+        required: false
+        default: "true"
+      max_minutes:
+        description: "Per-sweep-shard time budget (minutes)"
+        required: false
+        default: "340"
+  schedule:
+    # light cycle: feed only, every 2 h at :23 UTC
+    - cron: "23 0-23/2 * * *"
+    # full cycle: feed + sweep + aaa, every 6 h at :43 UTC
+    - cron: "43 1,7,13,19 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: price-watch
+  cancel-in-progress: false
+
+jobs:
+  # ---------------------------------------------------------------- feed --
+  feed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests --quiet
+      - name: New-drugs feed check
+        run: |
+          python3 scripts/dwaprices_feed_check.py \
+            --jitter-max 600 \
+            --out-dir reports/watch
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: watch-feed
+          path: reports/watch/
+          retention-days: 30
+
+  # --------------------------------------------------------------- sweep --
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      max-parallel: 13
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.full == 'true' || github.event.schedule == '43 1,7,13,19 * * *'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests --quiet
+      - name: Name-sweep shard ${{ matrix.shard }}
+        run: |
+          python3 scripts/dwaprices_namesweep.py \
+            --shard-index ${{ matrix.shard }} \
+            --shard-count 13 \
+            --max-minutes 340 \
+            --delay 1.5 \
+            --start-jitter-max 900 \
+            --out-dir reports/watch
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: watch-sweep-${{ matrix.shard }}
+          path: reports/watch/
+          retention-days: 30
+
+  # ----------------------------------------------------------------- aaa --
+  aaa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      max-parallel: 2
+      fail-fast: false
+      matrix:
+        shard: [0, 1]
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.full == 'true' || github.event.schedule == '43 1,7,13,19 * * *'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests --quiet
+      - name: AAA audit slice
+        run: |
+          # rotating audit: 12 slices of the cancelled list; 2 slices per full
+          # cycle -> the whole cancelled set is re-audited every 6 cycles
+          # (~36 h). Revivals appearing meanwhile are caught live by the feed.
+          python3 scripts/dwaprices_aaa_watch.py \
+            --shard-index $(( (github.run_number % 6) * 2 + ${{ matrix.shard }} )) \
+            --shard-count 12 \
+            --max-minutes 130 \
+            --start-jitter-max 600 \
+            --out-dir reports/watch
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: watch-aaa-${{ matrix.shard }}
+          path: reports/watch/
+          retention-days: 30
+
+  # -------------------------------------------------------------- report --
+  report:
+    needs: [feed, sweep, aaa]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download all watch artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: watch-*
+          merge-multiple: true
+      - name: Unified merged report
+        run: python3 scripts/dwaprices_watch_report.py artifacts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: watch-final-report
+          path: artifacts/
+          retention-days: 30
