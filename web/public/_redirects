@@ -21,3 +21,45 @@
 /favorites/ /favorites 301
 /history/ /history 301
 /profile/ /profile 301
+
+# Renamed FAQ ids (former ai- placeholder ids) -> semantic slugs
+/faq/allergy-immunology-faq-ai-faq-001 /faq/allergy-immunology-faq-allergy-vs-food-intolerance 301
+/faq/allergy-immunology-faq-ai-faq-002 /faq/allergy-immunology-faq-allergy-fade-over-time 301
+/faq/allergy-immunology-faq-ai-faq-003 /faq/allergy-immunology-faq-immunotherapy-explained 301
+/faq/allergy-immunology-faq-ai-faq-004 /faq/allergy-immunology-faq-exercise-with-asthma 301
+/faq/allergy-immunology-faq-ai-faq-005 /faq/allergy-immunology-faq-is-eczema-contagious 301
+/faq/allergy-immunology-faq-ai-faq-006 /faq/allergy-immunology-faq-anaphylaxis-what-to-do 301
+/faq/allergy-immunology-faq-ai-faq-007 /faq/allergy-immunology-faq-stress-and-hives 301
+/faq/allergy-immunology-faq-ai-faq-008 /faq/allergy-immunology-faq-is-skin-prick-test-painful 301
+/faq/allergy-immunology-faq-ai-faq-009 /faq/allergy-immunology-faq-dust-mite-control 301
+/faq/allergy-immunology-faq-ai-faq-010 /faq/allergy-immunology-faq-cure-for-allergies 301
+/faq/allergy-immunology-faq-ai-faq-011 /faq/allergy-immunology-faq-child-milk-allergy-outgrow 301
+/faq/allergy-immunology-faq-ai-faq-012 /faq/allergy-immunology-faq-rescue-vs-controller-inhaler 301
+/faq/allergy-immunology-faq-ai-faq-013 /faq/allergy-immunology-faq-adult-onset-allergy 301
+/faq/allergy-immunology-faq-ai-faq-014 /faq/allergy-immunology-faq-air-purifiers-effectiveness 301
+/faq/allergy-immunology-faq-ai-faq-015 /faq/allergy-immunology-faq-oral-allergy-syndrome 301
+/faq/allergy-immunology-faq-ai-faq-016 /faq/allergy-immunology-faq-asthma-action-plan 301
+/faq/allergy-immunology-faq-ai-faq-017 /faq/allergy-immunology-faq-food-allergy-gi-symptoms 301
+/faq/allergy-immunology-faq-ai-faq-018 /faq/allergy-immunology-faq-common-food-allergens 301
+/faq/allergy-immunology-faq-ai-faq-019 /faq/allergy-immunology-faq-drug-allergies 301
+/faq/allergy-immunology-faq-ai-faq-020 /faq/allergy-immunology-faq-moisturizing-for-eczema 301
+
+# Renamed blog slugs (former ai- placeholder slugs) -> semantic slugs
+/blog/ai-condition-001 /blog/allergic-rhinitis-hay-fever 301
+/blog/ai-condition-002 /blog/allergic-asthma-guide 301
+/blog/ai-condition-003 /blog/atopic-dermatitis-eczema 301
+/blog/ai-condition-004 /blog/urticaria-angioedema-guide 301
+/blog/ai-condition-005 /blog/food-allergy-overview 301
+/blog/ai-proc-001 /blog/skin-prick-test-procedure 301
+/blog/ai-proc-002 /blog/pulmonary-function-test-guide 301
+/blog/ai-proc-003 /blog/allergy-immunotherapy-shots 301
+/blog/ai-proc-004 /blog/patch-test-procedure 301
+/blog/ai-proc-005 /blog/oral-food-challenge-test 301
+/blog/ai-proc-006 /blog/biologic-therapy-guide 301
+/blog/ai-proc-007 /blog/epinephrine-autoinjector-training 301
+/blog/ai-proc-008 /blog/oral-immunotherapy-oit 301
+/blog/ai-symptom-001 /blog/respiratory-allergy-symptoms 301
+/blog/ai-symptom-002 /blog/skin-allergy-symptoms 301
+/blog/ai-symptom-003 /blog/food-allergy-symptoms 301
+/blog/ai-symptom-004 /blog/anaphylaxis-signs-prevention 301
+/blog/ai-symptom-005 /blog/immunodeficiency-symptoms 301
