@@ -155,6 +155,29 @@ class Client:
         }
 
 
+def full_capture(hit: dict, via: str) -> dict:
+    """Capture EVERY field the search API already returns in the same packet —
+    zero extra requests, zero extra site load (we simply stop discarding the
+    keys we previously threw away)."""
+    return {
+        "id": str(hit.get("id") or ""),
+        "name": hit.get("name") or "",
+        "arabic": hit.get("arabic") or "",
+        "active": hit.get("active") or "",
+        "category": hit.get("description") or "",   # therapeutic class on the source
+        "company": hit.get("company") or "",
+        "units": hit.get("units"),
+        "price": hit.get("price"),
+        "oldprice": hit.get("oldprice"),
+        "saleable": hit.get("saleable"),
+        "visits": hit.get("visits"),
+        "sold_times": hit.get("sold_times"),
+        "date_updated": hit.get("Date_updated"),
+        "price_date": cairo_date(hit.get("Date_updated") or 0),
+        "matched_via": via,
+    }
+
+
 def load_visible() -> list[dict]:
     """Visible drugs only (cancelled Aaa-* excluded — they carry no prices)."""
     out = []
@@ -195,26 +218,14 @@ def sweep_shard(drugs: list[dict], client: Client, deadline: float) -> tuple[dic
             items = client.search(drug["trade_name"])
             hit = next((i for i in items if str(i.get("id")) == rid), None)
             if hit:
-                rec = {
-                    "id": rid, "name": hit.get("name") or drug["trade_name"],
-                    "price": hit.get("price"), "oldprice": hit.get("oldprice"),
-                    "date_updated": hit.get("Date_updated"),
-                    "price_date": cairo_date(hit.get("Date_updated") or 0),
-                    "matched_via": "name_en",
-                }
+                rec = full_capture(hit, "name_en")
                 stats["name_en"] += 1
         # 2) Arabic name
         if rec is None and drug["arabic_name"]:
             items = client.search(drug["arabic_name"])
             hit = next((i for i in items if str(i.get("id")) == rid), None)
             if hit:
-                rec = {
-                    "id": rid, "name": hit.get("name") or drug["arabic_name"],
-                    "price": hit.get("price"), "oldprice": hit.get("oldprice"),
-                    "date_updated": hit.get("Date_updated"),
-                    "price_date": cairo_date(hit.get("Date_updated") or 0),
-                    "matched_via": "name_ar",
-                }
+                rec = full_capture(hit, "name_ar")
                 stats["name_ar"] += 1
         # 3) page fallback (renamed / cancelled / removed on the source)
         if rec is None:
