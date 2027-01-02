@@ -147,7 +147,7 @@ def main() -> int:
         "cycle_type": "full" if records or revivals_api else "light",
         "coverage": {
             "swept": len(records), "visible": len(visible_ids),
-            "pct": round(len(records & visible_ids) / max(len(visible_ids), 1) * 100, 2),
+            "pct": round(len(set(records) & visible_ids) / max(len(visible_ids), 1) * 100, 2),
             "cancelled_skipped": cancelled_n,
             "requests_total": requests_total,
         },
