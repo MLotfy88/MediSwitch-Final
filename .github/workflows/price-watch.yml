@@ -78,10 +78,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     strategy:
-      max-parallel: 13
+      max-parallel: 16
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     # full cycles only: explicit full dispatch, or the 6 h schedule
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.full == 'true' || github.event.schedule == '43 1,7,13,19 * * *'
     steps:
@@ -94,9 +94,9 @@ jobs:
         run: |
           python3 scripts/dwaprices_namesweep.py \
             --shard-index ${{ matrix.shard }} \
-            --shard-count 13 \
+            --shard-count 16 \
             --max-minutes ${{ github.event.inputs.max_minutes || '340' }} \
-            --delay ${{ github.event.inputs.delay || '1.5' }} \
+            --delay ${{ github.event.inputs.delay || '1.2' }} \
             --start-jitter-max 900 \
             --out-dir reports/watch
       - uses: actions/upload-artifact@v4
